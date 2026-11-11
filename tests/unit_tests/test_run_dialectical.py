@@ -17,7 +17,7 @@ from src.agent_migration.argumentation.dialectical import (
     Attack,
     CannotAttack,
     DialecticalProtocol,
-    MainArgumentWithoutWeak,
+    MainArgument,
     Phase1,
     Rule,
 )
@@ -37,7 +37,7 @@ class FakeAgent:
             return DebateTurn(argument="a point", has_new_point=True)
         if schema is Phase1:
             r = Rule(antecedent=Antecedent(strong_statements=[], weak_statements=[]), consequent="claim")
-            return Phase1(move=MainArgumentWithoutWeak(argument_type="main_argument_without_weak", reason_no_weak_statements="no exception", argument=Argument(rules=[r])))
+            return Phase1(move=MainArgument(argument_type="main_argument", argument=Argument(rules=[r])))
         assert schema is Attack
         return Attack(move=CannotAttack(attack_type="cannot_attack", reason="x"))
 

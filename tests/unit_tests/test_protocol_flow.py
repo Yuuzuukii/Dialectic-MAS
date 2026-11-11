@@ -19,8 +19,7 @@ from src.agent_migration.argumentation.dialectical import (
     CannotArgue,
     CannotAttack,
     DialecticalProtocol,
-    MainArgumentWithoutWeak,
-    MainArgumentWithWeak,
+    MainArgument,
     Not,
     Phase1,
     Rebut,
@@ -46,7 +45,7 @@ def arg(tag, weak=()):
 
 
 def main(a):
-    return MainArgumentWithoutWeak(argument_type="main_argument_without_weak", reason_no_weak_statements="no exception", argument=a)
+    return MainArgument(argument_type="main_argument", argument=a)
 
 
 def rebut(a, target="t"):
@@ -435,13 +434,3 @@ def test_cannot_attack_reason_is_kept_in_the_trace():
     assert any(t.endswith("attack → できない（鎖の長さ 1）: x") for t in r.trace)
 
 
-def test_weak_declaration_mismatch_is_noted_in_the_trace_but_not_rejected():
-    from src.agent_migration.argumentation.dialectical import _weak_mismatch
-
-    plain = Argument(rules=[Rule(antecedent=Antecedent(strong_statements=[], weak_statements=[]), consequent="c")])
-    with_weak = Argument(rules=[Rule(antecedent=Antecedent(strong_statements=[], weak_statements=["w"]), consequent="c")])
-    assert _weak_mismatch(MainArgumentWithWeak(argument_type="main_argument", argument=plain)) != ""
-    assert _weak_mismatch(MainArgumentWithoutWeak(argument_type="main_argument_without_weak", reason_no_weak_statements="r", argument=with_weak)) != ""
-    assert _weak_mismatch(MainArgumentWithWeak(argument_type="main_argument", argument=with_weak)) == ""
-    assert _weak_mismatch(MainArgumentWithoutWeak(argument_type="main_argument_without_weak", reason_no_weak_statements="r", argument=plain)) == ""
-    assert _weak_mismatch("free text") == ""

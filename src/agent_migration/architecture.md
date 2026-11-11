@@ -98,15 +98,8 @@ class Attack(BaseModel):
 ### Phase 1
 
 ```python
-class MainArgumentWithWeak(BaseModel):
+class MainArgument(BaseModel):
     argument_type: Literal["main_argument"]
-    argument: Argument
-
-class MainArgumentWithoutWeak(BaseModel):
-    argument_type: Literal["main_argument_without_weak"]
-    reason_no_weak_statements: str = Field(
-        description="Explain why none of the rules of your argument has a weak statement."
-    )
     argument: Argument
 
 class CannotArgue(BaseModel):
@@ -114,15 +107,11 @@ class CannotArgue(BaseModel):
     reason: str = Field(description="Explain why you cannot make an argument.")
 
 class Phase1(BaseModel):
-    move: MainArgumentWithWeak | MainArgumentWithoutWeak | CannotArgue = Field(
-        description="Use MainArgumentWithWeak if some rule of your argument has a weak statement.\n\n"
-        "Use MainArgumentWithoutWeak if no rule of your argument has a weak statement, and explain why you did not use one.\n\n"
+    move: MainArgument | CannotArgue = Field(
+        description="Use MainArgument to make a main argument.\n\n"
         "Use CannotArgue if you cannot make a main argument."
     )
 ```
-
-weak の有無と、選んだ型が食い違っても、却下しない。trace に「［型は weak あり、中身に weak なし］」などと記録するだけ（分析用）。
-理由の欄（reason_no_weak_statements）は、weak なしの型にだけあり、argument より前に置く。
 
 integrate() の出力は Rule（既存のスキーマ）。「統合できない」の出口は置かない。
 warrant は Argument の最後の rule（機械的に取る）:

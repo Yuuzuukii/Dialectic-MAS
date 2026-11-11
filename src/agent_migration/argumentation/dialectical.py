@@ -99,20 +99,9 @@ class Attack(BaseModel):
     )
 
 
-class MainArgumentWithWeak(BaseModel):
+class MainArgument(BaseModel):
     argument_type: Literal["main_argument"]
     argument: Argument
-
-
-class MainArgumentWithoutWeak(BaseModel):
-    argument_type: Literal["main_argument_without_weak"]
-    reason_no_weak_statements: str = Field(
-        description="Explain why none of the rules of your argument has a weak statement."
-    )
-    argument: Argument
-
-
-MAIN_ARGUMENTS = (MainArgumentWithWeak, MainArgumentWithoutWeak)
 
 
 class CannotArgue(BaseModel):
@@ -121,9 +110,8 @@ class CannotArgue(BaseModel):
 
 
 class Phase1(BaseModel):
-    move: MainArgumentWithWeak | MainArgumentWithoutWeak | CannotArgue = Field(
-        description="Use MainArgumentWithWeak if some rule of your argument has a weak statement.\n\n"
-        "Use MainArgumentWithoutWeak if no rule of your argument has a weak statement, and explain why you did not use one.\n\n"
+    move: MainArgument | CannotArgue = Field(
+        description="Use MainArgument to make a main argument.\n\n"
         "Use CannotArgue if you cannot make a main argument."
     )
 
@@ -276,18 +264,6 @@ def _reason(content: Any) -> str:
     return f": {reason}" if isinstance(reason, str) and reason else ""
 
 
-def _weak_mismatch(content: Any) -> str:
-    """選んだ型（weak あり / なし）と、argument の中身が合わないとき、trace に残す文字列。却下はしない（記録だけ）。"""
-    if not isinstance(content, MAIN_ARGUMENTS):
-        return ""
-    has_weak = any(r.antecedent.weak_statements for r in content.argument.rules)
-    if isinstance(content, MainArgumentWithWeak) and not has_weak:
-        return "［型は weak あり、中身に weak なし］"
-    if isinstance(content, MainArgumentWithoutWeak) and has_weak:
-        return "［型は weak なし、中身に weak あり］"
-    return ""
-
-
 def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.strip().lower()).rstrip(".")
 
@@ -370,7 +346,7 @@ class DialecticalProtocol:
     async def _ask_main(self, role: str, user: str = MAIN_ARGUMENT_USER) -> tuple[Any, Any]:
         """(LLM の出力, argument)。出せないときは argument = None。"""
         move = (await self.agents[role].structured(user, Phase1, system=self._system(role))).move
-        return move, (move.argument if isinstance(move, MAIN_ARGUMENTS) else None)
+        return move, (move.argument if isinstance(move, MainArgument) else None)
 
     async def _ask_attack(self, role: str, target: Any) -> tuple[Any, Any]:
         """(LLM の出力, argument)。攻撃できないときは argument = None。"""
@@ -447,7 +423,7 @@ class DialecticalProtocol:
                 continue
             failed_in_a_row = 0
             index = self._record(turn, content, "main", argument, phase="main", proponent=turn)
-            self._log(f"{turn}.main_argument → main_argument（履歴 {index}）{_weak_mismatch(content)}")
+            self._log(f"{turn}.main_argument → main_argument（履歴 {index}）")
             status = await self._decide_status(argument, turn, main_index=index)
             self.statuses[index] = status
             self._log(f"  地位: 履歴 {index} は {status}")
@@ -540,7 +516,7 @@ class DialecticalProtocol:
             self._log(f"{integrator}.main_argument_from_rule → できない{_reason(content)}")
             return
         index = self._record(integrator, content, "main", argument, phase="main", proponent=integrator)
-        self._log(f"{integrator}.main_argument_from_rule → main_argument（履歴 {index}）{_weak_mismatch(content)}")
+        self._log(f"{integrator}.main_argument_from_rule → main_argument（履歴 {index}）")
         if evaluate:
             status = await self._decide_status(argument, integrator, used=0, main_index=index)
             self.statuses[index] = status
