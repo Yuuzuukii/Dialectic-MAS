@@ -22,33 +22,25 @@ from src.agent_migration.agents import Agent
 
 class Antecedent(BaseModel):
     strong_statements: list[str] = Field(
-        description="List the strong statements in the antecedent of the rule.\n\n"
-        "Each strong statement must be the consequent of an earlier rule in the argument."
+        description="List the statements saying that something is the case or that it definitely is not the case.\n\n"
+        "Each of them must be the consequent of an earlier rule in the argument."
     )
     weak_statements: list[str] = Field(
-        description="List the statements in the antecedent of the rule that have weak negation, "
-        "with the weak negation removed.\n\n"
-        "A defeasible rule can contain assumptions that are not warranted: "
-        "weak negation is used to express explicit exceptions.\n\n"
+        description="List the statements that there is no evidence for.\n\n"
+        "Write each of them as the statement itself, not as the sentence 'there is no evidence that ...'.\n\n"
+        "Weak statements are used to express explicit exceptions. "
         "'If A then B' is different from 'If A then B, unless the contrary can be shown'.\n\n"
-        "For example, a person who cannot be shown to be a minor has the capacity to perform legal acts, "
-        "'unless the law provides otherwise'.\n\n"
+        "For example, a person who cannot be shown to be a minor has the capacity to perform legal acts. "
         "Here the weak statement is 'the person is a minor', not 'the person is not a minor'.\n\n"
-        "The negation of each weak statement is an assumption of the argument.\n\n"
+        "The negation of each weak statement is an assumption of the argument. "
         "The acceptance of an argument depends on the acceptance of its assumptions."
     )
 
 
 class Rule(BaseModel):
-    antecedent: Antecedent = Field(
-        description="Write the statements at the left of the arrow, joined by 'and'.\n\n"
-        "A rule may have no statements here. "
-        "Such a rule expresses an unconditional statement."
-    )
+    antecedent: Antecedent = Field(description="Write the premises of the rule.")
     consequent: str = Field(
-        description="Write the statement at the right of the arrow.\n\n"
-        "Written in a casual style: 'x is earlier than y' is our variant of the "
-        "more standard logical notation Earlier(x, y)."
+        description="Write the statement derived from the premises, as a plain sentence."
     )
 
 
@@ -61,9 +53,8 @@ class Not(BaseModel):
 
 class Argument(BaseModel):
     rules: list[Rule] = Field(
-        description="Write the rules of your argument in order.\n\n"
-        "The rules can be chained together, and the argument is 'grounded' in the facts. "
-        "A rule with no antecedent is a fact."
+        description="Write the rules of your argument in the order in which they are chained together.\n\n"
+        "A fact is written as a rule with no premises."
     )
 
     def conclusions(self) -> list[str]:
@@ -108,13 +99,20 @@ class Attack(BaseModel):
     )
 
 
-class MainArgument(BaseModel):
+class MainArgumentWithWeak(BaseModel):
     argument_type: Literal["main_argument"]
     argument: Argument
+
+
+class MainArgumentWithoutWeak(BaseModel):
+    argument_type: Literal["main_argument_without_weak"]
     reason_no_weak_statements: str = Field(
-        description="If no rule of your argument has a weak statement, you must write here why you did not use any weak statement.\n\n"
-        "Leave it empty only if your argument has a weak statement."
+        description="Explain why none of the rules of your argument has a weak statement."
     )
+    argument: Argument
+
+
+MAIN_ARGUMENTS = (MainArgumentWithWeak, MainArgumentWithoutWeak)
 
 
 class CannotArgue(BaseModel):
@@ -123,7 +121,11 @@ class CannotArgue(BaseModel):
 
 
 class Phase1(BaseModel):
-    move: MainArgument | CannotArgue
+    move: MainArgumentWithWeak | MainArgumentWithoutWeak | CannotArgue = Field(
+        description="Use MainArgumentWithWeak if some rule of your argument has a weak statement.\n\n"
+        "Use MainArgumentWithoutWeak if no rule of your argument has a weak statement, and explain why you did not use one.\n\n"
+        "Use CannotArgue if you cannot make a main argument."
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -131,15 +133,20 @@ class Phase1(BaseModel):
 # ---------------------------------------------------------------------------
 
 ARGUMENT_FORMAT = """\
-An argument is a finite sequence of rules.
+An argument is a finite sequence of rules. Each rule consists of premises, called the antecedent, and the statement derived from them, called the consequent.
 
-The rules are chained together. Every strong statement in the antecedent of a rule is the consequent of an earlier rule. A subtlety is that in doing so, weak statements may be ignored.
+The antecedent consists of statements saying that something is the case or that it definitely is not the case, called strong statements, and statements saying that there is no evidence that something is the case, called weak statements. A rule may have nothing in its antecedent. Such a rule expresses an unconditional statement.
+
+The rules are chained together. Every strong statement in the antecedent of a rule is the consequent of an earlier rule. Weak statements are not required to be the consequent of any rule.
 
 Every rule except the last is used by a later rule: its consequent is a strong statement in the antecedent of a later rule. In this way the argument is a sequence of the minimum number of rules for deducing the consequent of the last rule. We call the last rule the warrant of the argument.
 
 No two rules in the argument have the same consequent."""
 
 PURPOSE = (
+    # Kido 2009 要旨（論文の行為「formalize」「show」を外して言い換え）
+    "Dialectical thought is our way of thinking about conflict resolution. "
+    "This way of thinking allows agents to resolve a conflict by argumentation.\n\n"
     # Dung 1993 p.618（原文のまま）
     "Roughly, the idea of argumentational reasoning is that a statement is believable if it can be argued successfully against attacking arguments. "
     "In other words, whether or not a rational agent believes in a statement depends on whether or not the argument supporting this statement can be successfully defended against the counterarguments."
@@ -269,6 +276,18 @@ def _reason(content: Any) -> str:
     return f": {reason}" if isinstance(reason, str) and reason else ""
 
 
+def _weak_mismatch(content: Any) -> str:
+    """選んだ型（weak あり / なし）と、argument の中身が合わないとき、trace に残す文字列。却下はしない（記録だけ）。"""
+    if not isinstance(content, MAIN_ARGUMENTS):
+        return ""
+    has_weak = any(r.antecedent.weak_statements for r in content.argument.rules)
+    if isinstance(content, MainArgumentWithWeak) and not has_weak:
+        return "［型は weak あり、中身に weak なし］"
+    if isinstance(content, MainArgumentWithoutWeak) and has_weak:
+        return "［型は weak なし、中身に weak あり］"
+    return ""
+
+
 def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.strip().lower()).rstrip(".")
 
@@ -351,7 +370,7 @@ class DialecticalProtocol:
     async def _ask_main(self, role: str, user: str = MAIN_ARGUMENT_USER) -> tuple[Any, Any]:
         """(LLM の出力, argument)。出せないときは argument = None。"""
         move = (await self.agents[role].structured(user, Phase1, system=self._system(role))).move
-        return move, (move.argument if isinstance(move, MainArgument) else None)
+        return move, (move.argument if isinstance(move, MAIN_ARGUMENTS) else None)
 
     async def _ask_attack(self, role: str, target: Any) -> tuple[Any, Any]:
         """(LLM の出力, argument)。攻撃できないときは argument = None。"""
@@ -428,7 +447,7 @@ class DialecticalProtocol:
                 continue
             failed_in_a_row = 0
             index = self._record(turn, content, "main", argument, phase="main", proponent=turn)
-            self._log(f"{turn}.main_argument → main_argument（履歴 {index}）")
+            self._log(f"{turn}.main_argument → main_argument（履歴 {index}）{_weak_mismatch(content)}")
             status = await self._decide_status(argument, turn, main_index=index)
             self.statuses[index] = status
             self._log(f"  地位: 履歴 {index} は {status}")
@@ -521,7 +540,7 @@ class DialecticalProtocol:
             self._log(f"{integrator}.main_argument_from_rule → できない{_reason(content)}")
             return
         index = self._record(integrator, content, "main", argument, phase="main", proponent=integrator)
-        self._log(f"{integrator}.main_argument_from_rule → main_argument（履歴 {index}）")
+        self._log(f"{integrator}.main_argument_from_rule → main_argument（履歴 {index}）{_weak_mismatch(content)}")
         if evaluate:
             status = await self._decide_status(argument, integrator, used=0, main_index=index)
             self.statuses[index] = status

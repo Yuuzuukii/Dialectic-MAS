@@ -100,3 +100,34 @@ MAIN_ARGUMENT_USER・ATTACK_USER の「For each rule … consider which exceptio
 「…by stating an argument…」・P&S 2.4 の文・「First look at the weak statements …」。
 残した: weak_statements の P&S の引用（2.1 の文、'If A then B, unless…'、'a person who cannot be shown to be a minor…'、'unless the law provides otherwise'、序論の文）と、
 作業前（a51a3a7c）の Rebut / Undercut の説明。
+
+## 追記: argument の指示文とスキーマ description の書き直し（2026-11-07）
+きっかけ: ログ（nano / mini）で、weak の欄の誤用（assumption の形、普通の事実）、strong の鎖の崩れ、consequent に if 文を書く（nano で 20〜35 rule）が出た。
+役割（antecedent / consequent / strong / weak）が、説明に書かれていないことが一因と判断した。
+変更【独自、P&S 定義 2.1・2.2 と 2.1 節の前置きの言い換え】:
+- ARGUMENT_FORMAT の冒頭に、rule の構成（antecedent = 前提、consequent = それらから導かれる statement）と、strong / weak の定義を足した。
+  strong =「あることが成り立つ、または決して成り立たないと述べる」（P&S の strong literal / ¬L の読みの言い換え）、
+  weak =「あることが成り立つという根拠がないと述べる」（P&S の ∼L の読みの言い換え）。「A rule may have nothing in its antecedent…」は P&S の文の語の置き換え。
+- スキーマの description を、欄に書く内容だけにした。arrow、joined by 'and'、Earlier(x, y)（論理記法）の文を外した。
+- weak_statements: 「with the weak negation removed」を外し、「根拠がない statement を、statement そのものとして書く」とした【独自】。
+  民法の 'unless the law provides otherwise' は外し（例 2.4 との合成だったため）、例 2.4 の文だけにした。
+  「Weak statements are used to express explicit exceptions」は、P&S の「weak negation is used to express explicit exceptions」の語の置き換え。
+- 「A defeasible rule can contain assumptions that are not warranted」は外した（mini の理由欄で、「defeasible だから weak」という読み違えが出たため）。
+- MainArgument を、weak あり / なし（理由は weak なしの型のみ）の union に分けた。型と中身の食い違いは、却下せず trace に記録する。
+効果: 未確認（実験は未実施）。
+追記（同日）: 実験 192346（nano）で、strong の鎖の崩れが増えた（先行 rule の結論でない strong: 193/448 文。前回 49/255）。stance の事実が、前提なしの rule ではなく、strong に並んだ。
+原因の推定: 書き直しで「A rule with no antecedent is a fact」を外したため。Argument.rules の description に、「A fact is written as a rule with no premises.」を足した【独自、P&S 定義 2.1 の前置き（前件のない rule は無条件の言明）と Kido の「事実に根拠づけられた」の言い換え】。
+
+## 追記: 「weak statements may be ignored」の言い換え（2026-11-07）
+きっかけ: probe（エージェントに指示文だけを渡し、議論の理解と weak を入れるかを聞く）で、「weak は連鎖のとき無視できる」「攻撃されても無視できる」と、weak を補助的なものと読む回答が出た（6 件中 3 件が、この語を理由にしていた）。
+変更【独自、Kido の「A subtlety is that in doing so, weak statements may be ignored」の言い換え】:
+ARGUMENT_FORMAT の「A subtlety is that in doing so, weak statements may be ignored.」を、「Weak statements are not required to be the consequent of any rule.」に置き換えた。
+意味は、連鎖の条件（strong は先の rule の consequent）を確かめるとき、weak は対象外、ということ。
+効果: 未確認。
+
+## 追記: 目的の文の追加（2026-11-07）
+きっかけ: 双方のエージェントが、優位に立とうとする姿勢（例外は主張を弱める、など）を示した。文献を確認すると、P&S は勝ち負け（justified）の枠組み、Kido は対立の解消（弁証法的思考）を目的としており、現在の指示文には後者がほぼ入っていない。
+変更【独自、Kido 要旨の言い換え】: PURPOSE の先頭に、次の 2 文を足した（Dung の文の前）。
+「Dialectical thought is our way of thinking about conflict resolution. This way of thinking allows agents to resolve a conflict by argumentation.」
+原文は「The purpose of this paper is two-fold. Firstly, to formalize one aspect of dialectical thought, i.e., our way of thinking about conflict resolution. Secondly, to show that this way of thinking allows agents to resolve a conflict by argumentation.」。論文の行為（formalize、show）を外し、主語を弁証法的思考にした。
+懸念: 早い妥協で議論が短く終わる可能性がある。効果は未確認。

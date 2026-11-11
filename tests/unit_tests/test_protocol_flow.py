@@ -19,7 +19,8 @@ from src.agent_migration.argumentation.dialectical import (
     CannotArgue,
     CannotAttack,
     DialecticalProtocol,
-    MainArgument,
+    MainArgumentWithoutWeak,
+    MainArgumentWithWeak,
     Not,
     Phase1,
     Rebut,
@@ -45,7 +46,7 @@ def arg(tag, weak=()):
 
 
 def main(a):
-    return MainArgument(argument_type="main_argument", argument=a, reason_no_weak_statements="")
+    return MainArgumentWithoutWeak(argument_type="main_argument_without_weak", reason_no_weak_statements="no exception", argument=a)
 
 
 def rebut(a, target="t"):
@@ -252,9 +253,10 @@ def test_prompts_are_assembled_from_the_design_doc():
     assert "An argument is a finite sequence of rules." in first["system"]
     assert "The argumentation so far:\n[]" in first["system"]
     assert "make new main arguments based on it." in first["system"]
-    # 順序: 目的（Dung）→ argument の形式 → フェーズ → defeat（Kido 定義4）→ 地位（定義5）→ 履歴（最後）
+    # 順序: 目的（Kido → Dung）→ argument の形式 → フェーズ → defeat（Kido 定義4）→ 地位（定義5）→ 履歴（最後）
     system = first["system"]
     order = [
+        "Dialectical thought is our way of thinking about conflict resolution.",
         "Roughly, the idea of argumentational reasoning",
         "An argument is a finite sequence of rules.",
         "Argumentation consists of two phases.",
@@ -431,3 +433,15 @@ def test_opponent_undercut_declaration_is_trusted_even_if_conclusion_does_not_ma
 def test_cannot_attack_reason_is_kept_in_the_trace():
     r = run(FakeAgent(main=[main(arg("m1"))]), FakeAgent())  # ag2 は CANNOT_ATTACK（reason="x"）
     assert any(t.endswith("attack → できない（鎖の長さ 1）: x") for t in r.trace)
+
+
+def test_weak_declaration_mismatch_is_noted_in_the_trace_but_not_rejected():
+    from src.agent_migration.argumentation.dialectical import _weak_mismatch
+
+    plain = Argument(rules=[Rule(antecedent=Antecedent(strong_statements=[], weak_statements=[]), consequent="c")])
+    with_weak = Argument(rules=[Rule(antecedent=Antecedent(strong_statements=[], weak_statements=["w"]), consequent="c")])
+    assert _weak_mismatch(MainArgumentWithWeak(argument_type="main_argument", argument=plain)) != ""
+    assert _weak_mismatch(MainArgumentWithoutWeak(argument_type="main_argument_without_weak", reason_no_weak_statements="r", argument=with_weak)) != ""
+    assert _weak_mismatch(MainArgumentWithWeak(argument_type="main_argument", argument=with_weak)) == ""
+    assert _weak_mismatch(MainArgumentWithoutWeak(argument_type="main_argument_without_weak", reason_no_weak_statements="r", argument=plain)) == ""
+    assert _weak_mismatch("free text") == ""
