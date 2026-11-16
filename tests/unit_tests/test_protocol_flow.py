@@ -226,18 +226,19 @@ def test_proposer_reply_asks_for_a_strategy_but_opponent_attack_does_not():
 
 
 def test_history_and_target_show_conclusions_and_assumptions_but_the_log_keeps_its_shape():
-    # 攻撃のターン: 対象（ユーザープロンプト）と履歴（システム）に、結論と assumption（weak の否定）を添える。ログ（to_dict）は、rules のまま。
+    # 攻撃のターン: 対象（ユーザープロンプト）と履歴（システム）に、結論と assumption（「There is no evidence that X」）を添える。ログ（to_dict）は、rules のまま。
     m1 = A(R([], "fact"), R(["fact"], "claim", weak=["exception"]))
     ag1, ag2 = FakeAgent(main=[main(m1)]), FakeAgent(attack=[rebut(arg("b1"))])
     run(ag1, ag2)
     call = ag2.calls[0]
     view = m1.view()
     assert view["conclusions"] == ["fact", "claim"]
-    assert view["assumptions"] == [{"negated_statement": "exception"}]
+    assert view["assumptions"] == ["There is no evidence that exception"]
     assert list(view) == ["rules", "conclusions", "assumptions"]
     assert json.dumps(view, ensure_ascii=False, indent=2) in call["prompt"]
     assert '"conclusions"' in call["system"]
-    assert '"assumptions"' in call["system"] and '"negated_statement": "exception"' in call["system"]
+    assert '"assumptions"' in call["system"] and '"There is no evidence that exception"' in call["system"]
+    assert "negated_statement" not in call["system"] and "negated_statement" not in call["prompt"]
     p = protocol(FakeAgent(), FakeAgent())
     p._record("ag1", main(m1), "main", m1)
     assert "conclusions" not in p.history[0].to_dict()["content"]["argument"]  # ログの形

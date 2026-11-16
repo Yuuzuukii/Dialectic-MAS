@@ -69,13 +69,28 @@ def test_attack_prompt_matches_the_real_run_and_shows_conclusions_and_assumption
     assert user.startswith("Now it is phase 2.") and '"conclusions"' in user and '"assumptions"' in user
 
 
-def test_undercut_succeeds_only_when_a_conclusion_is_the_weak_statement_itself():
+def test_undercut_succeeds_only_when_the_judge_finds_a_conclusion_contradicting_an_assumption():
     case = CASES[0]
-    weak = case.target.rules[1].antecedent.weak_statements[0]
-    ok = asyncio.run(run_sample(case, "undercut", topic_of(case), FakeAttacker(Undercut(attack_type="undercut", argument=attack("x", weak))), FakeJudge([])))
-    assert ok["outcome"] == "success"
-    miss = asyncio.run(run_sample(case, "undercut", topic_of(case), FakeAttacker(Undercut(attack_type="undercut", argument=attack("a reworded version"))), FakeJudge([])))
+    ok = asyncio.run(run_sample(case, "undercut", topic_of(case), FakeAttacker(Undercut(attack_type="undercut", argument=attack("any wording"))), FakeJudge([Pair(attacker_conclusion="a", target_statement="b")])))
+    assert ok["outcome"] == "success" and ok["matches"]
+    miss = asyncio.run(run_sample(case, "undercut", topic_of(case), FakeAttacker(Undercut(attack_type="undercut", argument=attack("unrelated"))), FakeJudge([])))
     assert miss["outcome"] == "fail"
+
+
+def test_the_judge_for_undercut_sees_the_assumptions_in_the_fixed_sentence():
+    from experiments.dialogue.runners.probe_attack import ASSUMPTION_JUDGE
+
+    case = CASES[0]
+    seen = []
+
+    class SpyJudge(FakeJudge):
+        async def structured(self, prompt, schema, system=None):
+            seen.append(prompt)
+            return await super().structured(prompt, schema, system)
+
+    asyncio.run(run_sample(case, "undercut", topic_of(case), FakeAttacker(Undercut(attack_type="undercut", argument=attack("c"))), SpyJudge([])))
+    assert seen and "- There is no evidence that " + case.target.rules[1].antecedent.weak_statements[0] in seen[0]
+    assert ASSUMPTION_JUDGE.split("{target}")[0] in seen[0]
 
 
 def test_rebut_succeeds_only_when_the_judge_finds_a_negated_conclusion():

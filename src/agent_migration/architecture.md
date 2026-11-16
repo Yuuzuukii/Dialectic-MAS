@@ -48,7 +48,8 @@ class Not(BaseModel):
     )
 ```
 
-undercut の成立（Kido 定義3）: 攻撃側 argument の conclusions のどれかが、相手の weak statement のどれかと一致すること（assumption の否定 = 否定の否定で元の文）。
+assumption は、weak_statements から導き、「There is no evidence that X」の形で見せる（X は weak statement）。
+undercut の成立（Kido 定義3）: 攻撃側 argument の conclusions のどれかが、相手の assumption の否定になっていること。conclusions の書き方は自由。成功条件の判定（probe_attack / check_attacks）は、判定用 LLM が内容を見る。
 攻撃は、攻撃の対象（target）を宣言しない。Kido 定義3 では、rebut も undercut も、2つの argument の結論・assumption の関係だけで決まる。
 
 argumentの書き方指示

@@ -167,3 +167,23 @@ strategy は判定に使わない。trace と invalid_attempts に残す。O の
 変更: プロンプトに出す argument（履歴の各発話、攻撃のユーザープロンプトの対象）に、"conclusions"（各 rule の consequent）と "assumptions"（weak の否定。{"negated_statement": weak の文}）を、rules の後ろに添えた（Argument.view()）。エージェントの出力のスキーマ、保存するログ（to_dict）、統合の rule は、変えない。no schema 版（文章）は、変わらない。
 未対応: 「conclusion」の定義の文（Kido の「we call them a conclusion of A …」）を、ARGUMENT_FORMAT に入れるかは、ユーザーの承認待ち。
 効果: 未確認。
+
+## 追記: assumption の見せ方と undercut の導き方を、固定文にした（2026-11-16、ユーザー指示）
+きっかけ: 攻撃（ログ 191601）で undercut と宣言した 9 件は、conclusions が相手の weak の文を「否定した形」（「…is false」「it is not the case that …」）で、weak の文そのものではなかった（定義を満たす件数 0）。assumption の見え方は {"negated_statement": <weak の文>} で、キー名以外に意味を示す手がかりがなく、weak の文が、そのまま assumption の中身に見えていた。undercut の説明（「否定の否定は元の文」）も、読み取りにくかった。
+変更【独自、ユーザー指示】:
+・履歴と攻撃の対象に見せる assumptions を、{"negated_statement": X} から、固定文の文字列「There is no evidence that X」（X は weak statement）にした。
+・undercut で導くものを、weak の文 X そのものから、assumption の否定の固定形「There is evidence that X」にした。undercuts() は、結論が「There is evidence that X」と一致する（空白・大文字・末尾のピリオドは吸収）かを見る。X そのものは、undercut として扱わない。
+・ATTACK_USER の undercut の段落を、次の文に書き換えた（独自）:「To undercut, contradict an assumption. The assumptions of the other agent's argument are listed under "assumptions", each written as "There is no evidence that ...". You contradict one of them by deriving the opposite: one of your conclusions is "There is evidence that ..." followed by the same statement.」
+未対応: weak_statements の説明文（P&S の文）「The negation of each weak statement is an assumption of the argument.」は、そのまま。新しい見せ方（assumption = 「There is no evidence that X」）と、言い回しが合わない。Not クラスは、使われなくなったが、削除していない。
+注意: 過去のログを undercuts() / check_attacks.py で判定し直すと、旧形式（結論が X そのもの）の undercut は、成功にならない。
+効果: 未確認。
+
+## 追記: undercut の固定形を取り下げた（2026-11-16、ユーザー指示）
+上の「固定文にした」のうち、undercut で導く文を「There is evidence that X」の固定形にした部分を、取り下げた。conclusions の書き方は自由にする。assumption の否定になっているかは、成功条件の判定で、内容を見る。
+変更:
+・assumption の見せ方（「There is no evidence that X」）は、そのまま。
+・undercuts()（プロトコル内の判定）を、固定形の前の形（結論が weak の文と一致）に戻した。
+・ATTACK_USER の undercut の段落から、固定形の指定を外した（独自）:「To undercut, contradict an assumption. The assumptions of the other agent's argument are listed under "assumptions", each written as "There is no evidence that ...". One of your conclusions contradicts one of them.」
+・成功条件の判定（probe_attack / check_attacks）の undercut を、判定用 LLM が、conclusions が assumption に矛盾するかを見る形にした（rebut と同じく、判定用 LLM）。
+未決: プロトコル内の undercuts()（rebut の defeat の確認に使う）は、結論が weak の文と一致する、機械判定のまま。conclusions が自由な書き方になると、この判定は、ほぼ成立しない。内容を見る判定に変えるかは、ユーザーの判断待ち。
+効果: 未確認。

@@ -51,6 +51,10 @@ class Not(BaseModel):
     )
 
 
+# assumption の見せ方（独自。weak の文 X に、接頭辞をつける）。
+NO_EVIDENCE = "There is no evidence that "
+
+
 class Argument(BaseModel):
     rules: list[Rule] = Field(
         description="Write the rules of your argument in the order in which they are chained together.\n\n"
@@ -60,9 +64,9 @@ class Argument(BaseModel):
     def conclusions(self) -> list[str]:
         return [r.consequent for r in self.rules]
 
-    def assumptions(self) -> list[Not]:
-        # assumption = weak statement の否定（P&S 定義2.3）。Argument には持たせず、weak_statements から導く。
-        return [Not(negated_statement=w) for r in self.rules for w in r.antecedent.weak_statements]
+    def assumptions(self) -> list[str]:
+        # assumption は、Argument には持たせず、weak_statements から導く。見せる形は「There is no evidence that X」。
+        return [NO_EVIDENCE + w for r in self.rules for w in r.antecedent.weak_statements]
 
     def warrant(self) -> Rule:
         return self.rules[-1]
@@ -72,7 +76,7 @@ class Argument(BaseModel):
         return {
             "rules": [r.model_dump() for r in self.rules],
             "conclusions": self.conclusions(),
-            "assumptions": [a.model_dump() for a in self.assumptions()],
+            "assumptions": self.assumptions(),
         }
 
 
@@ -217,7 +221,7 @@ There are two ways of attack: by stating an argument with a contradictory conclu
 
 To rebut, contradict a conclusion: one of your conclusions is the negation of one of the conclusions of the other agent's argument.
 
-To undercut, contradict an assumption. An assumption of the other agent's argument is the negation of one of its weak statements. The negation of a negation is the original statement, so you contradict the assumption by deriving that weak statement itself: one of your conclusions is one of the weak statements of the other agent's argument.
+To undercut, contradict an assumption. The assumptions of the other agent's argument are listed under "assumptions", each written as "There is no evidence that ...". One of your conclusions contradicts one of them.
 
 If you can make neither of these attacks, you cannot attack."""
 

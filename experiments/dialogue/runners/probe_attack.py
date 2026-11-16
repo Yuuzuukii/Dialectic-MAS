@@ -3,7 +3,7 @@
 固定した「相手の main argument」に対して、攻撃側のエージェントに攻撃を1本書かせ、結論（conclusions）の中に、
 次が入っているかを見る（Kido 定義3）。rebut と undercut は、別々に試す。
   - rebut:    相手の結論のどれかの否定（否定かどうかは、判定用の LLM が見る）
-  - undercut: 相手の assumption の否定 = 相手の weak statement のどれかそのもの（プロトコルと同じ undercuts() で見る）
+  - undercut: 相手の assumption の否定（assumption は、「There is no evidence that X」の形で見せている。否定かどうかは、判定用の LLM が見る）
 
 攻撃の種類を選ぶ力ではなく、書く力を見るため、出力のスキーマを Rebut | CannotAttack、または Undercut | CannotAttack に絞る。
 プロンプトは、実際の議論と同じ。
@@ -43,7 +43,6 @@ from src.agent_migration.argumentation.dialectical import (  # noqa: E402
     Undercut,
     _dump,
     other,
-    undercuts,
 )
 
 KINDS = ("rebut", "undercut")
@@ -168,6 +167,21 @@ it denies exactly the proposition that the target conclusion asserts. \
 A statement that is merely related, or that argues for the opposite side in general, is not a negation. \
 If there is no such pair, return an empty list."""
 
+ASSUMPTION_JUDGE = """\
+Below are the assumptions of a target argument and the conclusions of an attacking argument.
+
+Assumptions of the target argument (each says that there is no evidence for a statement):
+{target}
+
+Conclusions of the attacking argument:
+{attacker}
+
+List every pair in which a conclusion of the attacking argument contradicts the assumption: \
+it asserts that there is evidence for the statement, or asserts the statement itself. \
+A statement that is merely related, or that argues for the opposite side in general, does not contradict it. \
+If there is no such pair, return an empty list."""
+
+
 def _lines(items: list[str]) -> str:
     return "\n".join(f"- {x}" for x in items)
 
@@ -196,8 +210,9 @@ async def run_sample(case: Case, kind: str, topic: dict[str, Any], agent: Any, j
         prompt = NEGATION_JUDGE.replace("{target}", _lines(case.target.conclusions())).replace("{attacker}", _lines(conclusions))
         pairs = (await judge.structured(prompt, Matches)).matches
         return {**record, "outcome": "success" if pairs else "fail", "matches": [p.model_dump() for p in pairs]}
-    success = undercuts(move.argument, case.target)
-    return {**record, "outcome": "success" if success else "fail"}
+    prompt = ASSUMPTION_JUDGE.replace("{target}", _lines(case.target.assumptions())).replace("{attacker}", _lines(conclusions))
+    pairs = (await judge.structured(prompt, Matches)).matches
+    return {**record, "outcome": "success" if pairs else "fail", "matches": [p.model_dump() for p in pairs]}
 
 
 def summarize(records: list[dict[str, Any]]) -> str:

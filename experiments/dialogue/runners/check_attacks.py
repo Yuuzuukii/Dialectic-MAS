@@ -2,7 +2,7 @@
 
 攻撃側の conclusions の中に、宣言した種類に応じて、次が入っているかを見る（probe_attack と同じ）。
   - rebut:    対象の argument の結論のどれかの否定（否定かどうかは、判定用の LLM が見る）
-  - undercut: 対象の assumption の否定 = 対象の weak statement のどれかそのもの（undercuts() で見る）
+  - undercut: 対象の assumption の否定（assumption は、「There is no evidence that X」の形で見せている。否定かどうかは、判定用の LLM が見る）
 
 対象は、履歴に入った攻撃と、履歴に入らなかった攻撃（invalid_attempts）の、両方。
 
@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from experiments.dialogue.runners.probe_attack import NEGATION_JUDGE, Matches, _lines  # noqa: E402
-from src.agent_migration.argumentation.dialectical import Argument, undercuts  # noqa: E402
+from experiments.dialogue.runners.probe_attack import ASSUMPTION_JUDGE, NEGATION_JUDGE, Matches, _lines  # noqa: E402
+from src.agent_migration.argumentation.dialectical import Argument  # noqa: E402
 
 
 def _item(role: str, content: dict[str, Any], target: dict[str, Any], where: str) -> dict[str, Any]:
@@ -56,8 +56,9 @@ def collect(log: dict[str, Any]) -> list[dict[str, Any]]:
 async def check(item: dict[str, Any], judge: Any) -> dict[str, Any]:
     attack: Argument = item["attack"]
     if item["declared"] == "undercut":
-        return {"success": undercuts(attack, item["target"]), "matches": []}
-    prompt = NEGATION_JUDGE.replace("{target}", _lines(item["target"].conclusions())).replace("{attacker}", _lines(attack.conclusions()))
+        prompt = ASSUMPTION_JUDGE.replace("{target}", _lines(item["target"].assumptions())).replace("{attacker}", _lines(attack.conclusions()))
+    else:
+        prompt = NEGATION_JUDGE.replace("{target}", _lines(item["target"].conclusions())).replace("{attacker}", _lines(attack.conclusions()))
     pairs = (await judge.structured(prompt, Matches)).matches
     return {"success": bool(pairs), "matches": [p.model_dump() for p in pairs]}
 
