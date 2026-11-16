@@ -48,8 +48,8 @@ class Not(BaseModel):
     )
 ```
 
-undercut の成立: Undercut.target.negated_statement が、攻撃側 argument の conclusions のどれかと一致し、
-かつ相手の assumptions() のどれかと一致すること（assumption の否定 = 否定の否定で元の文）。
+undercut の成立（Kido 定義3）: 攻撃側 argument の conclusions のどれかが、相手の weak statement のどれかと一致すること（assumption の否定 = 否定の否定で元の文）。
+攻撃は、攻撃の対象（target）を宣言しない。Kido 定義3 では、rebut も undercut も、2つの argument の結論・assumption の関係だけで決まる。
 
 argumentの書き方指示
 ```text
@@ -69,18 +69,10 @@ No two rules in the argument have the same consequent.
 ```python
 class Rebut(BaseModel):
     attack_type: Literal["rebut"]
-    target: str = Field(
-        description="Write one of the conclusions of the other agent's argument.\n\n"
-        "It must be the negation of one of your conclusions."
-    )
     argument: Argument
 
 class Undercut(BaseModel):
     attack_type: Literal["undercut"]
-    target: Not = Field(
-        description="Write one of the assumptions of the other agent's argument.\n\n"
-        "It must be the negation of one of your conclusions."
-    )
     argument: Argument
 
 class CannotAttack(BaseModel):
@@ -93,7 +85,14 @@ class Attack(BaseModel):
         "Use Undercut to contradict one of the assumptions of the other agent's argument.\n\n"
         "Use CannotAttack if you cannot make an attack."
     )
+
+class Reply(BaseModel):
+    strategy: str = Field(description="Explain how your attack strictly defeats the other agent's argument.")
+    move: Rebut | Undercut | CannotAttack = Field(description=（Attack.move と同じ）)
 ```
+
+O（相手の main を攻撃する側）は Attack、P（自分の main を守る側）は Reply で出力する。strategy は、move より前に置く。
+strategy は、プロトコルの判定には使わない。trace（「ag1.strategy: …」）と、invalid_attempts の "strategy" に残す（分析用）。
 
 ### Phase 1
 
@@ -147,13 +146,17 @@ In each phase, you make arguments from your own theory. If you cannot make an ar
 
 In phase 1, if you can make no argument not yet presented, then you create new strict rules by applying the proposed reasoning method and make new main arguments based on it.
 
-An argument A1 defeats an argument A2 in two cases: when A1 undercuts A2, or when A1 rebuts A2 and A2 does not undercut A1.
+An argument X defeats an argument Y in two cases: when X undercuts Y, or when X rebuts Y and Y does not undercut X.
 
-A1 strictly defeats A2 when A1 defeats A2 and A2 does not defeat A1.
+X strictly defeats Y when X defeats Y and Y does not defeat X.
+
+Attacks on assumptions do not only always succeed, but are also always stronger than an attack on a conclusion: if one argument undercuts the other, and the other does not undercut but only rebuts the first, the first defeats the second but the second does not defeat the first.
 
 An argument is justified if no argument defeats it, or if every argument that defeats it is also strictly defeated.
 
 An argument is overruled if it is defeated by the justified argument. An argument is defensible if it is neither justified nor overruled.
+
+Since the proponent wants a conclusion to be justified, a proponent's argument has to be strictly defeating, while since the opponent only wants to prevent the conclusion from being justified, an opponent's move may be just defeating.
 
 The argumentation so far:
 {議論の履歴}

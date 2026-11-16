@@ -74,6 +74,10 @@ class NoSchemaProtocol(DialecticalProtocol):
     async def _ask_attack(self, role: str, target: Any) -> tuple[Any, Any]:
         return await self._ask_free(role, ATTACK_USER.replace("{target}", _dump(target)))
 
+    async def _ask_reply(self, role: str, target: Any) -> tuple[Any, Any, str | None]:
+        content, argument = await self._ask_attack(role, target)  # no schema 版は、strategy を聞かない
+        return content, argument, None
+
     async def _ask_integrate(self, role: str, mine: Any, theirs: Any) -> Any:
         user = INTEGRATE_USER.replace("{mine}", _dump(mine)).replace("{other}", _dump(theirs))
         return _text(await self.agents[role].chat(user, system=self._system(role)))

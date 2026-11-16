@@ -67,22 +67,22 @@ class Argument(BaseModel):
     def warrant(self) -> Rule:
         return self.rules[-1]
 
+    def view(self) -> dict[str, Any]:
+        """プロンプトに見せる形: rules に、結論（Conc）と assumption（Ass）を添える。エージェントの出力のスキーマは、変えない。"""
+        return {
+            "rules": [r.model_dump() for r in self.rules],
+            "conclusions": self.conclusions(),
+            "assumptions": [a.model_dump() for a in self.assumptions()],
+        }
+
 
 class Rebut(BaseModel):
     attack_type: Literal["rebut"]
-    target: str = Field(
-        description="Write one of the conclusions of the other agent's argument.\n\n"
-        "It must be the negation of one of your conclusions."
-    )
     argument: Argument
 
 
 class Undercut(BaseModel):
     attack_type: Literal["undercut"]
-    target: Not = Field(
-        description="Write one of the assumptions of the other agent's argument.\n\n"
-        "It must be the negation of one of your conclusions."
-    )
     argument: Argument
 
 
@@ -91,12 +91,22 @@ class CannotAttack(BaseModel):
     reason: str = Field(description="Explain why you cannot make an attack.")
 
 
+ATTACK_MOVE_DESCRIPTION = (
+    "Use Rebut to contradict one of the conclusions of the other agent's argument.\n\n"
+    "Use Undercut to contradict one of the assumptions of the other agent's argument.\n\n"
+    "Use CannotAttack if you cannot make an attack."
+)
+
+
 class Attack(BaseModel):
-    move: Rebut | Undercut | CannotAttack = Field(
-        description="Use Rebut to contradict one of the conclusions of the other agent's argument.\n\n"
-        "Use Undercut to contradict one of the assumptions of the other agent's argument.\n\n"
-        "Use CannotAttack if you cannot make an attack."
-    )
+    move: Rebut | Undercut | CannotAttack = Field(description=ATTACK_MOVE_DESCRIPTION)
+
+
+class Reply(BaseModel):
+    """P（自分の主張を守る側）の攻撃。O の Attack に、strategy を足したもの。"""
+
+    strategy: str = Field(description="Explain how your attack strictly defeats the other agent's argument.")
+    move: Rebut | Undercut | CannotAttack = Field(description=ATTACK_MOVE_DESCRIPTION)
 
 
 class MainArgument(BaseModel):
@@ -148,13 +158,21 @@ PHASES = (
     "If you cannot make an argument from your own theory, you do not make one. "
     "No two arguments you present have the same content.\n\n"
     "In phase 1, if you can make no argument not yet presented, then you create new strict rules by applying the proposed reasoning method and make new main arguments based on it.\n\n"
-    # Kido 定義4（A1 is empty and A2 is incoherent の節は省く: empty / incoherent を説明していないため）
-    "An argument A1 defeats an argument A2 in two cases: when A1 undercuts A2, or when A1 rebuts A2 and A2 does not undercut A1.\n\n"
-    "A1 strictly defeats A2 when A1 defeats A2 and A2 does not defeat A1.\n\n"
+    # Kido 定義4（A1 is empty and A2 is incoherent の節は省く: empty / incoherent を説明していないため）。
+    # 変数名は、agent 1 / agent 2 と紛れないよう、A1 / A2 を X / Y にした（独自。defeat と strictly defeat は、続けて並べる）。
+    "An argument X defeats an argument Y in two cases: when X undercuts Y, or when X rebuts Y and Y does not undercut X.\n\n"
+    "X strictly defeats Y when X defeats Y and Y does not defeat X.\n\n"
+    # P&S 1997 §2（定義 2.16 の説明。原文の先頭を 'Attacks' に直しただけ）
+    "Attacks on assumptions do not only always succeed, but are also always stronger than an attack on a conclusion: "
+    "if one argument undercuts the other, and the other does not undercut but only rebuts the first, "
+    "the first defeats the second but the second does not defeat the first.\n\n"
     # Kido 定義5
     "An argument is justified if no argument defeats it, or if every argument that defeats it is also strictly defeated.\n\n"
     "An argument is overruled if it is defeated by the justified argument. "
-    "An argument is defensible if it is neither justified nor overruled."
+    "An argument is defensible if it is neither justified nor overruled.\n\n"
+    # P&S 1997 §4.1（原文のまま）
+    "Since the proponent wants a conclusion to be justified, a proponent's argument has to be strictly defeating, "
+    "while since the opponent only wants to prevent the conclusion from being justified, an opponent's move may be just defeating."
 )
 
 MAIN_ARGUMENT_USER = """\
@@ -236,7 +254,7 @@ class Message:
     proponent: str | None = None  # その主張のスレッドの、主張した側
     attack: str | None = None  # "rebut" | "undercut"（攻撃の宣言。no schema は、判定用 LLM の判定）
     target_index: int | None = None  # 攻撃の対象の、履歴の番号
-    target_statement: str | None = None  # 攻撃の対象の文（schema のみ）
+    target_statement: str | None = None  # 攻撃の対象の文（攻撃は、対象を宣言しない: Kido 定義3。常に None）
 
     def to_dict(self, status: str | None = None) -> dict[str, Any]:
         content = self.content.model_dump() if isinstance(self.content, BaseModel) else self.content
@@ -282,15 +300,9 @@ def _dump(x: Any) -> str:
     """プロンプトに入れる形。文章（no schema 版）はそのまま、スキーマの出力は JSON。"""
     if isinstance(x, str):
         return x
+    if isinstance(x, Argument):
+        x = x.view()
     return json.dumps(x.model_dump() if isinstance(x, BaseModel) else x, ensure_ascii=False, indent=2)
-
-
-def _target_statement(content: Any) -> str | None:
-    """攻撃の出力から、攻撃の対象の文を取る（schema のみ。no schema は、対象の文を、出させない）。"""
-    target = getattr(content, "target", None)
-    if isinstance(target, str):
-        return target
-    return getattr(target, "negated_statement", None)
 
 
 def _text(response: Any) -> str:
@@ -324,6 +336,9 @@ class DialecticalProtocol:
     # ---- プロンプト ----
     def _history_json(self, with_status: bool = False) -> str:
         items = [m.to_dict(self.statuses.get(i) if with_status else None) for i, m in enumerate(self.history)]
+        for item, m in zip(items, self.history):
+            if isinstance(getattr(m.content, "argument", None), Argument):
+                item["content"]["argument"] = m.content.argument.view()  # 履歴には、結論と assumption も見せる（ログの形は変えない）
         return json.dumps(items, ensure_ascii=False, indent=2)
 
     def _system(self, role: str, final: bool = False) -> str:
@@ -353,6 +368,13 @@ class DialecticalProtocol:
         user = ATTACK_USER.replace("{target}", _dump(target))
         move = (await self.agents[role].structured(user, Attack, system=self._system(role))).move
         return move, (None if isinstance(move, CannotAttack) else move.argument)
+
+    async def _ask_reply(self, role: str, target: Any) -> tuple[Any, Any, str | None]:
+        """P の返答。(LLM の出力, argument, strategy)。スキーマ版は、strategy も出力させる。"""
+        user = ATTACK_USER.replace("{target}", _dump(target))
+        reply = await self.agents[role].structured(user, Reply, system=self._system(role))
+        move = reply.move
+        return move, (None if isinstance(move, CannotAttack) else move.argument), reply.strategy
 
     async def _ask_integrate(self, role: str, mine: Any, theirs: Any) -> Any:
         user = INTEGRATE_USER.replace("{mine}", _dump(mine)).replace("{other}", _dump(theirs))
@@ -446,9 +468,15 @@ class DialecticalProtocol:
             if used >= thread_limit:
                 self._log(f"  この主張の上限（{thread_limit}）に到達 → defensible")
                 return DEFENSIBLE
-            content, argument = await self._ask_attack(mover, chain[-1])
+            strategy: str | None = None
+            if mover == opponent:
+                content, argument = await self._ask_attack(mover, chain[-1])
+            else:
+                content, argument, strategy = await self._ask_reply(mover, chain[-1])
             self.turns += 1
             used += 1
+            if strategy:
+                self._log(f"  {mover}.strategy: {strategy}")
             if argument is None:
                 self._log(f"  {mover}.attack → できない（鎖の長さ {len(chain)}）{_reason(content)}")
                 if mover == opponent:
@@ -472,6 +500,7 @@ class DialecticalProtocol:
                         "role": mover,
                         "declared": kind,
                         "reason": reason,
+                        "strategy": strategy,
                         "target_index": chain_index[-1],
                         "main_index": main_index,
                         "content": content.model_dump() if isinstance(content, BaseModel) else content,
@@ -495,7 +524,6 @@ class DialecticalProtocol:
                 proponent=proposer,
                 attack=kind,
                 target_index=chain_index[-1],
-                target_statement=_target_statement(content),
             )
             self._log(f"  {mover}.attack({kind}) → 有効（履歴 {index}）")
             chain.append(argument)

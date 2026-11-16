@@ -19,6 +19,7 @@ from src.agent_migration.argumentation.dialectical import (
     DialecticalProtocol,
     MainArgument,
     Phase1,
+    Reply,
     Rule,
 )
 from src.agent_migration.argumentation.free_debate import DebateTurn, FreeDebate
@@ -38,8 +39,11 @@ class FakeAgent:
         if schema is Phase1:
             r = Rule(antecedent=Antecedent(strong_statements=[], weak_statements=[]), consequent="claim")
             return Phase1(move=MainArgument(argument_type="main_argument", argument=Argument(rules=[r])))
+        move = CannotAttack(attack_type="cannot_attack", reason="x")
+        if schema is Reply:
+            return Reply(strategy="s", move=move)
         assert schema is Attack
-        return Attack(move=CannotAttack(attack_type="cannot_attack", reason="x"))
+        return Attack(move=move)
 
     async def chat(self, prompt, system=None):
         if self.fail_on_chat:
@@ -155,7 +159,7 @@ def test_the_log_is_readable_by_the_existing_evaluators() -> None:
     history = [
         rd.Message("ag1", None, "main", Argument(rules=[rule("p"), rule("we should", ["p"], ["no evidence otherwise"])]), phase="main", proponent="ag1"),
         rd.Message(
-            "ag2", Rebut(attack_type="rebut", target="we should", argument=Argument(rules=[rule("we should not")])),
+            "ag2", Rebut(attack_type="rebut", argument=Argument(rules=[rule("we should not")])),
             "attack", Argument(rules=[rule("we should not")]), phase="defeat", proponent="ag1", attack="rebut", target_index=0, target_statement="we should",
         ),
         rd.Message("ag1", "RULE", "integrate"),

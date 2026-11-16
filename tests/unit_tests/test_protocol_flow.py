@@ -20,9 +20,9 @@ from src.agent_migration.argumentation.dialectical import (
     CannotAttack,
     DialecticalProtocol,
     MainArgument,
-    Not,
     Phase1,
     Rebut,
+    Reply,
     Rule,
     Undercut,
     undercuts,
@@ -48,12 +48,12 @@ def main(a):
     return MainArgument(argument_type="main_argument", argument=a)
 
 
-def rebut(a, target="t"):
-    return Rebut(attack_type="rebut", target=target, argument=a)
+def rebut(a):
+    return Rebut(attack_type="rebut", argument=a)
 
 
-def undercut(a, stmt):
-    return Undercut(attack_type="undercut", target=Not(negated_statement=stmt), argument=a)
+def undercut(a):
+    return Undercut(attack_type="undercut", argument=a)
 
 
 CANNOT_ARGUE = CannotArgue(argument_type="cannot_argue", reason="x")
@@ -83,6 +83,8 @@ class FakeAgent:
             return Phase1(move=self._next(key, CANNOT_ARGUE))
         if schema is Attack:
             return Attack(move=self._next("attack", CANNOT_ATTACK))
+        if schema is Reply:
+            return Reply(strategy="STRATEGY", move=self._next("attack", CANNOT_ATTACK))
         assert schema is Rule
         r = self._next("integrate", None)
         assert r is not None, "integrate の発言が足りない"
@@ -150,7 +152,7 @@ def test_S2_overruled_when_proposer_cannot_reply():
 def test_S3_reinstated_by_undercut():
     b1 = arg("b1", weak=("a is out of stock",))
     a2 = A(R([], "a is out of stock"))
-    r = run(FakeAgent(main=[main(arg("m1"))], attack=[undercut(a2, "a is out of stock")]), FakeAgent(attack=[rebut(b1)]))
+    r = run(FakeAgent(main=[main(arg("m1"))], attack=[undercut(a2)]), FakeAgent(attack=[rebut(b1)]))
     assert r.statuses[0] == "justified" and r.turns == 5
     assert [m.role for m in r.history] == [AG1, AG2, AG1]
 
@@ -194,7 +196,7 @@ def test_thread_limit_is_floor_of_half_and_integrated_main_counts_only_attacks()
 def test_proposer_with_a_valid_reply_earlier_is_still_overruled_when_next_reply_fails():
     # O の 2 回目の攻撃に、P が rebut だけ（strictly でない）で返す → 前に有効な返答があっても overruled。
     r = run(
-        FakeAgent(main=[main(arg("m1"))], attack=[undercut(A(R([], "w1")), "w1"), rebut(arg("r2"))]),
+        FakeAgent(main=[main(arg("m1"))], attack=[undercut(A(R([], "w1"))), rebut(arg("r2"))]),
         FakeAgent(attack=[rebut(arg("b1", weak=("w1",))), rebut(arg("b2"))]),
     )
     assert r.statuses[0] == "overruled" and len(r.invalid_attempts) == 1
@@ -209,6 +211,36 @@ def test_proposer_reply_that_does_not_defeat_is_not_counted():
     p_reply = rebut(A(R([], "z", weak=["q"])))
     r = run(FakeAgent(main=[main(arg("m1"))], attack=[p_reply, CANNOT_ATTACK]), FakeAgent(attack=[o_attack]))
     assert r.statuses[0] == "overruled" and len(r.invalid_attempts) == 1
+
+
+def test_proposer_reply_asks_for_a_strategy_but_opponent_attack_does_not():
+    # P（ag1）の返答は Reply（strategy つき）で、O（ag2）の攻撃は Attack。strategy は trace と invalid_attempts に残る。
+    ag1 = FakeAgent(main=[main(arg("m1"))], attack=[rebut(arg("c1")), CANNOT_ATTACK])
+    ag2 = FakeAgent(attack=[rebut(arg("b1"))])
+    r = run(ag1, ag2)
+    assert [c["schema"] for c in ag1.calls if c["schema"] in (Attack, Reply)] == [Reply]
+    assert [c["schema"] for c in ag2.calls if c["schema"] in (Attack, Reply)] == [Attack]
+    assert any("ag1.strategy: STRATEGY" in line for line in r.trace)
+    assert not any("ag2.strategy" in line for line in r.trace)
+    assert r.invalid_attempts[0]["strategy"] == "STRATEGY"
+
+
+def test_history_and_target_show_conclusions_and_assumptions_but_the_log_keeps_its_shape():
+    # 攻撃のターン: 対象（ユーザープロンプト）と履歴（システム）に、結論と assumption（weak の否定）を添える。ログ（to_dict）は、rules のまま。
+    m1 = A(R([], "fact"), R(["fact"], "claim", weak=["exception"]))
+    ag1, ag2 = FakeAgent(main=[main(m1)]), FakeAgent(attack=[rebut(arg("b1"))])
+    run(ag1, ag2)
+    call = ag2.calls[0]
+    view = m1.view()
+    assert view["conclusions"] == ["fact", "claim"]
+    assert view["assumptions"] == [{"negated_statement": "exception"}]
+    assert list(view) == ["rules", "conclusions", "assumptions"]
+    assert json.dumps(view, ensure_ascii=False, indent=2) in call["prompt"]
+    assert '"conclusions"' in call["system"]
+    assert '"assumptions"' in call["system"] and '"negated_statement": "exception"' in call["system"]
+    p = protocol(FakeAgent(), FakeAgent())
+    p._record("ag1", main(m1), "main", m1)
+    assert "conclusions" not in p.history[0].to_dict()["content"]["argument"]  # ログの形
 
 
 def test_S5_cannot_present_with_both_mains_then_integrate_and_justified():
@@ -259,19 +291,25 @@ def test_prompts_are_assembled_from_the_design_doc():
         "Roughly, the idea of argumentational reasoning",
         "An argument is a finite sequence of rules.",
         "Argumentation consists of two phases.",
-        "A1 strictly defeats A2 when A1 defeats A2 and A2 does not defeat A1.",
+        "X strictly defeats Y when X defeats Y and Y does not defeat X.",
         "An argument is defensible if it is neither justified nor overruled.",
         "The argumentation so far:\n[]",
     ]
     assert [system.index(x) for x in order] == sorted(system.index(x) for x in order)
     assert system.rstrip().endswith("The argumentation so far:\n[]")
     assert "An argument is justified if no argument defeats it, or if every argument that defeats it is also strictly defeated." in first["system"]
+    # P&S の文（原文のまま）: undercut の強さ（定義 2.16 の説明）、P の義務（§4.1）
+    assert "Attacks on assumptions do not only always succeed, but are also always stronger than an attack on a conclusion:" in system
+    assert system.index("An argument X defeats an argument Y") < system.index("X strictly defeats Y") < system.index("Attacks on assumptions")
+    assert "A1" not in system and "A2" not in system  # agent 1 / agent 2 と紛れる変数名は使わない
+    assert "a proponent's argument has to be strictly defeating, while since the opponent only wants to prevent the conclusion from being justified, an opponent's move may be just defeating." in system
+    assert system.index("An argument is defensible") < system.index("Since the proponent wants")
     assert first["prompt"].startswith("Now it is phase 1.\n\nMake your main argument")
     # ag2 の攻撃: 対象の argument が、ユーザープロンプトに入る。システムプロンプトの履歴に、main が入る。
     attack_call = ag2.calls[0]
     assert attack_call["schema"] is Attack and attack_call["system"].startswith("You are agent 2. You are arguing with agent 1.")
     assert "You have these theory on the issue:\nTHEORY2" in attack_call["system"]
-    assert "The other agent's argument:\n" + json.dumps(arg("m1").model_dump(), ensure_ascii=False, indent=2) in attack_call["prompt"]
+    assert "The other agent's argument:\n" + json.dumps(arg("m1").view(), ensure_ascii=False, indent=2) in attack_call["prompt"]
     assert '"role": "ag1"' in attack_call["system"] and "claim m1" in attack_call["system"]
     # 最終回答: ag1 が書く。フェーズの説明と、argument の書き方指示は入れない。履歴に地位が付く。
     final = ag1.calls[-1]
@@ -424,7 +462,7 @@ def test_opponent_rebut_that_the_target_undercuts_is_not_recorded_and_treated_as
 
 
 def test_opponent_undercut_declaration_is_trusted_even_if_conclusion_does_not_match():
-    bad = undercut(A(R([], "something else")), "w1")
+    bad = undercut(A(R([], "something else")))
     r = run(FakeAgent(main=[main(arg("m1", weak=("w1",)))]), FakeAgent(attack=[bad]))
     assert [m.kind for m in r.history][:2] == ["main", "attack"] and not r.invalid_attempts and r.statuses[0] != "justified"
 

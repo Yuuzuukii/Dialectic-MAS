@@ -131,3 +131,39 @@ ARGUMENT_FORMAT の「A subtlety is that in doing so, weak statements may be ign
 「Dialectical thought is our way of thinking about conflict resolution. This way of thinking allows agents to resolve a conflict by argumentation.」
 原文は「The purpose of this paper is two-fold. Firstly, to formalize one aspect of dialectical thought, i.e., our way of thinking about conflict resolution. Secondly, to show that this way of thinking allows agents to resolve a conflict by argumentation.」。論文の行為（formalize、show）を外し、主語を弁証法的思考にした。
 懸念: 早い妥協で議論が短く終わる可能性がある。効果は未確認。
+
+## 追記: strictly defeat の義務と undercut の強さの説明（2026-11-12）
+きっかけ: union 廃止後、weak は main の 6/8 で出るようになった。一方、P の返答は、rebut と宣言したものが 669 件すべて strictly defeat に失敗した（成功は undercut の 18 件のみ。136 ログの集計）。O の攻撃に weak があっても、P は 72% で rebut を選んだ。rebut の返答が strictly defeat になるのは、返答の結論が O の weak と一致するとき（= undercut を兼ねるとき）だけ（定義 4 から）。
+変更【文献、原文のまま】: PHASES に 2 文を足した。
+・P&S §2（定義 2.16 の説明）、defeat の定義の直後:「Attacks on assumptions do not only always succeed, but are also always stronger than an attack on a conclusion: if one argument undercuts the other, and the other does not undercut but only rebuts the first, the first defeats the second but the second does not defeat the first.」（原文の先頭を 'Attacks' に直しただけ。周2 で ATTACK_USER に入れ、11/5 に削除した文。今回は、定義の説明として PHASES に置く）
+・P&S §4.1、地位の定義の後:「Since the proponent wants a conclusion to be justified, a proponent's argument has to be strictly defeating, while since the opponent only wants to prevent the conclusion from being justified, an opponent's move may be just defeating.」（原文のまま）
+未対応: 'proponent' / 'opponent' の語は、プロンプトで定義していない（役割を渡す文は、私たちの文になるので、承認待ち）。
+効果: 未確認。
+
+## 追記: P の返答に strategy 欄を追加（2026-11-16）
+きっかけ: 5トピック（nano）で、P の返答 28件がすべて rebut で、strictly defeat の成功は 0 件だった。O の攻撃に P が導ける weak があった場合（animal_dissection の3件）も、P は言い換えを書いて rebut と宣言した。
+変更【独自、ユーザーの指示】: P の返答のスキーマを、O の Attack と分け、Reply（strategy + move）にした。
+strategy の description:「Explain how your attack strictly defeats the other agent's argument.」（move より前に置く）
+strategy は判定に使わない。trace と invalid_attempts に残す。O の Attack は変えない。no schema 版は、strategy を聞かない。
+目的: P が、strictly defeat をどう達成するつもりか（undercut が要ることを理解しているか）を、出力から確認する。
+効果: 未確認。
+
+
+## 追記: defeat / strictly defeat の並べ替えと変数名の変更（2026-11-16）
+きっかけ: strategy 欄の出力（5トピック、nano、30件）で、P は「結論を否定した → defeat → strictly defeat」と読んでいた。「相手に defeat し返されない」に触れた strategy は 0 件。仮説: (1) defeat と strictly defeat の定義の間に B（undercut の強さ）が挟まっていて、後者の「defeat」が前者を指すことが読み取りにくい。(2) 変数名 A1 / A2 が、agent 1 / agent 2 と紛れる。
+変更1【並び、文は原文のまま】: PHASES を、defeat の定義 → strictly defeat の定義 → B（P&S §2）→ justified 等 → A（P&S §4.1）の順にした。以前は、defeat → B → strictly defeat。
+変更2【独自、変数名のみ】: Kido 定義4 の変数 A1 / A2 を X / Y にした（defeat と strictly defeat の2文。他の文には変数がない）。文の構造は変えていない。
+効果: 未確認。strategy 欄で、「defeat し返されない」に触れる件数、undercut の宣言の有無を見る。
+
+## 追記: 攻撃から target の宣言を外した（2026-11-16、ユーザー指示）
+きっかけ: 5トピック（nano）で、P の undercut の宣言は 5 件あったが、結論が相手の weak と一致する「実際の undercut」は 0 件だった。宣言した 5 件のうち 4 件は、相手の攻撃に weak がなく、target には、自分で作った文が書かれていた。残る 1 件は target が相手の weak と一致したが、結論には入っていなかった。target は判定に使われず、結論の関係だけが判定に使われる（Kido 定義3: rebut も undercut も、2つの argument の結論・assumption の関係だけで決まり、攻撃側が対象を宣言する要素はない）。
+変更【文献に合わせる】: Rebut / Undercut から target 欄を削除した（attack_type と argument だけ）。_target_statement() を削除し、履歴の target_statement は常に None（no schema 版と同じ）。attack_type の宣言は残す（ユーザー判断）。
+未変更: undercut と宣言した攻撃は、判定せずに defeat とする（11/5 の決定）。この設計では、結論が相手の weak と一致しない undercut の宣言も通る。
+影響: 評価スクリプトは、target_statement が None でも動く（no schema と同じ形）。
+効果: 未確認。
+
+## 追記: 履歴と攻撃の対象に、結論と assumption を添えた（2026-11-16、ユーザー指示）
+きっかけ: rebut / undercut の条件は「自分の結論のどれかが、相手の結論の否定 / 相手の weak の文」だが、プロンプトに「結論」「assumption」の一覧がなく、rules の JSON から、自分で集める必要があった。「conclusion = consequent」も、プロンプトで定義していない。
+変更: プロンプトに出す argument（履歴の各発話、攻撃のユーザープロンプトの対象）に、"conclusions"（各 rule の consequent）と "assumptions"（weak の否定。{"negated_statement": weak の文}）を、rules の後ろに添えた（Argument.view()）。エージェントの出力のスキーマ、保存するログ（to_dict）、統合の rule は、変えない。no schema 版（文章）は、変わらない。
+未対応: 「conclusion」の定義の文（Kido の「we call them a conclusion of A …」）を、ARGUMENT_FORMAT に入れるかは、ユーザーの承認待ち。
+効果: 未確認。
