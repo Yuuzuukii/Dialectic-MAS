@@ -11,10 +11,10 @@ from typing import Any
 
 from src.agent_migration.agents import Agent
 from src.agent_migration.argumentation.dialectical import (
-    ATTACK_USER,
     INTEGRATE_USER,
     MAIN_ARGUMENT_USER,
     DialecticalProtocol,
+    _attack_user,
     _dump,
     _text,
 )
@@ -71,12 +71,8 @@ class NoSchemaProtocol(DialecticalProtocol):
     async def _ask_main(self, role: str, user: str = MAIN_ARGUMENT_USER) -> tuple[Any, Any]:
         return await self._ask_free(role, user)
 
-    async def _ask_attack(self, role: str, target: Any) -> tuple[Any, Any]:
-        return await self._ask_free(role, ATTACK_USER.replace("{target}", _dump(target)))
-
-    async def _ask_reply(self, role: str, target: Any) -> tuple[Any, Any, str | None]:
-        content, argument = await self._ask_attack(role, target)  # no schema 版は、strategy を聞かない
-        return content, argument, None
+    async def _ask_attack(self, role: str, target: Any, as_proponent: bool = False) -> tuple[Any, Any]:
+        return await self._ask_free(role, _attack_user(target, as_proponent))
 
     async def _ask_integrate(self, role: str, mine: Any, theirs: Any) -> Any:
         user = INTEGRATE_USER.replace("{mine}", _dump(mine)).replace("{other}", _dump(theirs))

@@ -62,6 +62,8 @@ The rules are chained together. Every strong statement in the antecedent of a ru
 
 Every rule except the last is used by a later rule: its consequent is a strong statement in the antecedent of a later rule. In this way the argument is a sequence of the minimum number of rules for deducing the consequent of the last rule. We call the last rule the warrant of the argument.
 
+A rule may have several strong statements in its antecedent, each the consequent of a different earlier rule. Independent grounds are therefore combined in one later rule, not placed one after another in a line.
+
 No two rules in the argument have the same consequent.
 ```
 
@@ -86,14 +88,12 @@ class Attack(BaseModel):
         "Use Undercut to contradict one of the assumptions of the other agent's argument.\n\n"
         "Use CannotAttack if you cannot make an attack."
     )
-
-class Reply(BaseModel):
-    strategy: str = Field(description="Explain how your attack strictly defeats the other agent's argument.")
-    move: Rebut | Undercut | CannotAttack = Field(description=（Attack.move と同じ）)
 ```
 
-O（相手の main を攻撃する側）は Attack、P（自分の main を守る側）は Reply で出力する。strategy は、move より前に置く。
-strategy は、プロトコルの判定には使わない。trace（「ag1.strategy: …」）と、invalid_attempts の "strategy" に残す（分析用）。
+P の返答（自分の main を守る側の攻撃）のときだけ、攻撃のユーザープロンプトの後ろに、次の1文（P&S p.47、loop checker。原文のまま）を足す。O の攻撃には、足さない。システムプロンプトには、入れない。履歴に、branch の番号は、振らない。
+```text
+No two moves of the proponent in the same branch of the dialogue may have the same content.
+```
 
 ### Phase 1
 
@@ -143,13 +143,15 @@ Argumentation consists of two phases.
 
 In phase 1, you and the other agent make your main arguments whose conclusions address the issue. In phase 2, you make arguments defeating the other agent's arguments.
 
-In each phase, you make arguments from your own theory. If you cannot make an argument from your own theory, you do not make one. No two arguments you present have the same content.
+In each phase, you make arguments from your own theory. If you cannot make an argument from your own theory, you do not make one.
 
 In phase 1, if you can make no argument not yet presented, then you create new strict rules by applying the proposed reasoning method and make new main arguments based on it.
 
 An argument X defeats an argument Y in two cases: when X undercuts Y, or when X rebuts Y and Y does not undercut X.
 
 X strictly defeats Y when X defeats Y and Y does not defeat X.
+
+In other words, X strictly defeats Y exactly when X undercuts Y and Y does not undercut X.
 
 Attacks on assumptions do not only always succeed, but are also always stronger than an attack on a conclusion: if one argument undercuts the other, and the other does not undercut but only rebuts the first, the first defeats the second but the second does not defeat the first.
 

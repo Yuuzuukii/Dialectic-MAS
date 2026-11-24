@@ -22,7 +22,6 @@ from src.agent_migration.argumentation.dialectical import (
     MainArgument,
     Phase1,
     Rebut,
-    Reply,
     Rule,
     Undercut,
     undercuts,
@@ -83,8 +82,6 @@ class FakeAgent:
             return Phase1(move=self._next(key, CANNOT_ARGUE))
         if schema is Attack:
             return Attack(move=self._next("attack", CANNOT_ATTACK))
-        if schema is Reply:
-            return Reply(strategy="STRATEGY", move=self._next("attack", CANNOT_ATTACK))
         assert schema is Rule
         r = self._next("integrate", None)
         assert r is not None, "integrate の発言が足りない"
@@ -213,18 +210,6 @@ def test_proposer_reply_that_does_not_defeat_is_not_counted():
     assert r.statuses[0] == "overruled" and len(r.invalid_attempts) == 1
 
 
-def test_proposer_reply_asks_for_a_strategy_but_opponent_attack_does_not():
-    # P（ag1）の返答は Reply（strategy つき）で、O（ag2）の攻撃は Attack。strategy は trace と invalid_attempts に残る。
-    ag1 = FakeAgent(main=[main(arg("m1"))], attack=[rebut(arg("c1")), CANNOT_ATTACK])
-    ag2 = FakeAgent(attack=[rebut(arg("b1"))])
-    r = run(ag1, ag2)
-    assert [c["schema"] for c in ag1.calls if c["schema"] in (Attack, Reply)] == [Reply]
-    assert [c["schema"] for c in ag2.calls if c["schema"] in (Attack, Reply)] == [Attack]
-    assert any("ag1.strategy: STRATEGY" in line for line in r.trace)
-    assert not any("ag2.strategy" in line for line in r.trace)
-    assert r.invalid_attempts[0]["strategy"] == "STRATEGY"
-
-
 def test_history_and_target_show_conclusions_and_assumptions_but_the_log_keeps_its_shape():
     # 攻撃のターン: 対象（ユーザープロンプト）と履歴（システム）に、結論と assumption（「There is no evidence that X」）を添える。ログ（to_dict）は、rules のまま。
     m1 = A(R([], "fact"), R(["fact"], "claim", weak=["exception"]))
@@ -242,6 +227,26 @@ def test_history_and_target_show_conclusions_and_assumptions_but_the_log_keeps_i
     p = protocol(FakeAgent(), FakeAgent())
     p._record("ag1", main(m1), "main", m1)
     assert "conclusions" not in p.history[0].to_dict()["content"]["argument"]  # ログの形
+
+
+def test_no_repeat_sentence_is_added_to_the_user_prompt_only_for_the_proponent_reply():
+    # P（ag1）の返答のときだけ、攻撃の指示の後ろに、繰り返し禁止の文（P&S の原文）が付く。O（ag2）の攻撃には、付かない。システムプロンプトにも、入らない。
+    from src.agent_migration.argumentation.dialectical import (
+        ATTACK_USER,
+        PROPONENT_NO_REPEAT,
+    )
+
+    ag1 = FakeAgent(main=[main(arg("m1"))], attack=[CANNOT_ATTACK])
+    ag2 = FakeAgent(attack=[rebut(arg("b1"))])
+    run(ag1, ag2)
+    reply_call = [c for c in ag1.calls if c["schema"] is Attack][0]
+    attack_call = [c for c in ag2.calls if c["schema"] is Attack][0]
+    assert reply_call["prompt"].endswith("\n\n" + PROPONENT_NO_REPEAT)
+    assert PROPONENT_NO_REPEAT not in attack_call["prompt"] and attack_call["prompt"].endswith("you cannot attack.")
+    assert reply_call["prompt"].startswith(ATTACK_USER.split("{target}")[0])
+    assert PROPONENT_NO_REPEAT == "No two moves of the proponent in the same branch of the dialogue may have the same content."
+    assert all(PROPONENT_NO_REPEAT not in c["system"] for c in ag1.calls + ag2.calls)
+    assert all("branch" not in c["system"].replace(PROPONENT_NO_REPEAT, "") for c in ag1.calls + ag2.calls)
 
 
 def test_S5_cannot_present_with_both_mains_then_integrate_and_justified():
@@ -301,10 +306,12 @@ def test_prompts_are_assembled_from_the_design_doc():
     assert "An argument is justified if no argument defeats it, or if every argument that defeats it is also strictly defeated." in first["system"]
     # P&S の文（原文のまま）: undercut の強さ（定義 2.16 の説明）、P の義務（§4.1）
     assert "Attacks on assumptions do not only always succeed, but are also always stronger than an attack on a conclusion:" in system
-    assert system.index("An argument X defeats an argument Y") < system.index("X strictly defeats Y") < system.index("Attacks on assumptions")
+    assert system.index("An argument X defeats an argument Y") < system.index("X strictly defeats Y") < system.index("In other words, X strictly defeats Y exactly when X undercuts Y and Y does not undercut X.") < system.index("Attacks on assumptions")
     assert "A1" not in system and "A2" not in system  # agent 1 / agent 2 と紛れる変数名は使わない
     assert "a proponent's argument has to be strictly defeating, while since the opponent only wants to prevent the conclusion from being justified, an opponent's move may be just defeating." in system
     assert system.index("An argument is defensible") < system.index("Since the proponent wants")
+    assert "No two moves of the proponent" not in system  # P の返答のユーザープロンプトにだけ入れる
+    assert "No two arguments you present have the same content." not in system  # 全員に同じ文としては、入れない
     assert first["prompt"].startswith("Now it is phase 1.\n\nMake your main argument")
     # ag2 の攻撃: 対象の argument が、ユーザープロンプトに入る。システムプロンプトの履歴に、main が入る。
     attack_call = ag2.calls[0]

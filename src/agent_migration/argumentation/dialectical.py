@@ -95,22 +95,12 @@ class CannotAttack(BaseModel):
     reason: str = Field(description="Explain why you cannot make an attack.")
 
 
-ATTACK_MOVE_DESCRIPTION = (
-    "Use Rebut to contradict one of the conclusions of the other agent's argument.\n\n"
-    "Use Undercut to contradict one of the assumptions of the other agent's argument.\n\n"
-    "Use CannotAttack if you cannot make an attack."
-)
-
-
 class Attack(BaseModel):
-    move: Rebut | Undercut | CannotAttack = Field(description=ATTACK_MOVE_DESCRIPTION)
-
-
-class Reply(BaseModel):
-    """P（自分の主張を守る側）の攻撃。O の Attack に、strategy を足したもの。"""
-
-    strategy: str = Field(description="Explain how your attack strictly defeats the other agent's argument.")
-    move: Rebut | Undercut | CannotAttack = Field(description=ATTACK_MOVE_DESCRIPTION)
+    move: Rebut | Undercut | CannotAttack = Field(
+        description="Use Rebut to contradict one of the conclusions of the other agent's argument.\n\n"
+        "Use Undercut to contradict one of the assumptions of the other agent's argument.\n\n"
+        "Use CannotAttack if you cannot make an attack."
+    )
 
 
 class MainArgument(BaseModel):
@@ -143,6 +133,8 @@ The rules are chained together. Every strong statement in the antecedent of a ru
 
 Every rule except the last is used by a later rule: its consequent is a strong statement in the antecedent of a later rule. In this way the argument is a sequence of the minimum number of rules for deducing the consequent of the last rule. We call the last rule the warrant of the argument.
 
+A rule may have several strong statements in its antecedent, each the consequent of a different earlier rule. Independent grounds are therefore combined in one later rule, not placed one after another in a line.
+
 No two rules in the argument have the same consequent."""
 
 PURPOSE = (
@@ -159,13 +151,14 @@ PHASES = (
     "In phase 1, you and the other agent make your main arguments whose conclusions address the issue. "
     "In phase 2, you make arguments defeating the other agent's arguments.\n\n"
     "In each phase, you make arguments from your own theory. "
-    "If you cannot make an argument from your own theory, you do not make one. "
-    "No two arguments you present have the same content.\n\n"
+    "If you cannot make an argument from your own theory, you do not make one.\n\n"
     "In phase 1, if you can make no argument not yet presented, then you create new strict rules by applying the proposed reasoning method and make new main arguments based on it.\n\n"
     # Kido 定義4（A1 is empty and A2 is incoherent の節は省く: empty / incoherent を説明していないため）。
     # 変数名は、agent 1 / agent 2 と紛れないよう、A1 / A2 を X / Y にした（独自。defeat と strictly defeat は、続けて並べる）。
     "An argument X defeats an argument Y in two cases: when X undercuts Y, or when X rebuts Y and Y does not undercut X.\n\n"
     "X strictly defeats Y when X defeats Y and Y does not defeat X.\n\n"
+    # 上の2つの定義から導いた言い換え（独自）。rebut は対称（Kido）なので、rebut だけでは strictly defeat にならない。
+    "In other words, X strictly defeats Y exactly when X undercuts Y and Y does not undercut X.\n\n"
     # P&S 1997 §2（定義 2.16 の説明。原文の先頭を 'Attacks' に直しただけ）
     "Attacks on assumptions do not only always succeed, but are also always stronger than an attack on a conclusion: "
     "if one argument undercuts the other, and the other does not undercut but only rebuts the first, "
@@ -176,8 +169,7 @@ PHASES = (
     "An argument is defensible if it is neither justified nor overruled.\n\n"
     # P&S 1997 §4.1（原文のまま）
     "Since the proponent wants a conclusion to be justified, a proponent's argument has to be strictly defeating, "
-    "while since the opponent only wants to prevent the conclusion from being justified, an opponent's move may be just defeating."
-)
+    "while since the opponent only wants to prevent the conclusion from being justified, an opponent's move may be just defeating.\n\n")
 
 MAIN_ARGUMENT_USER = """\
 Now it is phase 1.
@@ -224,6 +216,9 @@ To rebut, contradict a conclusion: one of your conclusions is the negation of on
 To undercut, contradict an assumption. The assumptions of the other agent's argument are listed under "assumptions", each written as "There is no evidence that ...". One of your conclusions contradicts one of them.
 
 If you can make neither of these attacks, you cannot attack."""
+
+# P&S 1997 §4.1（loop checker。原文のまま）。P の返答のときだけ、攻撃の指示の後ろに足す。
+PROPONENT_NO_REPEAT = "No two moves of the proponent in the same branch of the dialogue may have the same content."
 
 FINAL_ANSWER_USER_JUSTIFIED = (
     "Now the argumentation is over. Write your final answer to the issue in plain text. "
@@ -309,6 +304,12 @@ def _dump(x: Any) -> str:
     return json.dumps(x.model_dump() if isinstance(x, BaseModel) else x, ensure_ascii=False, indent=2)
 
 
+def _attack_user(target: Any, as_proponent: bool) -> str:
+    """攻撃のユーザープロンプト。P の返答のときだけ、繰り返し禁止の文（P&S の原文）を、後ろに足す。"""
+    user = ATTACK_USER.replace("{target}", _dump(target))
+    return user + "\n\n" + PROPONENT_NO_REPEAT if as_proponent else user
+
+
 def _text(response: Any) -> str:
     return str(getattr(response, "content", response))
 
@@ -367,18 +368,11 @@ class DialecticalProtocol:
         move = (await self.agents[role].structured(user, Phase1, system=self._system(role))).move
         return move, (move.argument if isinstance(move, MainArgument) else None)
 
-    async def _ask_attack(self, role: str, target: Any) -> tuple[Any, Any]:
-        """(LLM の出力, argument)。攻撃できないときは argument = None。"""
-        user = ATTACK_USER.replace("{target}", _dump(target))
+    async def _ask_attack(self, role: str, target: Any, as_proponent: bool = False) -> tuple[Any, Any]:
+        """(LLM の出力, argument)。攻撃できないときは argument = None。as_proponent: P の返答のとき（繰り返し禁止の文を足す）。"""
+        user = _attack_user(target, as_proponent)
         move = (await self.agents[role].structured(user, Attack, system=self._system(role))).move
         return move, (None if isinstance(move, CannotAttack) else move.argument)
-
-    async def _ask_reply(self, role: str, target: Any) -> tuple[Any, Any, str | None]:
-        """P の返答。(LLM の出力, argument, strategy)。スキーマ版は、strategy も出力させる。"""
-        user = ATTACK_USER.replace("{target}", _dump(target))
-        reply = await self.agents[role].structured(user, Reply, system=self._system(role))
-        move = reply.move
-        return move, (None if isinstance(move, CannotAttack) else move.argument), reply.strategy
 
     async def _ask_integrate(self, role: str, mine: Any, theirs: Any) -> Any:
         user = INTEGRATE_USER.replace("{mine}", _dump(mine)).replace("{other}", _dump(theirs))
@@ -472,15 +466,9 @@ class DialecticalProtocol:
             if used >= thread_limit:
                 self._log(f"  この主張の上限（{thread_limit}）に到達 → defensible")
                 return DEFENSIBLE
-            strategy: str | None = None
-            if mover == opponent:
-                content, argument = await self._ask_attack(mover, chain[-1])
-            else:
-                content, argument, strategy = await self._ask_reply(mover, chain[-1])
+            content, argument = await self._ask_attack(mover, chain[-1], as_proponent=(mover == proposer))
             self.turns += 1
             used += 1
-            if strategy:
-                self._log(f"  {mover}.strategy: {strategy}")
             if argument is None:
                 self._log(f"  {mover}.attack → できない（鎖の長さ {len(chain)}）{_reason(content)}")
                 if mover == opponent:
@@ -504,7 +492,6 @@ class DialecticalProtocol:
                         "role": mover,
                         "declared": kind,
                         "reason": reason,
-                        "strategy": strategy,
                         "target_index": chain_index[-1],
                         "main_index": main_index,
                         "content": content.model_dump() if isinstance(content, BaseModel) else content,

@@ -19,7 +19,6 @@ from src.agent_migration.argumentation.dialectical import (
     DialecticalProtocol,
     MainArgument,
     Phase1,
-    Reply,
     Rule,
 )
 from src.agent_migration.argumentation.free_debate import DebateTurn, FreeDebate
@@ -39,11 +38,8 @@ class FakeAgent:
         if schema is Phase1:
             r = Rule(antecedent=Antecedent(strong_statements=[], weak_statements=[]), consequent="claim")
             return Phase1(move=MainArgument(argument_type="main_argument", argument=Argument(rules=[r])))
-        move = CannotAttack(attack_type="cannot_attack", reason="x")
-        if schema is Reply:
-            return Reply(strategy="s", move=move)
         assert schema is Attack
-        return Attack(move=move)
+        return Attack(move=CannotAttack(attack_type="cannot_attack", reason="x"))
 
     async def chat(self, prompt, system=None):
         if self.fail_on_chat:

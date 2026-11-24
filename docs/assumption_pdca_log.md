@@ -187,3 +187,54 @@ strategy は判定に使わない。trace と invalid_attempts に残す。O の
 ・成功条件の判定（probe_attack / check_attacks）の undercut を、判定用 LLM が、conclusions が assumption に矛盾するかを見る形にした（rebut と同じく、判定用 LLM）。
 未決: プロトコル内の undercuts()（rebut の defeat の確認に使う）は、結論が weak の文と一致する、機械判定のまま。conclusions が自由な書き方になると、この判定は、ほぼ成立しない。内容を見る判定に変えるかは、ユーザーの判断待ち。
 効果: 未確認。
+
+## 追記: strictly defeat の言い換えを足した（2026-11-16、ユーザー指示）
+きっかけ: P の strategy（194047、25 件）は、「結論を否定した（rebut）→ strictly defeat」と書いており、「相手が defeat し返さない」に触れたものがほぼなかった。定義の後半（Y does not defeat X）を、rebut に当てはめて考えていない。
+変更【独自（導出）】: strictly defeat の定義（Kido 定義4、原文のまま）の直後に、次の1文を足した:「In other words, X strictly defeats Y exactly when X undercuts Y and Y does not undercut X.」
+根拠: defeat の定義と、rebut が対称（Kido）であることから導ける。全 8 パターン（undercut の向き 2 つ × rebut の有無）で、元の定義と一致することを確認した（実装の _strictly_defeats の判定とも一致）。元の定義は、そのまま残している（置き換えていない）。
+注意: 先生の指摘（undercut を促す指示は恣意的）との関係は、確認していない。導いた帰結で、誘導ではないが、確認してよい。効果が出るのは、対象に assumption がある場面（P の返答 25 件中 4 件）に限られる。
+効果: 未確認。
+
+## 追記: P の返答の strategy 欄を削除した（2026-11-16、ユーザー指示）
+理由: strategy の出力から、P が rebut を選ぶ理由（結論を否定すれば defeat になる、相手に assumption がない、など）が分かったため。目的を果たしたので、Reply（strategy + move）を廃止し、P の返答も、O の攻撃と同じ Attack に戻した。trace の「strategy: …」と、invalid_attempts の "strategy" も、なくなった。
+未変更: 履歴の保存形式（to_dict）、他のスキーマ。以前の実験ログ（strategy が入っているもの）は、そのまま残る。
+効果: 攻撃の出力が、strategy を先に書かない形に戻るため、P の rebut / undercut の選び方が変わるかを見る。
+
+## 追記: 「No two arguments you present have the same content.」を削除した（2026-11-16、ユーザー指示）
+きっかけ: P&S 1997 では、内容の繰り返しを禁じられるのは P（proponent）だけ（Definition 4.5 の条件2、「same branch」の範囲つき。p.47-48）。O は繰り返しが「できなければならない」（Example 4.4）。PHASES の当該文は、全員に同じ文として入っていた（文献の原文ではなく、私たちの書き方）。ユーザー判断: argument 内の rule の重複（同じ consequent）は、argument 共通の規則（ARGUMENT_FORMAT に既にある）。意味的に同じ内容を繰り返さないのは P だけ。
+変更: PHASES から、当該文を削除した。P だけに繰り返しを禁じる文は、入れていない（未対応）。
+効果: 未確認。O が、以前に出した攻撃と同じ内容を、もう一度出せるようになるかを見る。
+
+## 追記: P だけの繰り返し禁止の文を足した（2026-11-16、ユーザー承認）
+きっかけ: 全員に共通の「No two arguments you present have the same content.」を削除したので、P だけに繰り返しを禁じる文を足す。文献: P&S 1997 Definition 4.5 条件2「If Player_i = Player_j = P and i ≠ j, then Arg_i ≠ Arg_j」、p.47「no two moves of the proponent in the same branch of the dialogue may have the same content」。O は繰り返しが「できなければならない」（Example 4.4）。
+検討: 「branch」の語は、プロンプトに定義がなく、履歴も平らな列（どの攻撃がどの argument への攻撃か、見えない）なので、エージェントが範囲を特定できない。範囲を、履歴から見える単位（自分の main を守っている間）にした。履歴に branch 番号を振る案は、見送った（効果が出なければ、次に試す）。
+変更【独自、文献の言い直し】: PHASES の末尾（P&S §4.1 の文の後）に、次の1文を足した:「While you defend your own main argument, no two among that main argument and your replies to the attacks on it have the same content.」
+・「Since your latest main …」の案から、文面を変えた: その文では、自分が O として他方の main を攻撃している間も、自分の最新の main の後の発話に当たり、O の繰り返しも禁じてしまうため。「自分の main を守っている間」に限った。
+・範囲は、1つの main の木の中（別の branch を含む）で、P&S（同じ branch の中）より、少し厳しい。
+・プロトコル側の重複チェックは、なし。
+効果: 未確認。P の返答が、自分の main の内容を繰り返す件数（例: AI トピック）が減るかを見る。
+
+## 追記: 履歴に branch 番号を振り、繰り返し禁止の文を原文に戻した（2026-11-16、ユーザー承認）
+きっかけ: P だけの繰り返し禁止の文（私が書いた「While you defend your own main argument, …」）を入れた実験（204249）で、P の返答が、自分の main と同じ意味の繰り返しである割合は、77%（17/22、201633）から 63%（19/30）。14 ポイントの減少で、n が小さく、傾向が見えた程度。「branch」の語を、エージェントが理解できるか、範囲が分からない、という懸念から、履歴に branch 番号を振る案を試す。
+変更:
+・プロンプトの履歴の、攻撃・返答の発話に、"branch": N を足した（role の次）。N は、議論全体の通し番号。O が攻撃できなくなり、main に戻るたびに、新しい番号。main には、番号を付けない（複数の branch の根のため）。保存するログ（to_dict）には、入れない。
+・PHASES の繰り返し禁止の文を、独自の文から、P&S p.47 の原文（loop checker）に戻した:「No two moves of the proponent in the same branch of the dialogue may have the same content.」
+未対応: 原文の "proponent" を、エージェントが自分に当てはめられるかは、P&S §4.1 の文と同じ制約のまま。「branch」の語は、プロンプトで定義していない（履歴の "branch" の欄で、意味を推測してもらう）。
+効果: 未確認。P の返答が、自分の main と同じ意味の繰り返しである割合（204249: 63%）が、下がるかを見る。
+
+## 追記: 繰り返し禁止の文を、P の返答のユーザープロンプトに移した（2026-11-16、ユーザー指示）
+きっかけ: 履歴に branch 番号を振り、P&S の原文をシステムプロンプトに入れた実験（205428）で、P の返答が、自分の main と同じ意味の繰り返しである割合は 75%（18/24）。基準（201633）の 77%、私が書いた文の 63%（204249）と、揺れの範囲。システムプロンプトの中の1文で、約 40,000 字の履歴の直前に埋もれ、攻撃を書くユーザープロンプトには出ず、自分が proponent と分かる手がかりもない。静的な部分は、旧（5689e8c8）から約 25% 増え（2,525 → 3,160 字）、履歴は、conclusions と assumptions で、約 1.3 倍。
+変更:
+・P の返答のときだけ、攻撃のユーザープロンプト（ATTACK_USER）の後ろに、P&S p.47 の原文を足す:「No two moves of the proponent in the same branch of the dialogue may have the same content.」（文献の原文。独自の文は足していない）。O の攻撃には、足さない。no schema 版にも、同じく足す。
+・システムプロンプトの同じ文と、履歴の branch 番号（コード）は、外した。
+未対応: 「branch」「proponent」の語は、プロンプトで定義していない（自分が proponent と分かる手がかりは、弱いまま）。
+効果: 未確認。P の返答の、意味的な繰り返しの割合（75%）が、下がるかを見る。
+
+## 追記: ARGUMENT_FORMAT に、rule の束ね方の1文を足した（2026-11-20、ユーザー承認）
+きっかけ: 40 件の目視で、argument がほぼ全件、直列（各 rule が直前の結論だけを前提にし、独立した根拠まで 1 本の鎖に並べる）になっていた。原因の候補は、Kido & Kurihara 2009 Definition 2 の条件2（最後以外の rule は後続の rule に使われる）を、エージェントが「1 本の鎖にせよ」と読むこと。条件2は文献の条件で、独自ではない。論文の例（Arg1 5）は、複数の根拠を 1 つの rule の前提に束ねている。
+変更【独自】: ARGUMENT_FORMAT の「We call the last rule the warrant of the argument.」の後に、次の 1 文を足した（文献の文は、1 語も変えていない）:
+「A rule may have several strong statements in its antecedent, each the consequent of a different earlier rule. Independent grounds are therefore combined in one later rule, not placed one after another in a line.」
+・戻すときは、この 1 文だけを外す。
+・architecture.md の同じ箇所にも、足した。
+未対応: 「束ねてよい」と言うだけで、「束ねるべき」とは言っていない。
+効果: 未確認。argument が直列になる割合（目視 #5〜#40 でほぼ全件）が下がるかを見る。

@@ -105,6 +105,9 @@ const cy = cytoscape({container:document.getElementById('cy'), wheelSensitivity:
   {selector:'node.note',style:{shape:'round-rectangle','background-color':'#fff7d6','background-opacity':1,width:'label',
     height:'label',padding:6,'border-width':1,'border-color':'#e6b800','color':'#333','font-size':11,
     'text-valign':'center','text-margin-y':0,'text-wrap':'wrap','text-max-width':320}},
+  {selector:'node.integrated',style:{shape:'round-rectangle','background-color':'#ffd43b','background-opacity':1,width:'label',
+    height:'label',padding:6,'border-width':2,'border-color':'#e6b800','color':'#333','font-size':11,
+    'text-valign':'center','text-margin-y':0,'text-wrap':'wrap','text-max-width':260}},
   {selector:'node.rejected',style:{'border-width':3,'border-style':'dotted','border-color':'#333','background-opacity':0.45}},
   {selector:'node.invalid',style:{'border-width':3,'border-style':'dashed','border-color':'#d62728','background-opacity':0.3,'font-size':9}},
   {selector:'node.discarded',style:{shape:'round-rectangle','background-color':'#f2f2f2','background-opacity':1,width:'label',
@@ -143,7 +146,7 @@ function show(){
   document.getElementById('q').textContent=r.question;
   document.getElementById('legend2').textContent=r.lane
     ?'点線: 発話順からの推定（直前の相手発話への応答）'
-    :'木構造: 上 = 攻撃された論証、下 = それを攻撃/反論した論証（矢印は攻撃の向き）。実線 rebut / 破線 undercut ／ 枠 緑=justified 黄=defensible 灰=overruled ／ 赤い破線の枠 = 履歴に入らなかった無効な試行（defeat / strictly defeat になっていない）';
+    :'木構造: 上 = 攻撃された論証、下 = それを攻撃/反論した論証（矢印は攻撃の向き）。実線 rebut / 破線 undercut ／ 枠 緑=justified 黄=defensible 灰=overruled ／ 赤い破線の枠 = 履歴に入らなかった無効な試行（defeat / strictly defeat になっていない） ／ 黄色の四角 = 統合で新しくできた rule（そこから作った main へ点線）';
   document.getElementById('meta').innerHTML=r.meta;
   document.getElementById('detail').textContent='ノードをクリック';
   cy.elements().remove(); cy.add(r.elements);
@@ -329,6 +332,62 @@ def _discarded_nodes(
     return elements
 
 
+def _integration_nodes(
+    log: dict[str, Any], pos: dict[str, dict[str, float]], right: float
+) -> list[dict[str, Any]]:
+    """統合（history の kind == "integrate"）で新しくできた rule を、黄色のノードにする.
+
+    統合のあとに作った main（main_argument_from_rule）が木にあれば、その上に置いて、点線でつなぐ。
+    ない（統合のあと、main を出せなかった）ときは、木の右に置く。材料は、統合の前の、各陣営の最後の main。
+    """
+    history = log.get("history") or []
+    elements: list[dict[str, Any]] = []
+    for j, h in enumerate(history):
+        if h.get("kind") != "integrate":
+            continue
+        rule = h.get("content") or {}
+        agent = str(h.get("role", "")).upper()
+        last_main = {
+            role: f"h{k}"
+            for k, m in enumerate(history[:j])
+            if m.get("kind") == "main"
+            for role in [str(m.get("role", "")).upper()]
+        }
+        consequent = str(rule.get("consequent", ""))
+        node_id = f"integrate-{j}"
+        after = f"h{j + 1}" if j + 1 < len(history) and history[j + 1].get("kind") == "main" else None
+        if after in pos:
+            position = {"x": pos[after]["x"], "y": pos[after]["y"] - TREE_DY * 0.9}
+        else:
+            position = {"x": right + TREE_DX * 1.2, "y": 0}
+        detail = (
+            f"統合で新しくできた rule（{agent}、履歴 {j}）\n"
+            f"材料: 各陣営の最後の main = {last_main}\n\n" + json.dumps(rule, ensure_ascii=False, indent=2)
+        )
+        elements.append(
+            {
+                "data": {"id": node_id, "label": f"統合の新しい rule（{agent}）\n{consequent[:60]}", "detail": detail},
+                "position": position,
+                "classes": "integrated",
+                "grabbable": False,
+            }
+        )
+        if after in pos:
+            elements.append(
+                {
+                    "data": {
+                        "id": f"integrate-e-{j}",
+                        "source": node_id,
+                        "target": after,
+                        "ls": "dotted",
+                        "label": "統合から作った main",
+                        "inferred": 1,
+                    }
+                }
+            )
+    return elements
+
+
 def build_run(method: str, log: dict[str, Any]) -> tuple[list[dict[str, Any]], bool]:
     """dialogue_history を Cytoscape の elements にする。戻り値は (elements, lane レイアウトか)."""
     hist = log.get("dialogue_history", [])
@@ -496,6 +555,7 @@ def build_run(method: str, log: dict[str, Any]) -> tuple[list[dict[str, Any]], b
                 }
             )
         elements.extend(_discarded_nodes(log, pos, right))
+        elements.extend(_integration_nodes(log, pos, right))
         return elements, False
     # free_debate / mad: 2 レーンに並べ、直前の相手発話への応答を推定の辺にする
     last_by_agent: dict[str, str] = {}

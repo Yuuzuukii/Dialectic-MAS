@@ -78,3 +78,37 @@ def test_invalid_attempts_are_drawn_as_leaves_under_their_target() -> None:
     assert "retry text" in nodes["x0"]["data"]["label"]
     assert "strictly defeat でない" in nodes["x0"]["data"]["detail"]
     assert nodes["x0"]["position"]["y"] > next(e for e in elements if e["data"].get("id") == "h1")["position"]["y"]
+
+
+def test_integration_rule_is_a_yellow_node_linked_to_the_main_made_from_it() -> None:
+    log = {
+        "dialogue_history": [_rec("h0", "main", "AG1"), _rec("h1", "main", "AG2"), _rec("h3", "main", "AG1")],
+        "history": [
+            {"role": "ag1", "kind": "main", "content": {}},
+            {"role": "ag2", "kind": "main", "content": {}},
+            {"role": "ag1", "kind": "integrate", "content": {"antecedent": {"strong_statements": ["a"], "weak_statements": []}, "consequent": "NEW RULE"}},
+            {"role": "ag1", "kind": "main", "content": {}},
+        ],
+    }
+    elements, _ = build_run("schema", log)
+    node = next(e for e in elements if e["data"]["id"] == "integrate-2")
+    edge = next(e for e in elements if e["data"]["id"] == "integrate-e-2")
+
+    assert node["classes"] == "integrated" and "NEW RULE" in node["data"]["label"]
+    assert "'AG1': 'h0'" in node["data"]["detail"] and "'AG2': 'h1'" in node["data"]["detail"]  # 材料: 統合の前の、各陣営の最後の main
+    assert edge["data"]["source"] == "integrate-2" and edge["data"]["target"] == "h3"
+    main_after = next(e for e in elements if e["data"]["id"] == "h3")
+    assert node["position"]["y"] < main_after["position"]["y"]  # 統合の rule は、その main の上
+
+
+def test_integration_without_a_following_main_is_placed_at_the_right_without_an_edge() -> None:
+    log = {
+        "dialogue_history": [_rec("h0", "main", "AG1")],
+        "history": [
+            {"role": "ag1", "kind": "main", "content": {}},
+            {"role": "ag2", "kind": "integrate", "content": {"antecedent": {"strong_statements": [], "weak_statements": []}, "consequent": "R"}},
+        ],
+    }
+    elements, _ = build_run("schema", log)
+    assert any(e["data"]["id"] == "integrate-1" for e in elements)
+    assert not any(e["data"]["id"] == "integrate-e-1" for e in elements)
