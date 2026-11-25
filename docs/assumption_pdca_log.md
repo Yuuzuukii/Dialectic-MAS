@@ -238,3 +238,101 @@ strategy は判定に使わない。trace と invalid_attempts に残す。O の
 ・architecture.md の同じ箇所にも、足した。
 未対応: 「束ねてよい」と言うだけで、「束ねるべき」とは言っていない。
 効果: 未確認。argument が直列になる割合（目視 #5〜#40 でほぼ全件）が下がるかを見る。
+
+## 追記: rule の束ね方の1文を外した（2026-11-25、ユーザー指示）
+理由: 同じプロンプトでも strictly defeat の成功数が run ごとに 3 → 0 → 0 と変わり（221835、220512、113559。dialectical.py は 11/20 22:17 から変更なし）、この 1 文の効果と、run のばらつきを分けられなかった。1 文を外した状態で、同じ 5 トピックを回して比べる。
+変更: ARGUMENT_FORMAT と architecture.md から、11/20 に足した 1 文を外した（ARGUMENT_FORMAT は、11/16 21:08 の実験 210813 のときと同じ文面に戻った）。
+効果: 未確認。argument の直列・束ねの割合、weak を使う argument の数、undercut の数を、220512・113559 と比べる。
+
+## 追記: weak statements の定義の言い方を変えた（2026-11-25、ユーザー承認）
+きっかけ: 115720（束ねる文なし）の論証 61 件を意味で読むと、weak 33 件のうち、約 24 件の向きが逆だった。assumption（自分が仮定したいこと）をそのまま weak に書いている（例:「there is no persistent, global barrier…」「it is not the case that AI harms…」）。向きが逆だと、undercut が `undercuts()`（文字列の完全一致）で成立しない。
+原因: ARGUMENT_FORMAT の weak の定義が、「statements saying that there is no evidence that something is the case」だった。これを読むと、weak は「〜の根拠はない、と述べる文」になる。スキーマの description は「there is no evidence that…の文にせず、statement itself を書け」と言っており、2 つの指示が食い違っていた。コードは、weak の文の前に「There is no evidence that 」を付けて assumption を作る（`assumptions()`）。
+変更【独自】: 「and statements saying that there is no evidence that something is the case, called weak statements.」を、「and statements saying that something is the case but for which there is no evidence, called weak statements.」に変えた（architecture.md も同じ）。他の文は、変えていない。
+・戻すときは、この 1 文の言い方を、元に戻す。
+・束ねる文は、同じ日に外してある（115720 は、外した状態）。この変更は、外した状態に対して行う。
+効果: 未確認。weak の向きが逆の割合（115720 で約 24/33）が下がるかを見る。undercut の数も見る。
+
+## 追記: weak の定義を Kido の言い方に戻し、「例外として働く」1文を足した（2026-11-25、ユーザー承認）
+きっかけ: luna（gpt-6-luna）に同じプロンプトで main を出させ、理由を尋ねた。weak は 0 件。理由は、「weak は、何かの根拠がないことを表す。この論証は、そういう前提に頼っていない」（変更前の定義）。現在の定義では、「裏づけとなる根拠が確立されていないので、weak として表すべきだった」。strong を使う理由は、「理論が肯定的な主張を与えてくれたから」。
+原因: プロンプトが、weak を「根拠がない」という中身だけで定義し、「例外として働く（示されない限り成り立つ）」という機能を書いていない。main を作る指示にも、例外を書く場面がない。立場（stance）に、例外の材料がない。
+変更: (1) 11/25 の定義の言い換え（「something is the case but for which there is no evidence」）を、Kido の原文に戻した（「there is no evidence that something is the case」）。(2) 直後に、1 文を足した【独自】:
+「A rule with a weak statement is defeasible: its consequent holds unless that something can be shown to be the case.」
+・戻すときは、この 1 文を外す。architecture.md の同じ箇所にも反映した。
+効果: 未確認。luna の最初の main で weak が出るか、向きが例外になっているかを見る。
+
+## 追記: システムプロンプトの最初の文に「弁証法的な議論」を入れた（2026-11-25、ユーザー提案・承認）
+きっかけ: luna に目的を尋ねると、「AI が良いと確立する」「自分の論証を justified に保つ」と答え、弁証法も、対立の解消も出なかった。PURPOSE（弁証法の説明）と、議論の指示（「You are arguing with agent 2.」）が、別々で、「この考え方で議論する」という指示がなかった。
+変更【独自】: 「You are agent N. You are arguing with agent M.」を、「You are agent N. You are engaged in dialectical argumentation with agent M.」に変えた（PURPOSE が、直後ではないが、同じシステムプロンプトに入っている）。
+・戻すときは、「engaged in dialectical argumentation」を「arguing」に戻す。
+・文献の文（Kido の「consensus building」の文）は、まだ入れていない。
+効果: 未確認。luna に目的を尋ねたとき、弁証法や対立の解消が出るか、weak の数が変わるかを見る。
+
+## 追記: P&S の「defeasible rule は議論の対象、strict rule は議論の外」の文を足した（2026-11-25、ユーザー承認）
+きっかけ: luna との対話で、目的は「対立を解消する」に変わったが（最初の文の変更の効果）、weak は使わなかった。理由は、「自分の論証は、直接の主張で、weak の assumption に頼っていない」。luna は、自分の主張を、議論の外（strict）として扱っている（前に「strict な論証を作った」と答えた）。weak が何のためにあるか（例外）は、luna 自身が正しく例示できた（「there is no evidence that the benefits of AI are outweighed by its harms」）。
+変更: P&S 1997 §2（Definition 2.1 の前の説明）の 1 文を、原文のまま足した（独自の文ではない）。ARGUMENT_FORMAT の、「A rule may have nothing in its antecedent. Such a rule expresses an unconditional statement.」の直後。architecture.md も同じ。
+「Informally, the defeasible rules express information that is intended by the user of the system to be subject to debate, while the strict rules represent the information that is intended to be beyond debate.」
+・戻すときは、この 1 文を外す。
+効果: 未確認。luna が、立場の主張を議論の対象として扱い、weak を使うかを見る。
+
+## 追記: main を作る指示に、weak を使う場面の 2 文を足した（2026-11-25、ユーザー承認）
+きっかけ: P&S の「defeasible は議論の対象、strict は議論の外」の文を足しても、luna は weak を使わなかった。質問すると、「main は議論の外（strict）として出した」→「議論の対象だから、weak を使うべきだった」と答えた。足した文の意味は理解しているが、main を作る段階で使っていない。
+変更【独自】: MAIN_ARGUMENT_USER の最後に、次の 2 文を足した。
+「Your main argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule.」
+・戻すときは、この 2 文を外す。architecture.md の同じ箇所にも足した。
+・MAIN_ARGUMENT_FROM_RULE_USER（統合のあと）と、攻撃の指示には、足していない。
+効果: 未確認。main の weak の数、向き（例外になっているか）を見る。
+注意: luna の自己申告は、質問の言い方に引きずられる。効果は、ログの weak の数で見る。
+
+## 追記: 攻撃の指示（ATTACK_USER）にも、weak を使う場面の 2 文を足した（2026-11-25、ユーザー承認）
+きっかけ: 151127（luna、5トピック、main の指示に 2 文を足した状態）で、weak は main の 27/37（73%）に出たが、攻撃論証には 9/35（26%）しか出なかった。P の返答 32 件のうち、相手の攻撃に weak がなく undercut できなかったものが 24 件。weak があった 8 件では、P は 4 件で undercut を選び、4 件とも strictly defeat に成功した（strictly defeat は 4/32）。原因: 2 文を MAIN_ARGUMENT_USER にしか足しておらず、攻撃の場面には、weak を使う場面の指示がない。
+変更【独自】: ATTACK_USER の最後に、次の 2 文を足した（MAIN_ARGUMENT_USER に足したのと同じ趣旨）。
+「Your argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule.」
+・戻すときは、この 2 文を外す。architecture.md の同じ箇所にも足した。
+効果: 未確認。攻撃論証の weak の割合（26%）、P が undercut できる場面の数、strictly defeat の数を見る。
+
+## 追記: P の返答に、proponent の役割の文を足した（2026-11-25、ユーザー承認）
+きっかけ: 152520（luna）で、相手の攻撃に weak があっても、P が undercut したのは 18 件中 5 件。残り 13 件は rebut で、strictly defeat に失敗した。同じ場面を再現して、luna に 5 回返答させると、rebut 3 回・undercut 2 回。luna の説明は、「書いた論証の結論が『AI は良い』なので rebut。undercut なら、結論が『There is evidence that AI's benefits outweigh its harms』になる」。strictly defeat が要ることには触れなかった。
+原因: システムプロンプトに、「a proponent's argument has to be strictly defeating」はあるが、この返答で、自分が proponent であることを伝える文が、どこにもない（11/16 の記録の「proponent の語は定義していない」の未対応分）。
+変更【独自】: P の返答のときだけ、攻撃の指示の後ろ、繰り返し禁止の文の前に、次の文を足した（`PROPONENT_ROLE`）。
+「You are the proponent of the argument that has been attacked. Your argument has to strictly defeat the attack.」
+・戻すときは、`_attack_user` から `PROPONENT_ROLE` を外す。architecture.md の同じ箇所にも書いた。
+・O の攻撃には、足していない。
+効果: 未確認。P の返答のうち、undercut を選ぶ割合（今は、突く weak があった 18 件中 5 件）と、strictly defeat の数を見る。
+
+## 追記: Kido の「議論の終了条件」の文を、PHASES に足した（2026-11-25、ユーザー承認）
+きっかけ: 154501（luna）で、main が重複している（2 回目以降の約 25 件のうち 9 件が、前の main の事実の組み替え）。cannot_argue が 1 度も返らず、議論の途中で統合に進まない。main の重複を禁じる文は、プロンプトにない（11/16 に、全員共通の文を外した。P だけの繰り返し禁止は、P の返答にだけ入っている）。P&S の non-repetition rule（Definition 4.5 条件2）は、同じ枝の中の P の手だけ。議論全体で、すでに出した main を出さない、という前提を持つのは、Kido 2009 §5 の終了条件だけ。
+変更: Kido 2009 §5 の次の1文を、原文のまま、PHASES の「In phase 1, if you can make no argument not yet presented…」の直後に足した（独自の文ではない）。
+「Argumentation terminates when there is no main argument that is not presented before or some main argument is justified.」
+・戻すときは、この 1 文を外す。architecture.md の同じ箇所にも足した。
+効果: 未確認。main の重複の数、cannot_argue を返す回数、議論の途中で統合に進む回数を見る。
+
+## 追記: Kido の終了条件の文を、PHASES から、main の指示（MAIN_ARGUMENT_USER）に移した（2026-11-25、ユーザー指示）
+理由: システムプロンプトでは、proponent に直接伝わらない。main を作るユーザープロンプトに書く。
+変更: 直前の追記で PHASES に足した、Kido 2009 §5 の 1 文（原文のまま）を、PHASES から外し、MAIN_ARGUMENT_USER の「If you cannot make a main argument, you cannot argue.」の直後（weak の 2 文の前）に移した。architecture.md も同じ。
+「Argumentation terminates when there is no main argument that is not presented before or some main argument is justified.」
+・戻すときは、MAIN_ARGUMENT_USER から、この 1 文を外す。
+・統合のあとの main（MAIN_ARGUMENT_FROM_RULE_USER）には、足していない。
+効果: 未確認。main の重複の数、cannot_argue を返す回数、議論の途中で統合に進む回数を見る。
+
+## 追記: main の指示に、重複禁止の 1 文を足した（2026-11-25、ユーザー承認）
+きっかけ: main の重複を禁じる文が、main の指示になかった（P の返答にだけ、P&S の loop checker の文が入っている。11/16 に、全員共通の文を外した）。最新の実験（173101）で、main の類似度（BGE-M3、同じエージェントの前の main との最大値）は、0.90 以上が 4/14。立場の信念は 3 件で、main が信念の言い換えで続く。統合に進む（cannot_argue）回は、0。
+変更【独自】: MAIN_ARGUMENT_USER の「If you cannot make a main argument, you cannot argue.」の直後（Kido の終了条件の文の前）に、次の 1 文を足した。
+「Do not present a main argument that has the same content as one you have already presented.」
+・戻すときは、この 1 文を外す。architecture.md の同じ箇所にも足した。
+・MAIN_ARGUMENT_FROM_RULE_USER（統合のあと）には、足していない。
+・P&S の loop checker の文（same branch の範囲）とは別。議論全体で、同じエージェントの main の繰り返しを禁じる。
+効果: 未確認。main の類似度（BGE-M3 で 0.90 以上の割合）、cannot_argue を返す回数、議論の途中で統合に進む回数を見る。
+
+## 追記: Kido の終了条件の文を、MAIN_ARGUMENT_USER から外した（2026-11-25、ユーザー指示）
+理由: 重複禁止の文（「Do not present a main argument that has the same content…」）を足したので、不要になった。
+変更: MAIN_ARGUMENT_USER から、「Argumentation terminates when there is no main argument that is not presented before or some main argument is justified.」を外した。architecture.md も同じ。
+・main の指示は、「Make your main argument…」「Do not present a main argument that has the same content…」「Your main argument is subject to debate…」の 3 段落になった。
+効果: 未確認。
+
+## 追記: 「cannot argue」を、重複禁止につなげた（2026-11-25、ユーザー指示）
+きっかけ: 「If you cannot make a main argument, you cannot argue.」が、重複禁止の文と、つながっていない。エージェントが、「重複しない main が作れない」ことを、cannot_argue の動機として、選びにくい。174341 でも、cannot_argue は 0 回、議論の途中で統合に進んだ回数も 0 回。
+変更【独自】: MAIN_ARGUMENT_USER の 1〜2 段落目を、1 つにまとめた。
+旧: 「Make your main argument whose conclusions address the issue. If you cannot make a main argument, you cannot argue.」「Do not present a main argument that has the same content as one you have already presented.」
+新: 「Make your main argument whose conclusions address the issue. Do not present a main argument that has the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.」
+・戻すときは、旧の 2 段落に戻す。architecture.md も同じ。
+効果: 未確認。cannot_argue を返す回数、議論の途中で統合に進む回数、main の類似度（BGE-M3 で 0.90 以上の割合）を見る。

@@ -64,7 +64,7 @@ def test_every_case_has_a_target_with_weak_statements_and_a_valid_chain():
 def test_attack_prompt_matches_the_real_run_and_shows_conclusions_and_assumptions():
     case = CASES[0]
     system, user = attack_prompts(case, topic_of(case), object())
-    assert system.startswith("You are agent 2. You are arguing with agent 1.")  # ag1 の main を、ag2 が攻撃する
+    assert system.startswith("You are agent 2. You are engaged in dialectical argumentation with agent 1.")  # ag1 の main を、ag2 が攻撃する
     assert '"conclusions"' in system and '"assumptions"' in system
     assert user.startswith("Now it is phase 2.") and '"conclusions"' in user and '"assumptions"' in user
 

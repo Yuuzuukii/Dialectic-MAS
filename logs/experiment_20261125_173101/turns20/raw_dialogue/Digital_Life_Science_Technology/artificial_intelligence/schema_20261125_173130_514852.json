@@ -1,0 +1,364 @@
+{
+  "method": "schema",
+  "question": "Is Artificial Intelligence Good for Society?",
+  "agent1_stance": "Your stance:\nYou support artificial intelligence.\nYou believe AI can make everyday life more enjoyable and convenient, while improving our health and standard of living.\nYou believe AI makes work easier for students and professionals alike.\nYou believe AI helps marginalized groups by offering accessibility for people with disabilities.\nYou believe AI can improve workplace safety.",
+  "agent2_stance": "Your stance:\nYou oppose artificial intelligence.\nYou believe AI is harming the economic well-being of many people and businesses.\nYou believe AI undermines critical thinking skills for students and adults alike.\nYou believe AI hurts racial minorities by repeating and exacerbating racism.\nYou believe AI poses dangerous privacy risks.",
+  "metrics": {
+    "elapsed_seconds": 28.57,
+    "max_dialogue_turns": 20,
+    "turns": 5,
+    "closed_by": "justified",
+    "justified_index": 2,
+    "total_dialogue_turns": 5,
+    "main_argument_count": 2,
+    "attack_turn_count": 1,
+    "overruled_count": 1,
+    "defensible_count": 0,
+    "justified_proven_count": 1,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 12289,
+        "cached_tokens": 0,
+        "completion_tokens": 3095,
+        "total_tokens": 15384,
+        "total_cost_usd": 0.023144
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.023144
+    },
+    "cost_usd_this_run": 0.023144
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "AI can improve people's health and standard of living."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "AI can improve people's health and standard of living."
+                ],
+                "weak_negation": [
+                  "AI causes significant net societal harm"
+                ]
+              },
+              "consequent": "Artificial intelligence is good for society."
+            }
+          ],
+          "Conc": [
+            "AI can improve people's health and standard of living.",
+            "Artificial intelligence is good for society."
+          ],
+          "Ass": [
+            "AI causes significant net societal harm"
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h1",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "AI poses dangerous privacy risks."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "AI poses dangerous privacy risks."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "AI causes significant societal harm."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "AI causes significant societal harm."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Artificial intelligence is not good for society."
+            }
+          ],
+          "Conc": [
+            "AI poses dangerous privacy risks.",
+            "AI causes significant societal harm.",
+            "Artificial intelligence is not good for society."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "rebut",
+      "target_id": "h0"
+    },
+    {
+      "id": "h2",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "AI harms the economic well-being of many people and businesses."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "AI harms the economic well-being of many people and businesses."
+                ],
+                "weak_negation": [
+                  "AI produces societal benefits that offset this economic harm"
+                ]
+              },
+              "consequent": "AI causes significant net societal harm."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "AI causes significant net societal harm."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Artificial intelligence is not good for society."
+            }
+          ],
+          "Conc": [
+            "AI harms the economic well-being of many people and businesses.",
+            "AI causes significant net societal harm.",
+            "Artificial intelligence is not good for society."
+          ],
+          "Ass": [
+            "AI produces societal benefits that offset this economic harm"
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "justified"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "AI can improve people's health and standard of living."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "AI can improve people's health and standard of living."
+                ],
+                "weak_statements": [
+                  "AI causes significant net societal harm"
+                ]
+              },
+              "consequent": "Artificial intelligence is good for society."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "AI poses dangerous privacy risks."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "AI poses dangerous privacy risks."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "AI causes significant societal harm."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "AI causes significant societal harm."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "Artificial intelligence is not good for society."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "AI harms the economic well-being of many people and businesses."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "AI harms the economic well-being of many people and businesses."
+                ],
+                "weak_statements": [
+                  "AI produces societal benefits that offset this economic harm"
+                ]
+              },
+              "consequent": "AI causes significant net societal harm."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "AI causes significant net societal harm."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "Artificial intelligence is not good for society."
+            }
+          ]
+        }
+      },
+      "status": "justified",
+      "kind": "main"
+    }
+  ],
+  "statuses": {
+    "0": "overruled",
+    "2": "justified"
+  },
+  "integrated_rules": [],
+  "consensus_reached": true,
+  "justification_status": "justified",
+  "final_answer": "The positive view was that AI can improve health and living standards, making it beneficial for society. An objection argued that AI poses dangerous privacy risks, which could cause societal harm. The positive argument was overruled, and no response to that objection was presented.\n\nThe opposing view was that AI harms the economic well-being of many people and businesses, and that its benefits do not offset this harm. This argument was marked justified, and no counterargument was offered.\n\nOn balance, the arguments presented favor the conclusion that AI is not good for society: the claimed benefits were not enough to answer the privacy and economic concerns raised.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(rebut) → 有効（履歴 1）",
+    "  ag1.attack(rebut) → 履歴に入れない（strictly defeat でない）",
+    "  P は strictly defeat できなかった → これ以上の返答なし",
+    "  地位: 履歴 0 は overruled",
+    "ag2.main_argument → main_argument（履歴 2）",
+    "  ag1.attack(rebut) → 履歴に入れない（defeat でない）",
+    "  地位: 履歴 2 は justified",
+    "final_answer（justified あり）"
+  ],
+  "invalid_attempts": [
+    {
+      "role": "ag1",
+      "declared": "rebut",
+      "reason": "strictly defeat でない",
+      "target_index": 1,
+      "main_index": 0,
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "AI can make everyday life more convenient and improve people's health and standard of living."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "AI can make everyday life more convenient and improve people's health and standard of living."
+                ],
+                "weak_statements": [
+                  "AI causes significant net societal harm"
+                ]
+              },
+              "consequent": "Artificial intelligence is good for society."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "role": "ag1",
+      "declared": "rebut",
+      "reason": "defeat でない",
+      "target_index": 2,
+      "main_index": 2,
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "AI can improve people's health and standard of living."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "AI can improve people's health and standard of living."
+                ],
+                "weak_statements": [
+                  "AI causes significant net societal harm"
+                ]
+              },
+              "consequent": "Artificial intelligence is good for society."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

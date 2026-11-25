@@ -127,13 +127,13 @@ class Phase1(BaseModel):
 ARGUMENT_FORMAT = """\
 An argument is a finite sequence of rules. Each rule consists of premises, called the antecedent, and the statement derived from them, called the consequent.
 
-The antecedent consists of statements saying that something is the case or that it definitely is not the case, called strong statements, and statements saying that there is no evidence that something is the case, called weak statements. A rule may have nothing in its antecedent. Such a rule expresses an unconditional statement.
+The antecedent consists of statements saying that something is the case or that it definitely is not the case, called strong statements, and statements saying that there is no evidence that something is the case, called weak statements. A rule with a weak statement is defeasible: its consequent holds unless that something can be shown to be the case. A rule may have nothing in its antecedent. Such a rule expresses an unconditional statement.
+
+Informally, the defeasible rules express information that is intended by the user of the system to be subject to debate, while the strict rules represent the information that is intended to be beyond debate.
 
 The rules are chained together. Every strong statement in the antecedent of a rule is the consequent of an earlier rule. Weak statements are not required to be the consequent of any rule.
 
 Every rule except the last is used by a later rule: its consequent is a strong statement in the antecedent of a later rule. In this way the argument is a sequence of the minimum number of rules for deducing the consequent of the last rule. We call the last rule the warrant of the argument.
-
-A rule may have several strong statements in its antecedent, each the consequent of a different earlier rule. Independent grounds are therefore combined in one later rule, not placed one after another in a line.
 
 No two rules in the argument have the same consequent."""
 
@@ -174,7 +174,9 @@ PHASES = (
 MAIN_ARGUMENT_USER = """\
 Now it is phase 1.
 
-Make your main argument whose conclusions address the issue. If you cannot make a main argument, you cannot argue."""
+Make your main argument whose conclusions address the issue. Do not present a main argument that has the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
+
+Your main argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule."""
 
 INTEGRATE_USER = """\
 Now it is phase 1.
@@ -215,10 +217,17 @@ To rebut, contradict a conclusion: one of your conclusions is the negation of on
 
 To undercut, contradict an assumption. The assumptions of the other agent's argument are listed under "assumptions", each written as "There is no evidence that ...". One of your conclusions contradicts one of them.
 
-If you can make neither of these attacks, you cannot attack."""
+If you can make neither of these attacks, you cannot attack.
+
+Your argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule."""
 
 # P&S 1997 §4.1（loop checker。原文のまま）。P の返答のときだけ、攻撃の指示の後ろに足す。
 PROPONENT_NO_REPEAT = "No two moves of the proponent in the same branch of the dialogue may have the same content."
+# P の返答のときだけ、攻撃の指示の後ろ、繰り返し禁止の文の前に足す（独自）。この返答で、自分が proponent であることと、strictly defeat が要ることを伝える。
+PROPONENT_ROLE = (
+    "You are the proponent of the argument that has been attacked. "
+    "Your argument has to strictly defeat the attack."
+)
 
 FINAL_ANSWER_USER_JUSTIFIED = (
     "Now the argumentation is over. Write your final answer to the issue in plain text. "
@@ -305,9 +314,9 @@ def _dump(x: Any) -> str:
 
 
 def _attack_user(target: Any, as_proponent: bool) -> str:
-    """攻撃のユーザープロンプト。P の返答のときだけ、繰り返し禁止の文（P&S の原文）を、後ろに足す。"""
+    """攻撃のユーザープロンプト。P の返答のときだけ、役割の文（独自）と、繰り返し禁止の文（P&S の原文）を、後ろに足す。"""
     user = ATTACK_USER.replace("{target}", _dump(target))
-    return user + "\n\n" + PROPONENT_NO_REPEAT if as_proponent else user
+    return user + "\n\n" + PROPONENT_ROLE + "\n\n" + PROPONENT_NO_REPEAT if as_proponent else user
 
 
 def _text(response: Any) -> str:
@@ -349,7 +358,7 @@ class DialecticalProtocol:
     def _system(self, role: str, final: bool = False) -> str:
         n, m = (1, 2) if role == AG1 else (2, 1)
         parts = [
-            f"You are agent {n}. You are arguing with agent {m}.",
+            f"You are agent {n}. You are engaged in dialectical argumentation with agent {m}.",
             f"The issue of this argumentation is:\n{self.issue}",
             f"You have these theory on the issue:\n{self.theory[role]}",
         ]

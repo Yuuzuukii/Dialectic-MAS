@@ -56,13 +56,13 @@ argumentの書き方指示
 ```text
 An argument is a finite sequence of rules. Each rule consists of premises, called the antecedent, and the statement derived from them, called the consequent.
 
-The antecedent consists of statements saying that something is the case or that it definitely is not the case, called strong statements, and statements saying that there is no evidence that something is the case, called weak statements. A rule may have nothing in its antecedent. Such a rule expresses an unconditional statement.
+The antecedent consists of statements saying that something is the case or that it definitely is not the case, called strong statements, and statements saying that there is no evidence that something is the case, called weak statements. A rule with a weak statement is defeasible: its consequent holds unless that something can be shown to be the case. A rule may have nothing in its antecedent. Such a rule expresses an unconditional statement.
+
+Informally, the defeasible rules express information that is intended by the user of the system to be subject to debate, while the strict rules represent the information that is intended to be beyond debate.
 
 The rules are chained together. Every strong statement in the antecedent of a rule is the consequent of an earlier rule. Weak statements are not required to be the consequent of any rule.
 
 Every rule except the last is used by a later rule: its consequent is a strong statement in the antecedent of a later rule. In this way the argument is a sequence of the minimum number of rules for deducing the consequent of the last rule. We call the last rule the warrant of the argument.
-
-A rule may have several strong statements in its antecedent, each the consequent of a different earlier rule. Independent grounds are therefore combined in one later rule, not placed one after another in a line.
 
 No two rules in the argument have the same consequent.
 ```
@@ -90,7 +90,12 @@ class Attack(BaseModel):
     )
 ```
 
-P の返答（自分の main を守る側の攻撃）のときだけ、攻撃のユーザープロンプトの後ろに、次の1文（P&S p.47、loop checker。原文のまま）を足す。O の攻撃には、足さない。システムプロンプトには、入れない。履歴に、branch の番号は、振らない。
+P の返答（自分の main を守る側の攻撃）のときだけ、攻撃のユーザープロンプトの後ろに、次の2文（独自。この返答で、自分が proponent であることと、strictly defeat が要ることを伝える）を足す。O の攻撃には、足さない。
+```text
+You are the proponent of the argument that has been attacked. Your argument has to strictly defeat the attack.
+```
+
+その後ろに、次の1文（P&S p.47、loop checker。原文のまま）を足す。システムプロンプトには、入れない。履歴に、branch の番号は、振らない。
 ```text
 No two moves of the proponent in the same branch of the dialogue may have the same content.
 ```
@@ -124,7 +129,7 @@ warrant は Argument の最後の rule（機械的に取る）:
 
 システムプロンプト（main_argument()、integrate()、main_argument_from_rule()、attack() のとき。final_answer() には、議論全体の説明（目的・argumentの書き方指示・フェーズ・定義）を入れない。履歴には地位を付け、最後に置く）
 ```text
-You are agent 1. You are arguing with agent 2.
+You are agent 1. You are engaged in dialectical argumentation with agent 2.
 
 The issue of this argumentation is:
 {論題}
@@ -176,7 +181,9 @@ The argumentation so far:
 ```text
 Now it is phase 1.
 
-Make your main argument whose conclusions address the issue. If you cannot make a main argument, you cannot argue.
+Make your main argument whose conclusions address the issue. Do not present a main argument that has the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
+
+Your main argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule.
 ```
 
 - integrate()
@@ -234,6 +241,8 @@ To rebut, contradict a conclusion: one of your conclusions is the negation of on
 To undercut, contradict an assumption. An assumption of the other agent's argument is the negation of one of its weak statements. The negation of a negation is the original statement, so you contradict the assumption by deriving that weak statement itself: one of your conclusions is one of the weak statements of the other agent's argument.
 
 If you can make neither of these attacks, you cannot attack.
+
+Your argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule.
 ```
 
 - final_answer()

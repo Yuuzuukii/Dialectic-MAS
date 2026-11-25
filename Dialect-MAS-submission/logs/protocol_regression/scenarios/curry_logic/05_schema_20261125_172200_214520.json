@@ -1,0 +1,3562 @@
+{
+  "method": "schema",
+  "question": "What dish should we eat?",
+  "agent1_stance": "Your stance:\na is curry rice.\nc is curry noodles.\na has curry flavor.\nc has curry flavor.\nb is not acceptable to you.\nIf a menu has curry flavor, we should eat it.\nIf something is not acceptable to you, we should not eat it.",
+  "agent2_stance": "Your stance:\nb is Chinese noodles.\nb is a noodle dish.\nc is a noodle dish.\na is not acceptable to you.\nIf a menu is a noodle dish, we should eat it.\nIf something is not acceptable to you, we should not eat it.",
+  "metrics": {
+    "elapsed_seconds": 1539.026,
+    "model": "gpt-5.4-nano",
+    "prompt_tokens": 593137,
+    "cached_tokens": 438272,
+    "completion_tokens": 234563,
+    "total_tokens": 827700,
+    "total_cost_usd": 0.332942,
+    "total_dialogue_turns": 36,
+    "attack_turn_count": 34,
+    "meta_conclusion_count": 0,
+    "meta_conclusion_rate": 0.0,
+    "dialogue_tree_node_count": 18,
+    "dialogue_tree_max_depth": 15,
+    "main_argument_count": 2,
+    "justified_proven_count": 0,
+    "justified_by_budget_count": 0,
+    "overruled_count": 2,
+    "defensible_count": 0
+  },
+  "dialogue_history": [
+    {
+      "id": "arg-3e0d9c1cdb",
+      "agent": "AG1",
+      "proponent": "AG1",
+      "type": "main",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish has curry flavor, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) has curry flavor."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a dish has curry flavor, we should eat it.",
+                  "a (curry rice) has curry flavor."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat a (curry rice)."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "c (curry noodles) has curry flavor."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a dish has curry flavor, we should eat it.",
+                  "c (curry noodles) has curry flavor."
+                ],
+                "from_rules": [
+                  1,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat c (curry noodles)."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  6,
+                  7
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should eat a (curry rice).",
+                  "We should eat c (curry noodles).",
+                  "We should not eat b."
+                ],
+                "from_rules": [
+                  3,
+                  5,
+                  8
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat curry rice (a) and curry noodles (c), and not eat b."
+            }
+          ],
+          "Conc": [
+            "If a dish has curry flavor, we should eat it.",
+            "a (curry rice) has curry flavor.",
+            "We should eat a (curry rice).",
+            "c (curry noodles) has curry flavor.",
+            "We should eat c (curry noodles).",
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b.",
+            "We should eat curry rice (a) and curry noodles (c), and not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "status": "overruled",
+      "closed_by_budget": false
+    },
+    {
+      "id": "arg-ec74553309",
+      "agent": "AG2",
+      "proponent": "AG1",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "a (curry rice) is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat a (curry rice)."
+            }
+          ],
+          "Conc": [
+            "a (curry rice) is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat a (curry rice)."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-3e0d9c1cdb",
+      "target_field": "Conc",
+      "target_statement": "We should eat a (curry rice)."
+    },
+    {
+      "id": "arg-b96c3a166d",
+      "agent": "AG1",
+      "proponent": "AG1",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish has curry flavor, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) has curry flavor."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a dish has curry flavor, we should eat it.",
+                  "a (curry rice) has curry flavor."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat a (curry rice)."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If something is not acceptable to you, we should not eat it.",
+                  "We should eat a (curry rice)."
+                ],
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) is acceptable to you."
+            }
+          ],
+          "Conc": [
+            "If a dish has curry flavor, we should eat it.",
+            "a (curry rice) has curry flavor.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should eat a (curry rice).",
+            "a (curry rice) is acceptable to you."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-ec74553309",
+      "target_field": "Conc",
+      "target_statement": "a (curry rice) is not acceptable to you."
+    },
+    {
+      "id": "arg-7a821b4167",
+      "agent": "AG2",
+      "proponent": "AG1",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "a (curry rice) is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat a (curry rice)."
+            }
+          ],
+          "Conc": [
+            "a (curry rice) is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat a (curry rice)."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-b96c3a166d",
+      "target_field": "Conc",
+      "target_statement": "We should eat a (curry rice)."
+    },
+    {
+      "id": "arg-c8fe1c7671",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "main",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "c is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a menu is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a menu is a noodle dish, we should eat it.",
+                  "b is a noodle dish."
+                ],
+                "from_rules": [
+                  3,
+                  1
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a menu is a noodle dish, we should eat it.",
+                  "c is a noodle dish."
+                ],
+                "from_rules": [
+                  3,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat c."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "a is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  6,
+                  7
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat a."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should eat b.",
+                  "We should eat c.",
+                  "We should not eat a."
+                ],
+                "from_rules": [
+                  4,
+                  5,
+                  8
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b and c, and not eat a."
+            }
+          ],
+          "Conc": [
+            "b is a noodle dish.",
+            "c is a noodle dish.",
+            "If a menu is a noodle dish, we should eat it.",
+            "We should eat b.",
+            "We should eat c.",
+            "a is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat a.",
+            "We should eat b and c, and not eat a."
+          ],
+          "Ass": []
+        }
+      },
+      "status": "overruled",
+      "closed_by_budget": false
+    },
+    {
+      "id": "arg-601ad8710a",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-c8fe1c7671",
+      "target_field": "Conc",
+      "target_statement": "We should eat b."
+    },
+    {
+      "id": "arg-143de28251",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is Chinese noodles, it is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is Chinese noodles.",
+                  "If a dish is Chinese noodles, it is a noodle dish."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a menu is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a menu is a noodle dish, we should eat it.",
+                  "b is a noodle dish."
+                ],
+                "from_rules": [
+                  4,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            }
+          ],
+          "Conc": [
+            "b is Chinese noodles.",
+            "If a dish is Chinese noodles, it is a noodle dish.",
+            "b is a noodle dish.",
+            "If a menu is a noodle dish, we should eat it.",
+            "We should eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-601ad8710a",
+      "target_field": "Conc",
+      "target_statement": "We should not eat b."
+    },
+    {
+      "id": "arg-3be082b54f",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-143de28251",
+      "target_field": "Conc",
+      "target_statement": "We should eat b."
+    },
+    {
+      "id": "arg-b16abffa16",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is Chinese noodles, it is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is Chinese noodles.",
+                  "If a dish is Chinese noodles, it is a noodle dish."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a menu is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a menu is a noodle dish, we should eat it.",
+                  "b is a noodle dish."
+                ],
+                "from_rules": [
+                  4,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should eat b."
+                ],
+                "from_rules": [
+                  5
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            }
+          ],
+          "Conc": [
+            "b is Chinese noodles.",
+            "If a dish is Chinese noodles, it is a noodle dish.",
+            "b is a noodle dish.",
+            "If a menu is a noodle dish, we should eat it.",
+            "We should eat b.",
+            "b is acceptable to you."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-3be082b54f",
+      "target_field": "Conc",
+      "target_statement": "b is not acceptable to you."
+    },
+    {
+      "id": "arg-e289323689",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-b16abffa16",
+      "target_field": "Conc",
+      "target_statement": "b is acceptable to you."
+    },
+    {
+      "id": "arg-bd2480ada2",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is Chinese noodles, it is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is Chinese noodles.",
+                  "If a dish is Chinese noodles, it is acceptable to you."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            }
+          ],
+          "Conc": [
+            "b is Chinese noodles.",
+            "If a dish is Chinese noodles, it is acceptable to you.",
+            "b is acceptable to you."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-e289323689",
+      "target_field": "Conc",
+      "target_statement": "b is not acceptable to you."
+    },
+    {
+      "id": "arg-68a96fcd91",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-bd2480ada2",
+      "target_field": "Conc",
+      "target_statement": "b is acceptable to you."
+    },
+    {
+      "id": "arg-35389ae261",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a menu is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a menu is a noodle dish, we should eat it.",
+                  "b is a noodle dish."
+                ],
+                "from_rules": [
+                  2,
+                  1
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If something is not acceptable to you, we should not eat it.",
+                  "We should eat b."
+                ],
+                "from_rules": [
+                  4,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            }
+          ],
+          "Conc": [
+            "b is a noodle dish.",
+            "If a menu is a noodle dish, we should eat it.",
+            "We should eat b.",
+            "If something is not acceptable to you, we should not eat it.",
+            "b is acceptable to you."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-68a96fcd91",
+      "target_field": "Conc",
+      "target_statement": "b is not acceptable to you."
+    },
+    {
+      "id": "arg-6dec3027a2",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-35389ae261",
+      "target_field": "Conc",
+      "target_statement": "We should eat b."
+    },
+    {
+      "id": "arg-93fccd6e39",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is a noodle dish, it is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is a noodle dish.",
+                  "If a dish is a noodle dish, it is acceptable to you."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is acceptable to you, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is acceptable to you.",
+                  "If something is acceptable to you, we should eat it."
+                ],
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            }
+          ],
+          "Conc": [
+            "b is a noodle dish.",
+            "If a dish is a noodle dish, it is acceptable to you.",
+            "b is acceptable to you.",
+            "If something is acceptable to you, we should eat it.",
+            "We should eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-6dec3027a2",
+      "target_field": "Conc",
+      "target_statement": "b is not acceptable to you."
+    },
+    {
+      "id": "arg-991d4efbe3",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-93fccd6e39",
+      "target_field": "Conc",
+      "target_statement": "b is acceptable to you."
+    },
+    {
+      "id": "arg-75e05b3e11",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "c is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a menu is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "c is a noodle dish.",
+                  "If a menu is a noodle dish, we should eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat c."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If we should eat a dish, then that dish is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should eat c.",
+                  "If we should eat a dish, then that dish is acceptable to you."
+                ],
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "c is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "c is acceptable to you.",
+                  "b is a noodle dish."
+                ],
+                "from_rules": [
+                  5,
+                  6
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            }
+          ],
+          "Conc": [
+            "c is a noodle dish.",
+            "If a menu is a noodle dish, we should eat it.",
+            "We should eat c.",
+            "If we should eat a dish, then that dish is acceptable to you.",
+            "c is acceptable to you.",
+            "b is a noodle dish.",
+            "b is acceptable to you."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-991d4efbe3",
+      "target_field": "Conc",
+      "target_statement": "b is not acceptable to you."
+    },
+    {
+      "id": "arg-66cb1859db",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-75e05b3e11",
+      "target_field": "Conc",
+      "target_statement": "b is acceptable to you."
+    },
+    {
+      "id": "arg-a71e2dc8e6",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is Chinese noodles, it is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is Chinese noodles.",
+                  "If a dish is Chinese noodles, it is a noodle dish."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is included on the menu."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is a noodle dish.",
+                  "b is included on the menu."
+                ],
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "The menu is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a menu is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "The menu is a noodle dish.",
+                  "If a menu is a noodle dish, we should eat it."
+                ],
+                "from_rules": [
+                  5,
+                  6
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat the menu."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should eat the menu.",
+                  "b is included on the menu."
+                ],
+                "from_rules": [
+                  7,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            }
+          ],
+          "Conc": [
+            "b is Chinese noodles.",
+            "If a dish is Chinese noodles, it is a noodle dish.",
+            "b is a noodle dish.",
+            "b is included on the menu.",
+            "The menu is a noodle dish.",
+            "If a menu is a noodle dish, we should eat it.",
+            "We should eat the menu.",
+            "We should eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-66cb1859db",
+      "target_field": "Conc",
+      "target_statement": "We should not eat b."
+    },
+    {
+      "id": "arg-41c7c6e5a1",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-a71e2dc8e6",
+      "target_field": "Conc",
+      "target_statement": "We should eat b."
+    },
+    {
+      "id": "arg-3d1094bd4c",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is Chinese noodles, it is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is Chinese noodles.",
+                  "If a dish is Chinese noodles, it is a noodle dish."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a dish is a noodle dish, we should eat it.",
+                  "b is a noodle dish."
+                ],
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            }
+          ],
+          "Conc": [
+            "b is Chinese noodles.",
+            "If a dish is Chinese noodles, it is a noodle dish.",
+            "If a dish is a noodle dish, we should eat it.",
+            "b is a noodle dish.",
+            "We should eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-41c7c6e5a1",
+      "target_field": "Conc",
+      "target_statement": "We should not eat b."
+    },
+    {
+      "id": "arg-07358fe362",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-3d1094bd4c",
+      "target_field": "Conc",
+      "target_statement": "We should eat b."
+    },
+    {
+      "id": "arg-48e002a407",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is Chinese noodles, it is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is Chinese noodles.",
+                  "If a dish is Chinese noodles, it is a noodle dish."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If something is a noodle dish, we should eat it.",
+                  "b is a noodle dish."
+                ],
+                "from_rules": [
+                  4,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            }
+          ],
+          "Conc": [
+            "b is Chinese noodles.",
+            "If a dish is Chinese noodles, it is a noodle dish.",
+            "b is a noodle dish.",
+            "If something is a noodle dish, we should eat it.",
+            "We should eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-07358fe362",
+      "target_field": "Conc",
+      "target_statement": "We should not eat b."
+    },
+    {
+      "id": "arg-1c7fef4ba4",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-48e002a407",
+      "target_field": "Conc",
+      "target_statement": "We should eat b."
+    },
+    {
+      "id": "arg-2a1858d098",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is a noodle dish.",
+                  "If a dish is a noodle dish, we should eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            }
+          ],
+          "Conc": [
+            "b is a noodle dish.",
+            "If a dish is a noodle dish, we should eat it.",
+            "We should eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-1c7fef4ba4",
+      "target_field": "Conc",
+      "target_statement": "We should not eat b."
+    },
+    {
+      "id": "arg-2ee262ed8a",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-2a1858d098",
+      "target_field": "Conc",
+      "target_statement": "We should eat b."
+    },
+    {
+      "id": "arg-64d5694062",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is a noodle dish, it is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is a noodle dish.",
+                  "If a dish is a noodle dish, it is acceptable to you."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is acceptable to you, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is acceptable to you.",
+                  "If something is acceptable to you, we should eat it."
+                ],
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            }
+          ],
+          "Conc": [
+            "b is a noodle dish.",
+            "If a dish is a noodle dish, it is acceptable to you.",
+            "b is acceptable to you.",
+            "If something is acceptable to you, we should eat it.",
+            "We should eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-2ee262ed8a",
+      "target_field": "Conc",
+      "target_statement": "We should not eat b."
+    },
+    {
+      "id": "arg-e383c5ca16",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-64d5694062",
+      "target_field": "Conc",
+      "target_statement": "b is acceptable to you."
+    },
+    {
+      "id": "arg-0fca89bd68",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is Chinese noodles, it is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is Chinese noodles.",
+                  "If a dish is Chinese noodles, it is a noodle dish."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a menu is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is a noodle dish."
+                ],
+                "from_rules": [
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "The menu consisting of b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a menu is a noodle dish, we should eat it.",
+                  "The menu consisting of b is a noodle dish."
+                ],
+                "from_rules": [
+                  4,
+                  5
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat the menu consisting of b."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should eat the menu consisting of b."
+                ],
+                "from_rules": [
+                  6
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  8
+                ],
+                "weak_negation": []
+              },
+              "consequent": "If b is not acceptable to you, we should not eat b."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If b is not acceptable to you, we should not eat b.",
+                  "We should eat b."
+                ],
+                "from_rules": [
+                  9,
+                  7
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            }
+          ],
+          "Conc": [
+            "b is Chinese noodles.",
+            "If a dish is Chinese noodles, it is a noodle dish.",
+            "b is a noodle dish.",
+            "If a menu is a noodle dish, we should eat it.",
+            "The menu consisting of b is a noodle dish.",
+            "We should eat the menu consisting of b.",
+            "We should eat b.",
+            "If something is not acceptable to you, we should not eat it.",
+            "If b is not acceptable to you, we should not eat b.",
+            "b is acceptable to you."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-e383c5ca16",
+      "target_field": "Conc",
+      "target_statement": "b is not acceptable to you."
+    },
+    {
+      "id": "arg-801cfec655",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ],
+          "Conc": [
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-0fca89bd68",
+      "target_field": "Conc",
+      "target_statement": "We should eat b."
+    },
+    {
+      "id": "arg-4f7a626168",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a dish is a noodle dish, we should eat it.",
+                  "b is a noodle dish."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            }
+          ],
+          "Conc": [
+            "If a dish is a noodle dish, we should eat it.",
+            "b is a noodle dish.",
+            "We should eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-801cfec655",
+      "target_field": "Conc",
+      "target_statement": "We should not eat b."
+    },
+    {
+      "id": "arg-9415059b51",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish has curry flavor, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) has curry flavor."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a dish has curry flavor, we should eat it.",
+                  "a (curry rice) has curry flavor."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat a (curry rice)."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "c (curry noodles) has curry flavor."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If a dish has curry flavor, we should eat it.",
+                  "c (curry noodles) has curry flavor."
+                ],
+                "from_rules": [
+                  1,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat c (curry noodles)."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it."
+                ],
+                "from_rules": [
+                  6,
+                  7
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should eat a (curry rice).",
+                  "We should eat c (curry noodles).",
+                  "We should not eat b."
+                ],
+                "from_rules": [
+                  3,
+                  5,
+                  8
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat a (curry rice) and c (curry noodles), and not eat b."
+            }
+          ],
+          "Conc": [
+            "If a dish has curry flavor, we should eat it.",
+            "a (curry rice) has curry flavor.",
+            "We should eat a (curry rice).",
+            "c (curry noodles) has curry flavor.",
+            "We should eat c (curry noodles).",
+            "b is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "We should not eat b.",
+            "We should eat a (curry rice) and c (curry noodles), and not eat b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-4f7a626168",
+      "target_field": "Conc",
+      "target_statement": "We should eat b."
+    },
+    {
+      "id": "arg-770e97bd69",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) has curry flavor."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "a (curry rice) is not acceptable to you.",
+                  "If something is not acceptable to you, we should not eat it.",
+                  "a (curry rice) has curry flavor."
+                ],
+                "from_rules": [
+                  1,
+                  2,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat a (curry rice)."
+            }
+          ],
+          "Conc": [
+            "a (curry rice) is not acceptable to you.",
+            "If something is not acceptable to you, we should not eat it.",
+            "a (curry rice) has curry flavor.",
+            "We should not eat a (curry rice)."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-9415059b51",
+      "target_field": "Conc",
+      "target_statement": "We should eat a (curry rice)."
+    },
+    {
+      "id": "arg-c9b29eb972",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) has curry flavor."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish has curry flavor, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "a (curry rice) has curry flavor.",
+                  "If a dish has curry flavor, we should eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat a (curry rice)."
+            }
+          ],
+          "Conc": [
+            "a (curry rice) has curry flavor.",
+            "If a dish has curry flavor, we should eat it.",
+            "We should eat a (curry rice)."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-770e97bd69",
+      "target_field": "Conc",
+      "target_statement": "We should not eat a (curry rice)."
+    },
+    {
+      "id": "arg-65eb8542c9",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": [
+                  "a is acceptable to you"
+                ]
+              },
+              "consequent": "a (curry rice) is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "If something is not acceptable to you, we should not eat it.",
+                  "a (curry rice) is not acceptable to you."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat a (curry rice)."
+            }
+          ],
+          "Conc": [
+            "If something is not acceptable to you, we should not eat it.",
+            "a (curry rice) is not acceptable to you.",
+            "We should not eat a (curry rice)."
+          ],
+          "Ass": [
+            "a is acceptable to you"
+          ]
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-c9b29eb972",
+      "target_field": "Conc",
+      "target_statement": "We should eat a (curry rice)."
+    },
+    {
+      "id": "arg-a0cbd1671e",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) has curry flavor."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish has curry flavor, we should eat it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "a (curry rice) has curry flavor.",
+                  "If a dish has curry flavor, we should eat it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat a (curry rice)."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If we should eat a dish, then that dish is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should eat a (curry rice).",
+                  "If we should eat a dish, then that dish is acceptable to you."
+                ],
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "a (curry rice) is acceptable to you."
+            }
+          ],
+          "Conc": [
+            "a (curry rice) has curry flavor.",
+            "If a dish has curry flavor, we should eat it.",
+            "We should eat a (curry rice).",
+            "If we should eat a dish, then that dish is acceptable to you.",
+            "a (curry rice) is acceptable to you."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "undercut",
+      "target_id": "arg-65eb8542c9",
+      "target_field": "Ass",
+      "target_statement": "a is acceptable to you"
+    }
+  ],
+  "final_answer": "**Eat the curry noodles (c) — and only eat the other dishes (a or b) if they are acceptable to you.**  \nThis follows from the integrated proposal, which says:\n\n1. **If an item x is not acceptable to you, do not eat x.**  \n2. **Otherwise** (if x is acceptable), **eat x if x has curry flavor, or (alternatively) if x is a noodle dish.**  \n3. If neither “curry flavor” nor “noodle dish” applies, the warrants don’t determine what to do.\n\n### Apply that to each dish\n- **c (curry noodles)**  \n  - From the given facts: **c has curry flavor** and **c is a noodle dish**.  \n  - In the dialogue, there is no claim that **c is not acceptable** to you; instead, the discussion supports treating c as acceptable, so the “acceptable ⇒ eat” conditions apply.  \n  **So c should be eaten.**\n\n- **a (curry rice)**  \n  - **a has curry flavor**, so if **a is acceptable**, then you should eat it by rule (2).  \n  - However, the dialogue gives **conflicting conclusions about whether a is acceptable** (the “not acceptable” and “acceptable” claims for a both appear).  \n  **So whether you should eat a is unresolved by the debate:**  \n  - Eat **a** only if you judge **a is acceptable** to you; otherwise don’t.\n\n- **b (Chinese noodles)**  \n  - **b is a noodle dish**, so if **b is acceptable**, you should eat it by rule (2).  \n  - But the dialogue repeatedly reaches opposite conclusions about **b’s acceptability** as well (some lines assert “not acceptable,” others assert “acceptable”).  \n  **So whether you should eat b is also unresolved:**  \n  - Eat **b** only if you judge **b is acceptable** to you; otherwise don’t.\n\n### Bottom line\n- **Definite recommendation from the integrated proposal + the dialogue’s content:** **eat c (curry noodles).**  \n- **Unresolved due to conflicting acceptability claims in the dialogue:** whether to eat **a (curry rice)** and **b (Chinese noodles)** depends on **what is acceptable to you**.",
+  "integrated_rules": [
+    "For any menu item X: \n- If X is not acceptable to you, then you should not eat X.\n- Otherwise (i.e., if X is acceptable to you), if X has curry flavor OR X is a noodle dish, then you should eat X.\n- Therefore, in particular: if a is curry rice and has curry flavor (and is not not-acceptable), eat it; if c is curry noodles and has curry flavor and is a noodle dish (and is not not-acceptable), eat it; if b is Chinese noodles and is a noodle dish but is not acceptable to you, do not eat it."
+  ],
+  "consensus_reached": false,
+  "justification_status": "fallback_no_consensus",
+  "finalization_path": "integrated_with_dialogue",
+  "integrated_proposal": "For any menu item x: (1) If x is not acceptable to you, then you should not eat x. (2) Otherwise (if x is acceptable to you), you should eat x if x has curry flavor, or (alternatively) if x is a noodle dish. If neither “curry flavor” nor “noodle dish” applies, the warrants do not determine what to do.",
+  "main_unavailable_reasons": {},
+  "attempt_log": [
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-b96c3a166d",
+      "reason": "[closest earlier: arg-3e0d9c1cdb] I use the stance rule 'If something is not acceptable to you, we should not eat it' to infer that curry rice must be acceptable (since we should eat it), directly addressing the attack’s claim about acceptability."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-b96c3a166d",
+      "reason": "arg-ec74553309 and arg-b96c3a166d defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "no_counter",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-7a821b4167",
+      "reason": "Any counterargument that contradicts AG2’s specific conclusion (that we should not eat a curry rice) would require re-asserting that we should eat curry rice because it has curry flavor, which would repeat the underlying reasoning from my original main argument (and my previously defeated counter). No distinct additional stance-ground is available to rebut or undercut AG2’s target here (and there are no target assumptions to undercut)."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-143de28251",
+      "reason": "[closest earlier: arg-c8fe1c7671] Use the stance fact that b is Chinese noodles (derive it into being a noodle dish), instead of taking 'b is a noodle dish' as a primitive premise as in arg-c8fe1c7671."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-143de28251",
+      "reason": "arg-601ad8710a and arg-143de28251 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-b16abffa16",
+      "reason": "[closest earlier: arg-143de28251] I add a new normative link: if we should eat something, then it is acceptable to you (target denies that acceptability). This goes beyond the earlier noodle-dish→eat reasoning."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-b16abffa16",
+      "reason": "arg-3be082b54f and arg-b16abffa16 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-bd2480ada2",
+      "reason": "[closest earlier: arg-b16abffa16] Instead of deriving acceptability from the noodle-dish-eating rule (as in arg-b16abffa16), I treat Chinese noodles themselves as acceptable, creating a direct acceptability link to rebut the claim that b is not acceptable."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-bd2480ada2",
+      "reason": "arg-e289323689 and arg-bd2480ada2 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-35389ae261",
+      "reason": "[closest earlier: arg-bd2480ada2] Instead of deriving acceptability from the fact that b is Chinese noodles, I derive b's acceptability from the decision principle: since b is a noodle dish we should eat it, and anything not acceptable would imply we should not eat it."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-35389ae261",
+      "reason": "arg-68a96fcd91 and arg-35389ae261 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-93fccd6e39",
+      "reason": "[closest earlier: arg-b16abffa16] Infer acceptability from being a noodle dish (rule: noodle-dish ⇒ acceptable) rather than deriving acceptability from Chinese noodles or from ‘we should eat’."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-93fccd6e39",
+      "reason": "arg-6dec3027a2 and arg-93fccd6e39 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-75e05b3e11",
+      "reason": "[closest earlier: arg-93fccd6e39] Instead of deriving b’s acceptability directly from b (as in arg-93fccd6e39), derive acceptability of noodle dishes first from c, then transfer it to b since b is also a noodle dish."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-75e05b3e11",
+      "reason": "arg-991d4efbe3 and arg-75e05b3e11 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-a71e2dc8e6",
+      "reason": "[closest earlier: arg-c8fe1c7671] Instead of jumping from 'b is a noodle dish' to 'we should eat b', I introduce a new bridge that the menu is a noodle menu because b is included on it, and then connect eating the menu to eating b."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-a71e2dc8e6",
+      "reason": "arg-66cb1859db and arg-a71e2dc8e6 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-3d1094bd4c",
+      "reason": "[closest earlier: arg-143de28251] Uses a new inference from 'dish is a noodle dish' to 'we should eat it' (dish-level), instead of relying on the earlier 'menu is a noodle dish' step."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-3d1094bd4c",
+      "reason": "arg-41c7c6e5a1 and arg-3d1094bd4c defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-48e002a407",
+      "reason": "[closest earlier: arg-c8fe1c7671] I’m using a new eating-rule that directly links noodle-dishes-in-general to eating (If something is a noodle dish, we should eat it), instead of deriving eating from the weaker 'menu is a noodle dish' condition used in my earlier main argument."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-48e002a407",
+      "reason": "arg-07358fe362 and arg-48e002a407 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-2a1858d098",
+      "reason": "[closest earlier: arg-48e002a407] Instead of deriving eating from the 'menu is a noodle dish' rule, I use a new substantive bridge principle: if a dish is a noodle dish, we should eat it (then b is eaten)."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-2a1858d098",
+      "reason": "arg-1c7fef4ba4 and arg-2a1858d098 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-64d5694062",
+      "reason": "[closest earlier: arg-2a1858d098] Instead of directly concluding 'We should eat b' from b being a noodle dish, this argument adds a new intermediate link: noodle-dish-ness implies b is acceptable to you, and acceptability implies we should eat it."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-64d5694062",
+      "reason": "arg-2ee262ed8a and arg-64d5694062 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-0fca89bd68",
+      "reason": "[closest earlier: arg-64d5694062] I infer b’s acceptability by reductio: using the stance rule “if not acceptable then we should not eat it” instantiated to b, together with a separate derivation of “we should eat b” from b’s noodle status—rather than concluding acceptability via earlier direct links."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-0fca89bd68",
+      "reason": "arg-e383c5ca16 and arg-0fca89bd68 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-4f7a626168",
+      "reason": "[closest earlier: arg-143de28251] I use a new normative bridge from the stance: if the dish itself is a noodle dish, then we should eat it (instead of relying on the menu-level rule used earlier)."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-4f7a626168",
+      "reason": "arg-801cfec655 and arg-4f7a626168 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-770e97bd69",
+      "reason": "[closest earlier: arg-ec74553309] I tie the opponent’s curry-flavor justification to our acceptability constraint: even if a (curry rice) has curry flavor, it is still not acceptable to you, so we should not eat it."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-770e97bd69",
+      "reason": "arg-9415059b51 and arg-770e97bd69 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-65eb8542c9",
+      "reason": "[closest earlier: arg-770e97bd69] Use a defeasible/default rule: we should not eat curry rice unless there is evidence that it is acceptable to you, rather than asserting “a is not acceptable” outright."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-65eb8542c9",
+      "reason": "arg-c9b29eb972 and arg-65eb8542c9 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "no_counter",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-a0cbd1671e",
+      "reason": "To rebut AG1’s attack [36], the only available route is to reassert the stance claim that a (curry rice) is not acceptable (and thus not something we should eat). That would repeat essentially the same substantive move and reasoning pattern already used in the immediately preceding counters in this thread (notably [35]). Under the non-repetition constraint, I can’t present that as a new, distinct counterargument."
+    }
+  ],
+  "discarded_drafts": [
+    {
+      "kind": "main",
+      "agent": "AG2",
+      "attempt": 1,
+      "gave_up": false,
+      "violations": [
+        "non-final consequent of rule 5 is never used by a later rule (cite it in from_rules): \"We should eat c.\""
+      ],
+      "output": {
+        "can_generate": "YES",
+        "reason": "I can construct a new main argument grounded in my stance that specifically concludes we should eat the noodle dishes b and c (and not eat a), without relying on or rephrasing my earlier attacks.",
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a menu item is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "c is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  3,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat c."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "a is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  6,
+                  7
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat a."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  3,
+                  4,
+                  8
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b and c (and not eat a)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "attack",
+      "agent": "AG2",
+      "target_id": "arg-601ad8710a",
+      "purpose": "counter",
+      "attempt": 1,
+      "gave_up": false,
+      "violations": [
+        "two rules share the same consequent: \"We should eat b.\""
+      ],
+      "output": {
+        "can_defeat": "YES",
+        "reason": "The target asserts that b is not acceptable to you; I instead argue b is acceptable because it is a noodle dish and our policy says we should eat noodle-dish menus, so the dish must be acceptable.",
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a menu is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If we should eat a dish, then the dish is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  2,
+                  1
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  5
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            }
+          ]
+        },
+        "Attack": {
+          "method": "rebut",
+          "target": {
+            "number": 1
+          }
+        }
+      }
+    },
+    {
+      "kind": "attack",
+      "agent": "AG2",
+      "target_id": "arg-e289323689",
+      "purpose": "counter",
+      "attempt": 1,
+      "gave_up": false,
+      "violations": [
+        "non-final consequent of rule 5 is never used by a later rule (cite it in from_rules): \"We should eat b.\""
+      ],
+      "output": {
+        "can_defeat": "YES",
+        "reason": "I rebut AG1’s claim that b is not acceptable/should not be eaten by arguing that b is acceptable (because it is Chinese noodles) and therefore we should eat b.",
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is Chinese noodles, it is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is acceptable to you, we should eat it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you (so it is not the case that b is not acceptable to you)."
+            }
+          ]
+        },
+        "Attack": {
+          "method": "rebut",
+          "target": {
+            "number": 3
+          }
+        }
+      }
+    },
+    {
+      "kind": "attack",
+      "agent": "AG2",
+      "target_id": "arg-991d4efbe3",
+      "purpose": "counter",
+      "attempt": 1,
+      "gave_up": false,
+      "violations": [
+        "two rules share the same consequent: \"We should eat b.\"",
+        "non-final consequent of rule 5 is never used by a later rule (cite it in from_rules): \"We should eat b.\""
+      ],
+      "output": {
+        "can_defeat": "YES",
+        "reason": "I rebut the target conclusion by concluding that b is acceptable to you, using a new route (Chinese noodles → acceptable).",
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is Chinese noodles, it is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is acceptable to you, we should eat it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            }
+          ]
+        },
+        "Attack": {
+          "method": "rebut",
+          "target": {
+            "number": 1
+          }
+        }
+      }
+    },
+    {
+      "kind": "attack",
+      "agent": "AG2",
+      "target_id": "arg-991d4efbe3",
+      "purpose": "counter",
+      "attempt": 2,
+      "gave_up": false,
+      "violations": [
+        "Attack.target.number 16 is not a number in the list shown for a rebut"
+      ],
+      "output": {
+        "can_defeat": "YES",
+        "reason": "This counterargument rebuts AG1’s claim by concluding that b is acceptable to you, which contradicts the target conclusion b is not acceptable to you.",
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a dish is Chinese noodles, it is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is a noodle dish."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a menu is a noodle dish, we should eat it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  4,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  5
+                ],
+                "weak_negation": []
+              },
+              "consequent": "b is acceptable to you."
+            }
+          ]
+        },
+        "Attack": {
+          "method": "rebut",
+          "target": {
+            "number": 16
+          }
+        }
+      }
+    },
+    {
+      "kind": "attack",
+      "agent": "AG1",
+      "target_id": "arg-a71e2dc8e6",
+      "purpose": "defeat",
+      "attempt": 1,
+      "gave_up": false,
+      "violations": [
+        "two rules share the same consequent: \"We should not eat b.\""
+      ],
+      "output": {
+        "can_defeat": "YES",
+        "reason": "The target argues we should eat b; from my stance, b is not acceptable to me, so we should not eat b.",
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "b is not acceptable to you."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is not acceptable to you, we should not eat it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b."
+            }
+          ]
+        },
+        "Attack": {
+          "method": "rebut",
+          "target": {
+            "number": 8
+          }
+        }
+      }
+    }
+  ],
+  "judge_stats": {
+    "judge_calls": {
+      "rebut": 33,
+      "undercut": 2
+    },
+    "judge_tokens": {
+      "prompt_tokens": 19181,
+      "cached_tokens": 0,
+      "completion_tokens": 3605,
+      "total_tokens": 22786
+    },
+    "regenerations": {
+      "main": 1,
+      "attack": 5
+    },
+    "judgements": [
+      {
+        "kind": "rebut",
+        "attack_id": "arg-ec74553309",
+        "target_id": "arg-3e0d9c1cdb",
+        "target_statement": "We should eat a (curry rice).",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat a (curry rice).",
+        "reason": "This directly denies the target statement’s claim that we should eat a curry rice."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-b96c3a166d",
+        "target_id": "arg-ec74553309",
+        "target_statement": "a (curry rice) is not acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "a (curry rice) is acceptable to you.",
+        "reason": "This directly denies the target statement that a (curry rice) is not acceptable to you by asserting that it is acceptable."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-7a821b4167",
+        "target_id": "arg-b96c3a166d",
+        "target_statement": "We should eat a (curry rice).",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat a (curry rice).",
+        "reason": "This conclusion directly denies the target statement that we should eat a curry rice."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-601ad8710a",
+        "target_id": "arg-c8fe1c7671",
+        "target_statement": "We should eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat b.",
+        "reason": "This directly denies the target statement that we should eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-143de28251",
+        "target_id": "arg-601ad8710a",
+        "target_statement": "We should not eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should eat b.",
+        "reason": "This directly denies the target statement \"We should not eat b,\" so the two cannot both be maintained."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-3be082b54f",
+        "target_id": "arg-143de28251",
+        "target_statement": "We should eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat b.",
+        "reason": "This directly denies the target statement that we should eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-b16abffa16",
+        "target_id": "arg-3be082b54f",
+        "target_statement": "b is not acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "b is acceptable to you.",
+        "reason": "This directly denies the target statement that b is not acceptable to you."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-e289323689",
+        "target_id": "arg-b16abffa16",
+        "target_statement": "b is acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "b is not acceptable to you.",
+        "reason": "This directly denies the target statement that b is acceptable to you."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-bd2480ada2",
+        "target_id": "arg-e289323689",
+        "target_statement": "b is not acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "[3] b is acceptable to you.",
+        "reason": "This conclusion directly denies the target statement by asserting the opposite of “b is not acceptable to you.”"
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-68a96fcd91",
+        "target_id": "arg-bd2480ada2",
+        "target_statement": "b is acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "b is not acceptable to you.",
+        "reason": "The attack directly denies the target statement by asserting the opposite about b's acceptability."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-35389ae261",
+        "target_id": "arg-68a96fcd91",
+        "target_statement": "b is not acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "Therefore, b is acceptable to you.",
+        "reason": "This directly denies the target statement by asserting the opposite, that b is acceptable to you."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-6dec3027a2",
+        "target_id": "arg-35389ae261",
+        "target_statement": "We should eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat b.",
+        "reason": "It directly denies the target statement that we should eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-93fccd6e39",
+        "target_id": "arg-6dec3027a2",
+        "target_statement": "b is not acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "b is acceptable to you.",
+        "reason": "This directly denies the target statement that b is not acceptable to you."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-991d4efbe3",
+        "target_id": "arg-93fccd6e39",
+        "target_statement": "b is acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "Therefore, b is not acceptable to you.",
+        "reason": "The attack directly denies the target statement by asserting that b is not acceptable to you."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-75e05b3e11",
+        "target_id": "arg-991d4efbe3",
+        "target_statement": "b is not acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "b is acceptable to you.",
+        "reason": "This directly denies the target statement that b is not acceptable to you."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-66cb1859db",
+        "target_id": "arg-75e05b3e11",
+        "target_statement": "b is acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "b is not acceptable to you.",
+        "reason": "This directly denies the target statement that b is acceptable to you."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-a71e2dc8e6",
+        "target_id": "arg-66cb1859db",
+        "target_statement": "We should not eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should eat b.",
+        "reason": "This directly denies the target statement’s claim that we should not eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-41c7c6e5a1",
+        "target_id": "arg-a71e2dc8e6",
+        "target_statement": "We should eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat b.",
+        "reason": "This directly denies the target statement that we should eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-3d1094bd4c",
+        "target_id": "arg-41c7c6e5a1",
+        "target_statement": "We should not eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should eat b.",
+        "reason": "This directly denies the target statement that we should not eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-07358fe362",
+        "target_id": "arg-3d1094bd4c",
+        "target_statement": "We should eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat b.",
+        "reason": "This conclusion directly denies the target statement that we should eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-48e002a407",
+        "target_id": "arg-07358fe362",
+        "target_statement": "We should not eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should eat b.",
+        "reason": "This directly denies the target statement’s claim that we should not eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-1c7fef4ba4",
+        "target_id": "arg-48e002a407",
+        "target_statement": "We should eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat b.",
+        "reason": "This directly denies the target statement that we should eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-2a1858d098",
+        "target_id": "arg-1c7fef4ba4",
+        "target_statement": "We should not eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should eat b.",
+        "reason": "This conclusion directly denies the target statement that we should not eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-2ee262ed8a",
+        "target_id": "arg-2a1858d098",
+        "target_statement": "We should eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat b.",
+        "reason": "It directly denies the target statement’s claim that we should eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-64d5694062",
+        "target_id": "arg-2ee262ed8a",
+        "target_statement": "We should not eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should eat b.",
+        "reason": "This directly denies the target statement \"We should not eat b.\" by asserting the opposite recommendation."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-e383c5ca16",
+        "target_id": "arg-64d5694062",
+        "target_statement": "b is acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "b is not acceptable to you.",
+        "reason": "This directly denies the target statement that b is acceptable to you."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-0fca89bd68",
+        "target_id": "arg-e383c5ca16",
+        "target_statement": "b is not acceptable to you.",
+        "holds": true,
+        "attack_conclusion_quote": "Therefore, b is acceptable to you.",
+        "reason": "This directly denies the target statement that b is not acceptable to you."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-801cfec655",
+        "target_id": "arg-0fca89bd68",
+        "target_statement": "We should eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat b.",
+        "reason": "It directly denies the target statement’s claim that we should eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-4f7a626168",
+        "target_id": "arg-801cfec655",
+        "target_statement": "We should not eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should eat b.",
+        "reason": "This directly denies the target statement that we should not eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-9415059b51",
+        "target_id": "arg-4f7a626168",
+        "target_statement": "We should eat b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat b.",
+        "reason": "This directly denies the target statement that we should eat b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-770e97bd69",
+        "target_id": "arg-9415059b51",
+        "target_statement": "We should eat a (curry rice).",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat a (curry rice).",
+        "reason": "This directly denies the target statement that we should eat curry rice."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-c9b29eb972",
+        "target_id": "arg-770e97bd69",
+        "target_statement": "We should not eat a (curry rice).",
+        "holds": true,
+        "attack_conclusion_quote": "We should eat a (curry rice).",
+        "reason": "This directly contradicts the target statement by asserting that we should eat curry rice, whereas the target says we should not."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-65eb8542c9",
+        "target_id": "arg-c9b29eb972",
+        "target_statement": "We should eat a (curry rice).",
+        "holds": true,
+        "attack_conclusion_quote": "We should not eat a (curry rice).",
+        "reason": "This directly denies the target statement’s claim that we should eat a curry rice."
+      },
+      {
+        "kind": "undercut",
+        "context": "rebut_defeat_condition",
+        "attack_id": "arg-c9b29eb972",
+        "target_id": "arg-65eb8542c9",
+        "assumptions": [
+          "a is acceptable to you"
+        ],
+        "holds": false,
+        "assumption": null,
+        "attack_conclusion_quote": "",
+        "reason": "The attack concludes that a curry rice has curry flavor and should be eaten, but it never establishes that a is not acceptable to you, so it does not deny the target's assumption."
+      },
+      {
+        "kind": "undercut",
+        "context": "declared",
+        "attack_id": "arg-a0cbd1671e",
+        "target_id": "arg-65eb8542c9",
+        "assumptions": [
+          "a is acceptable to you"
+        ],
+        "holds": true,
+        "assumption": "a is acceptable to you",
+        "attack_conclusion_quote": "a (curry rice) is acceptable to you.",
+        "reason": "The attack explicitly concludes the negation of the target’s assumption by establishing that a (curry rice) is acceptable to you."
+      }
+    ],
+    "judge_model": "gpt-5.4-mini",
+    "tokens_included_in_metrics": true,
+    "generator_cost_usd": 0.3246,
+    "judge_cost_usd": 0.030608,
+    "corrected_total_cost_usd": 0.355208
+  }
+}

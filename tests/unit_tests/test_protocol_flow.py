@@ -234,6 +234,7 @@ def test_no_repeat_sentence_is_added_to_the_user_prompt_only_for_the_proponent_r
     from src.agent_migration.argumentation.dialectical import (
         ATTACK_USER,
         PROPONENT_NO_REPEAT,
+        PROPONENT_ROLE,
     )
 
     ag1 = FakeAgent(main=[main(arg("m1"))], attack=[CANNOT_ATTACK])
@@ -242,7 +243,9 @@ def test_no_repeat_sentence_is_added_to_the_user_prompt_only_for_the_proponent_r
     reply_call = [c for c in ag1.calls if c["schema"] is Attack][0]
     attack_call = [c for c in ag2.calls if c["schema"] is Attack][0]
     assert reply_call["prompt"].endswith("\n\n" + PROPONENT_NO_REPEAT)
-    assert PROPONENT_NO_REPEAT not in attack_call["prompt"] and attack_call["prompt"].endswith("you cannot attack.")
+    assert PROPONENT_ROLE in reply_call["prompt"] and PROPONENT_ROLE not in attack_call["prompt"]
+    assert reply_call["prompt"].index(PROPONENT_ROLE) < reply_call["prompt"].index(PROPONENT_NO_REPEAT)
+    assert PROPONENT_NO_REPEAT not in attack_call["prompt"] and attack_call["prompt"].endswith("as a weak statement of the rule.")
     assert reply_call["prompt"].startswith(ATTACK_USER.split("{target}")[0])
     assert PROPONENT_NO_REPEAT == "No two moves of the proponent in the same branch of the dialogue may have the same content."
     assert all(PROPONENT_NO_REPEAT not in c["system"] for c in ag1.calls + ag2.calls)
@@ -284,7 +287,7 @@ def test_prompts_are_assembled_from_the_design_doc():
     r = run(ag1, ag2)
     first = ag1.calls[0]
     assert first["schema"] is Phase1
-    assert first["system"].startswith("You are agent 1. You are arguing with agent 2.")
+    assert first["system"].startswith("You are agent 1. You are engaged in dialectical argumentation with agent 2.")
     assert "The issue of this argumentation is:\nISSUE" in first["system"]
     assert "You have these theory on the issue:\nTHEORY1" in first["system"]
     assert "An argument is a finite sequence of rules." in first["system"]
@@ -315,7 +318,7 @@ def test_prompts_are_assembled_from_the_design_doc():
     assert first["prompt"].startswith("Now it is phase 1.\n\nMake your main argument")
     # ag2 の攻撃: 対象の argument が、ユーザープロンプトに入る。システムプロンプトの履歴に、main が入る。
     attack_call = ag2.calls[0]
-    assert attack_call["schema"] is Attack and attack_call["system"].startswith("You are agent 2. You are arguing with agent 1.")
+    assert attack_call["schema"] is Attack and attack_call["system"].startswith("You are agent 2. You are engaged in dialectical argumentation with agent 1.")
     assert "You have these theory on the issue:\nTHEORY2" in attack_call["system"]
     assert "The other agent's argument:\n" + json.dumps(arg("m1").view(), ensure_ascii=False, indent=2) in attack_call["prompt"]
     assert '"role": "ag1"' in attack_call["system"] and "claim m1" in attack_call["system"]

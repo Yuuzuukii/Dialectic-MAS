@@ -122,3 +122,50 @@ The implementation of the formal argumentation evaluation mechanism directly ont
 
 - **Rating Proceedings:** 5: Marginally below acceptance threshold
 - **Rating Findings:** 5: Marginally below acceptance threshold
+
+
+---
+
+## Rebuttal to Reviewer 9H9v (max 2500 characters)
+
+Thank you for the review. Most concerns are about what our results support, so we first state our claim and then respond to each point. We claim protocol compliance only: the definitions of Prakken and Sartor can be applied to LLM agents so that moves satisfy the attack conditions; we do not claim better final answers or constructive deliberation.
+
+**SVI validity and bias.** You question SVI's validity and bias. SVI lacks human validation: its scores are LLM answers from each agent's position after seeing the whole dialogue, not human satisfaction. SVI and coverage are superficial, may favour conciliatory answers, and do not show that contradictions were resolved; compromise counts as resolution in Kido and Kurihara [11, Sec. 4.1], but only by definition.
+
+**Judge independence.** You note that the judge is not independent: the same judge controls the dialogue and scores acceptance, with different information under Schema and No Schema. In the rise from 71.2% to 94.0%, we cannot separate more accurate arguments from a better fit to the judge, and the judge is unvalidated. Acceptance shows compliance, not that arguments are correct or constructive; calling it constructive overstated it.
+
+**Independent check.** You ask for independent validation. Without the judge's scores, we used the menu-decision example of Kido and Kurihara [11, Sec. 2.1, Example 2], whose dialogue and answer are known: curry rice (a) and Chinese noodles (b) are each rejected by one party; curry noodles (c) satisfy both. Of ten runs, five answered c, two c only if acceptable, and three gave no single answer or included b. In nine runs the agents kept disputing whether a or b was acceptable and reached no justified argument, so the answer came from the fallback. Without priorities rebut is symmetric (77 of 80 counterarguments ended in mutual defeat), and the repetition ban relies on the agent declaring a new reason; the agents declared one by changing only an intermediate inference, e.g. deriving "b is acceptable" from "b is a noodle dish" rather than "we should eat b". A logic-based agent can use only its own theory's rules; an LLM can produce such variants indefinitely. This does not show that the dialogue reaches the intended resolution.
+
+**Changes to Prakken and Sartor (Secs. 2-4).** No priorities, relaxed proponent moves and retries, finite budgets, an LLM judge. We do not establish which formal properties still hold.
+
+
+---
+
+## Rebuttal to Reviewer kcq7 (max 2500 characters)
+
+Thank you for the review. Most concerns are about what our results support, so we first state our claim and then respond to each point. We claim protocol compliance only: the definitions of Prakken and Sartor can be applied to LLM agents so that moves satisfy the attack conditions; we do not claim better final answers or constructive deliberation.
+
+**Independence.** The attack acceptance rate (your rebuttal success rate) is not independent of the protocol: the same judge controls the dialogue and scores it, and it receives different information under Schema and No Schema (numbered conclusions and explicit assumptions vs. premises extracted from text). The rise from 71.2% to 94.0% may therefore partly reflect adaptation to the judge's rules, and we cannot separate this from more accurate arguments. The judge has no human validation.
+
+**Independent check.** You ask for independent validation. Without the judge's scores, we used the menu-decision example of Kido and Kurihara [11, Sec. 2.1, Example 2], whose dialogue and answer are known: curry rice (a) and Chinese noodles (b) are each rejected by one party; curry noodles (c) satisfy both. Of ten runs, five answered c, two c only if acceptable, and three gave no single answer or included b. In nine runs the agents kept disputing whether a or b was acceptable and reached no justified argument, so the answer came from the fallback. Without priorities rebut is symmetric (77 of 80 counterarguments ended in mutual defeat), and the repetition ban relies on the agent declaring a new reason; the agents declared one by changing only an intermediate inference, e.g. deriving "b is acceptable" from "b is a noodle dish" rather than "we should eat b". A logic-based agent can use only its own theory's rules; an LLM can produce such variants indefinitely. This does not show that the dialogue reaches the intended resolution.
+
+**Final answer quality.** You note that final answer quality is unproven. We agree: the results show protocol adherence, not a higher-quality consensus. The Schema vs. No Schema differences in SVI and coverage have topic-level intervals that include zero. All 150 tree-structured debates ended in fallback integration, and integration alone raises SVI (MAD vs. MAD + synthesis, +0.255), so we cannot attribute SVI to structured debate. The quality of the final answer and the benefit of consensus are not shown, and SVI has no human validation.
+
+
+---
+
+## Rebuttal to Reviewer aj4X (max 2500 characters)
+
+Thank you for the review. Most concerns are about what our results support, so we first state our claim and then respond to each point. We claim protocol compliance only: the definitions of Prakken and Sartor can be applied to LLM agents so that moves satisfy the attack conditions; we do not claim better final answers or constructive deliberation.
+
+**Overstated conclusions.** The Schema vs. No Schema intervals for SVI and coverage include zero. The data show that structure helps moves pass the check, not that the debate is more constructive; the abstract and conclusion overstated this.
+
+**Judge independence.** The same judge scores acceptance and controls the dialogue, and it receives different evidence in the two modes. We cannot separate more accurate arguments from a better fit to the judge, and the judge is unvalidated.
+
+**Independent check.** You note the acceptance result is unverified. Without the judge's scores, we used the menu-decision example of Kido and Kurihara [11, Sec. 2.1, Example 2], whose dialogue and answer are known: curry rice (a) and Chinese noodles (b) are each rejected by one party; curry noodles (c) satisfy both. Of ten runs, five answered c, two c only if acceptable, and three gave no single answer or included b. In nine runs the agents kept disputing whether a or b was acceptable and reached no justified argument, so the answer came from the fallback. Without priorities rebut is symmetric (77 of 80 counterarguments ended in mutual defeat), and the repetition ban relies on the agent declaring a new reason; the agents declared one by changing only an intermediate inference, e.g. deriving "b is acceptable" from "b is a noodle dish" rather than "we should eat b". A logic-based agent can use only its own theory's rules; an LLM can produce such variants indefinitely. This does not show that the dialogue reaches the intended resolution.
+
+**Fallback integration.** None of the 150 structured debates ended with a justified argument; No Schema also falls back. Integration alone raises SVI (MAD vs. MAD + synthesis, +0.255), and Schema's lead over Free Debate and MAD + synthesis is only descriptive. So the benefit of structured debate is not shown.
+
+**Cost.** Schema used 30.14M tokens vs. 16.16M, and the only confirmed benefit is the acceptance rate; we cannot say it justifies the cost.
+
+**Evaluator.** SVI was designed for negotiation; here the model evaluates itself, and its validity is unverified.

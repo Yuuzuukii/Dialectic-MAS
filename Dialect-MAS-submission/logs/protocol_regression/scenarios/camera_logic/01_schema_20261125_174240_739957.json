@@ -1,0 +1,2131 @@
+{
+  "method": "schema",
+  "question": "What camera should we buy?",
+  "agent1_stance": "Your stance:\na is a camera.\nc is a camera.\na is compact.\na is light.\nc has long battery life.\nc is user-friendly.\nb is over budget.\nIf a camera is compact and light, we should buy it.\nIf something is over budget, we should not buy it.\nIf something is compact and light, it is user-friendly.",
+  "agent2_stance": "Your stance:\nb is a camera.\na is out of stock.\nb has long battery life.\nb has high image quality.\nIf a camera has high image quality and long battery life, we should buy it.\nIf something is out of stock, we should not buy it.",
+  "metrics": {
+    "elapsed_seconds": 971.494,
+    "model": "gpt-5.4-nano",
+    "prompt_tokens": 253011,
+    "cached_tokens": 167936,
+    "completion_tokens": 158696,
+    "total_tokens": 411707,
+    "total_cost_usd": 0.218744,
+    "total_dialogue_turns": 19,
+    "attack_turn_count": 17,
+    "meta_conclusion_count": 0,
+    "meta_conclusion_rate": 0.0,
+    "dialogue_tree_node_count": 9,
+    "dialogue_tree_max_depth": 4,
+    "main_argument_count": 2,
+    "justified_proven_count": 0,
+    "justified_by_budget_count": 0,
+    "overruled_count": 2,
+    "defensible_count": 0
+  },
+  "dialogue_history": [
+    {
+      "id": "arg-8bcecb1dc4",
+      "agent": "AG1",
+      "proponent": "AG1",
+      "type": "main",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is a camera."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is compact."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is light."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is a camera.",
+                  "Camera a is compact.",
+                  "Camera a is light."
+                ],
+                "from_rules": [
+                  1,
+                  2,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is a compact and light camera."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is a compact and light camera."
+                ],
+                "from_rules": [
+                  4
+                ],
+                "weak_negation": [
+                  "no evidence that camera a is over budget"
+                ]
+              },
+              "consequent": "We should buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is a camera.",
+            "Camera a is compact.",
+            "Camera a is light.",
+            "Camera a is a compact and light camera.",
+            "We should buy camera a."
+          ],
+          "Ass": [
+            "no evidence that camera a is over budget"
+          ]
+        }
+      },
+      "status": "overruled",
+      "closed_by_budget": false
+    },
+    {
+      "id": "arg-ae42a6612c",
+      "agent": "AG2",
+      "proponent": "AG1",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is out of stock, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is out of stock.",
+                  "If something is out of stock, we should not buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is out of stock.",
+            "If something is out of stock, we should not buy it.",
+            "We should not buy camera a."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-8bcecb1dc4",
+      "target_field": "Conc",
+      "target_statement": "We should buy camera a."
+    },
+    {
+      "id": "arg-32d6f4fd31",
+      "agent": "AG1",
+      "proponent": "AG1",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is compact."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is light."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is compact.",
+                  "Camera a is light."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is a compact and light camera."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera is compact and light, we should buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": [
+                  "no evidence that camera a is out of stock"
+                ]
+              },
+              "consequent": "Camera a is not out of stock."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is a compact and light camera.",
+                  "If a camera is compact and light, we should buy it.",
+                  "Camera a is not out of stock."
+                ],
+                "from_rules": [
+                  3,
+                  4,
+                  5
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is compact.",
+            "Camera a is light.",
+            "Camera a is a compact and light camera.",
+            "If a camera is compact and light, we should buy it.",
+            "Camera a is not out of stock.",
+            "We should buy camera a."
+          ],
+          "Ass": [
+            "no evidence that camera a is out of stock"
+          ]
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-ae42a6612c",
+      "target_field": "Conc",
+      "target_statement": "We should not buy camera a."
+    },
+    {
+      "id": "arg-ce023509af",
+      "agent": "AG2",
+      "proponent": "AG1",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is out of stock, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is out of stock.",
+                  "If something is out of stock, we should not buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is out of stock.",
+            "If something is out of stock, we should not buy it.",
+            "We should not buy camera a."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "undercut",
+      "target_id": "arg-32d6f4fd31",
+      "target_field": "Ass",
+      "target_statement": "no evidence that camera a is out of stock"
+    },
+    {
+      "id": "arg-321b91277d",
+      "agent": "AG1",
+      "proponent": "AG1",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is compact."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is light."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is compact.",
+                  "Camera a is light."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is a compact and light camera."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is compact and light, it is user-friendly."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is a compact and light camera.",
+                  "If something is compact and light, it is user-friendly."
+                ],
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is user-friendly."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is user-friendly, we should buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Being out of stock does not by itself justify not buying a user-friendly camera."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is user-friendly.",
+                  "If something is user-friendly, we should buy it.",
+                  "Being out of stock does not by itself justify not buying a user-friendly camera."
+                ],
+                "from_rules": [
+                  5,
+                  6,
+                  7
+                ],
+                "weak_negation": [
+                  "no evidence that camera a is over budget"
+                ]
+              },
+              "consequent": "We should buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is compact.",
+            "Camera a is light.",
+            "Camera a is a compact and light camera.",
+            "If something is compact and light, it is user-friendly.",
+            "Camera a is user-friendly.",
+            "If something is user-friendly, we should buy it.",
+            "Being out of stock does not by itself justify not buying a user-friendly camera.",
+            "We should buy camera a."
+          ],
+          "Ass": [
+            "no evidence that camera a is over budget"
+          ]
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-ce023509af",
+      "target_field": "Conc",
+      "target_statement": "We should not buy camera a."
+    },
+    {
+      "id": "arg-ec2909e2f8",
+      "agent": "AG2",
+      "proponent": "AG1",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is out of stock, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is out of stock.",
+                  "If something is out of stock, we should not buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is out of stock.",
+            "If something is out of stock, we should not buy it.",
+            "We should not buy camera a."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-321b91277d",
+      "target_field": "Conc",
+      "target_statement": "We should buy camera a."
+    },
+    {
+      "id": "arg-f83529e17a",
+      "agent": "AG1",
+      "proponent": "AG1",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is compact."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is light."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is compact.",
+                  "Camera a is light."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is a compact and light camera."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": [
+                  "no evidence that camera a cannot be backordered"
+                ]
+              },
+              "consequent": "Camera a can be backordered."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera is compact and light, we should buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is a compact and light camera.",
+                  "Camera a is out of stock.",
+                  "Camera a can be backordered.",
+                  "If a camera is compact and light, we should buy it."
+                ],
+                "from_rules": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera a even though it is out of stock, because it can be backordered and it is compact and light."
+            }
+          ],
+          "Conc": [
+            "Camera a is compact.",
+            "Camera a is light.",
+            "Camera a is a compact and light camera.",
+            "Camera a is out of stock.",
+            "Camera a can be backordered.",
+            "If a camera is compact and light, we should buy it.",
+            "We should buy camera a even though it is out of stock, because it can be backordered and it is compact and light."
+          ],
+          "Ass": [
+            "no evidence that camera a cannot be backordered"
+          ]
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-ec2909e2f8",
+      "target_field": "Conc",
+      "target_statement": "We should not buy camera a."
+    },
+    {
+      "id": "arg-998da89c07",
+      "agent": "AG2",
+      "proponent": "AG1",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is out of stock, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is out of stock.",
+                  "If something is out of stock, we should not buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera a."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has long battery life."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has high image quality."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera has high image quality and long battery life, we should buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera b has long battery life.",
+                  "Camera b has high image quality.",
+                  "If a camera has high image quality and long battery life, we should buy it."
+                ],
+                "from_rules": [
+                  4,
+                  5,
+                  6
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera b."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should not buy camera a.",
+                  "We should buy camera b."
+                ],
+                "from_rules": [
+                  3,
+                  7
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera b and not camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is out of stock.",
+            "If something is out of stock, we should not buy it.",
+            "We should not buy camera a.",
+            "Camera b has long battery life.",
+            "Camera b has high image quality.",
+            "If a camera has high image quality and long battery life, we should buy it.",
+            "We should buy camera b.",
+            "We should buy camera b and not camera a."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-f83529e17a",
+      "target_field": "Conc",
+      "target_statement": "We should buy camera a even though it is out of stock, because it can be backordered and it is compact and light."
+    },
+    {
+      "id": "arg-7cbf714811",
+      "agent": "AG1",
+      "proponent": "AG1",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b is over budget."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is over budget, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera b is over budget.",
+                  "If something is over budget, we should not buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera b."
+            }
+          ],
+          "Conc": [
+            "Camera b is over budget.",
+            "If something is over budget, we should not buy it.",
+            "We should not buy camera b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-998da89c07",
+      "target_field": "Conc",
+      "target_statement": "We should buy camera b."
+    },
+    {
+      "id": "arg-a8975501e0",
+      "agent": "AG2",
+      "proponent": "AG1",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has long battery life."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has high image quality."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera has high image quality and long battery life, we should buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera b has long battery life.",
+                  "Camera b has high image quality.",
+                  "If a camera has high image quality and long battery life, we should buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2,
+                  3
+                ],
+                "weak_negation": [
+                  "no evidence that camera b is over budget"
+                ]
+              },
+              "consequent": "We should buy camera b."
+            }
+          ],
+          "Conc": [
+            "Camera b has long battery life.",
+            "Camera b has high image quality.",
+            "If a camera has high image quality and long battery life, we should buy it.",
+            "We should buy camera b."
+          ],
+          "Ass": [
+            "no evidence that camera b is over budget"
+          ]
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-7cbf714811",
+      "target_field": "Conc",
+      "target_statement": "We should not buy camera b."
+    },
+    {
+      "id": "arg-7f447c4efa",
+      "agent": "AG2",
+      "proponent": "AG1",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has long battery life."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has high image quality."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera has high image quality and long battery life, we should buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera b has long battery life.",
+                  "Camera b has high image quality.",
+                  "If a camera has high image quality and long battery life, we should buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera b."
+            }
+          ],
+          "Conc": [
+            "Camera b has long battery life.",
+            "Camera b has high image quality.",
+            "If a camera has high image quality and long battery life, we should buy it.",
+            "We should buy camera b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-7cbf714811",
+      "target_field": "Conc",
+      "target_statement": "We should not buy camera b."
+    },
+    {
+      "id": "arg-37e9de0427",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "main",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b is a camera."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has long battery life."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has high image quality."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera has high image quality and long battery life, we should buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera b is a camera.",
+                  "Camera b has long battery life.",
+                  "Camera b has high image quality.",
+                  "If a camera has high image quality and long battery life, we should buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera b."
+            }
+          ],
+          "Conc": [
+            "Camera b is a camera.",
+            "Camera b has long battery life.",
+            "Camera b has high image quality.",
+            "If a camera has high image quality and long battery life, we should buy it.",
+            "We should buy camera b."
+          ],
+          "Ass": []
+        }
+      },
+      "status": "overruled",
+      "closed_by_budget": false
+    },
+    {
+      "id": "arg-8fcb39088e",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b is over budget."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is over budget, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera b is over budget.",
+                  "If something is over budget, we should not buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera b."
+            }
+          ],
+          "Conc": [
+            "Camera b is over budget.",
+            "If something is over budget, we should not buy it.",
+            "We should not buy camera b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-37e9de0427",
+      "target_field": "Conc",
+      "target_statement": "We should buy camera b."
+    },
+    {
+      "id": "arg-c9ca091086",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is out of stock, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is out of stock.",
+                  "If something is out of stock, we should not buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera a."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b is a camera."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If we should not buy camera a and camera b is a camera, we should buy camera b."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should not buy camera a.",
+                  "Camera b is a camera.",
+                  "If we should not buy camera a and camera b is a camera, we should buy camera b."
+                ],
+                "from_rules": [
+                  3,
+                  4,
+                  5
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera b."
+            }
+          ],
+          "Conc": [
+            "Camera a is out of stock.",
+            "If something is out of stock, we should not buy it.",
+            "We should not buy camera a.",
+            "Camera b is a camera.",
+            "If we should not buy camera a and camera b is a camera, we should buy camera b.",
+            "We should buy camera b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-8fcb39088e",
+      "target_field": "Conc",
+      "target_statement": "We should not buy camera b."
+    },
+    {
+      "id": "arg-925246f53b",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is compact."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is light."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is compact.",
+                  "Camera a is light."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is a compact and light camera."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera is compact and light, we should buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is a compact and light camera.",
+                  "If a camera is compact and light, we should buy it."
+                ],
+                "from_rules": [
+                  3,
+                  4
+                ],
+                "weak_negation": [
+                  "no evidence that camera a is over budget"
+                ]
+              },
+              "consequent": "We should buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is compact.",
+            "Camera a is light.",
+            "Camera a is a compact and light camera.",
+            "If a camera is compact and light, we should buy it.",
+            "We should buy camera a."
+          ],
+          "Ass": [
+            "no evidence that camera a is over budget"
+          ]
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-c9ca091086",
+      "target_field": "Conc",
+      "target_statement": "We should not buy camera a."
+    },
+    {
+      "id": "arg-e2adcf0d1a",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is out of stock, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is out of stock.",
+                  "If something is out of stock, we should not buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": [
+                  "no evidence that camera a is over budget"
+                ]
+              },
+              "consequent": "We should not buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is out of stock.",
+            "If something is out of stock, we should not buy it.",
+            "We should not buy camera a."
+          ],
+          "Ass": [
+            "no evidence that camera a is over budget"
+          ]
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-925246f53b",
+      "target_field": "Conc",
+      "target_statement": "We should buy camera a."
+    },
+    {
+      "id": "arg-f8590173b5",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is compact."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is light."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera is compact and light, it is user-friendly."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is compact.",
+                  "Camera a is light.",
+                  "If a camera is compact and light, it is user-friendly."
+                ],
+                "from_rules": [
+                  1,
+                  2,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is user-friendly."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is user-friendly, we should buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is over budget, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is user-friendly.",
+                  "If something is user-friendly, we should buy it.",
+                  "If something is over budget, we should not buy it."
+                ],
+                "from_rules": [
+                  4,
+                  5,
+                  6
+                ],
+                "weak_negation": [
+                  "no evidence that camera a is over budget"
+                ]
+              },
+              "consequent": "We should buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is compact.",
+            "Camera a is light.",
+            "If a camera is compact and light, it is user-friendly.",
+            "Camera a is user-friendly.",
+            "If something is user-friendly, we should buy it.",
+            "If something is over budget, we should not buy it.",
+            "We should buy camera a."
+          ],
+          "Ass": [
+            "no evidence that camera a is over budget"
+          ]
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-e2adcf0d1a",
+      "target_field": "Conc",
+      "target_statement": "We should not buy camera a."
+    },
+    {
+      "id": "arg-f205ea4a89",
+      "agent": "AG2",
+      "proponent": "AG2",
+      "type": "counter",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b is a camera."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has long battery life."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has high image quality."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera has high image quality and long battery life, we should buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera b is a camera.",
+                  "Camera b has long battery life.",
+                  "Camera b has high image quality.",
+                  "If a camera has high image quality and long battery life, we should buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera b."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If we should buy camera b, we should not buy camera a."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "We should buy camera b.",
+                  "If we should buy camera b, we should not buy camera a."
+                ],
+                "from_rules": [
+                  5,
+                  6
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera b is a camera.",
+            "Camera b has long battery life.",
+            "Camera b has high image quality.",
+            "If a camera has high image quality and long battery life, we should buy it.",
+            "We should buy camera b.",
+            "If we should buy camera b, we should not buy camera a.",
+            "We should not buy camera a."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-f8590173b5",
+      "target_field": "Conc",
+      "target_statement": "We should buy camera a."
+    },
+    {
+      "id": "arg-0dee4d6c4b",
+      "agent": "AG1",
+      "proponent": "AG2",
+      "type": "defeat",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b is over budget."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is over budget, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera b is over budget.",
+                  "If something is over budget, we should not buy it."
+                ],
+                "from_rules": [
+                  1,
+                  2
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera b."
+            }
+          ],
+          "Conc": [
+            "Camera b is over budget.",
+            "If something is over budget, we should not buy it.",
+            "We should not buy camera b."
+          ],
+          "Ass": []
+        }
+      },
+      "attack": "rebut",
+      "target_id": "arg-f205ea4a89",
+      "target_field": "Conc",
+      "target_statement": "We should buy camera b."
+    }
+  ],
+  "final_answer": "Based on the integrated proposal, **we should not buy either camera**.\n\n### Why (using the integrated proposal)\nThe integrated proposal says:\n\n> For a given product **X** that is a **camera**, buy **X** **iff**  \n> - ((**X** is **compact** and **light**) **OR** (**X** has **high image quality** and **long battery life**))  \n> **AND**  \n> - **X is not over budget**  \n> - **X is not out of stock**.  \n> If **X is over budget** or **out of stock**, **do not buy it**.\n\n### Check camera **a**\nFrom the dialogue:\n- **a is a camera**\n- **a is compact**\n- **a is light**\n- **a is out of stock** (AG2 repeatedly states this)\n\nEven though **a** satisfies the “compact and light” part, it **fails** the “not out of stock” condition.\n\n✅ Fits: (compact and light)  \n❌ Fails: (out of stock)  \n➡️ **So, do not buy camera a.**\n\n(AG1 argued it might be backorderable, but the integrated proposal’s rule is stricter: if it is out of stock, you don’t buy.)\n\n### Check camera **b**\nFrom the dialogue:\n- **b is a camera**\n- **b has long battery life**\n- **b has high image quality**\n- **b is over budget** (AG1 states this, and AG2 doesn’t successfully refute it in the rule-following way)\n\nEven though **b** satisfies the “high image quality and long battery life” part, it **fails** the “not over budget” condition.\n\n✅ Fits: (high image quality and long battery life)  \n❌ Fails: (over budget)  \n➡️ **So, do not buy camera b.**\n\n### Final decision\nSince:\n- **a** is **out of stock**, and\n- **b** is **over budget**,\n\n**neither camera meets the integrated proposal’s “only if” conditions**.\n\n➡️ **Answer: buy neither camera (unless the out-of-stock / over-budget constraints change).**",
+  "integrated_rules": [
+    "For any camera x, apply this decision rule:\n- If (x is over budget) OR (x is out of stock), then: do not buy x.\n- Otherwise, buy x if EITHER:\n  (i) (x is compact AND x is light) AND (there is no evidence that x is over budget), OR\n  (ii) (x has long battery life AND x has high image quality)."
+  ],
+  "consensus_reached": false,
+  "justification_status": "fallback_no_consensus",
+  "finalization_path": "integrated_with_dialogue",
+  "integrated_proposal": "For a given product X that is a camera, buy X if (X is compact and light) or (X has high image quality and long battery life), and only if X is not over budget and is not out of stock; if X is over budget or out of stock, do not buy it.",
+  "main_unavailable_reasons": {},
+  "attempt_log": [
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-32d6f4fd31",
+      "reason": "[closest earlier: arg-8bcecb1dc4] This counterargument adds a distinct ground addressing the opponent’s stock objection: we assume there is no evidence camera a is out of stock, so we can treat it as not out of stock."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-32d6f4fd31",
+      "reason": "arg-ae42a6612c and arg-32d6f4fd31 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-321b91277d",
+      "reason": "[closest earlier: arg-32d6f4fd31] Instead of trying to deny that camera a is out of stock, I base the buy-decision on camera a’s user-friendliness (derived from being compact and light) and claim that out-of-stock status alone doesn’t justify not buying a user-friendly camera."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-321b91277d",
+      "reason": "arg-ce023509af and arg-321b91277d defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-f83529e17a",
+      "reason": "[closest earlier: arg-321b91277d] This counterargument introduces a new consideration—out-of-stock does not prevent purchase when the camera can be backordered—rather than relying on the earlier user-friendly/out-of-stock-irrelevance framing."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-f83529e17a",
+      "reason": "arg-ec2909e2f8 and arg-f83529e17a defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-7cbf714811",
+      "reason": "[closest earlier: arg-f83529e17a] This counterargument uses a new stance-ground: camera b is over budget, so we should not buy b—unlike the earlier arguments that focused on camera a being compact/light and handling stock issues."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-7cbf714811",
+      "reason": "arg-998da89c07 and arg-7cbf714811 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "rebut_undercut_by_target",
+      "phase": "defeat",
+      "agent": "AG2",
+      "target_id": "arg-a8975501e0",
+      "reason": "The target’s argument depends on there being no evidence that camera b is over budget, and the attack explicitly concludes that camera b is over budget, which directly contradicts that assumption."
+    },
+    {
+      "kind": "no_counter",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-7f447c4efa",
+      "reason": "A valid rebut would have to conclude that we should not buy camera b (based on our stance that b is over budget), but that same over-budget rebut was already used in arg-7cbf714811 against buying b, and there are no target assumptions to undercut."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-c9ca091086",
+      "reason": "[closest earlier: arg-37e9de0427] Instead of arguing from camera b’s long battery life/high image quality, I justify buying b by excluding camera a (a is out of stock, so we should not buy a), leaving b as the buyable option."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-c9ca091086",
+      "reason": "arg-8fcb39088e and arg-c9ca091086 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-e2adcf0d1a",
+      "reason": "[closest earlier: arg-ce023509af] This counterargument explicitly ties the out-of-stock rule to the opponent’s budget-related condition (their weak assumption about no evidence camera a is over budget), making it decisive even under that scenario."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-e2adcf0d1a",
+      "reason": "arg-925246f53b and arg-e2adcf0d1a defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "novelty_declared",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-f205ea4a89",
+      "reason": "[closest earlier: arg-37e9de0427] Instead of only concluding that camera b should be bought from its long battery life + high image quality, I add a decision/tradeoff principle: if we should buy b, we should not buy a (since we’re choosing which camera to buy)."
+    },
+    {
+      "kind": "mutual_defeat",
+      "phase": "counter",
+      "agent": "AG1",
+      "target_id": "arg-f205ea4a89",
+      "reason": "arg-f8590173b5 and arg-f205ea4a89 defeat each other; the branch can only be defensible."
+    },
+    {
+      "kind": "no_counter",
+      "phase": "counter",
+      "agent": "AG2",
+      "target_id": "arg-0dee4d6c4b",
+      "reason": "Repeats a reason I already used (closest earlier argument: arg-37e9de0427); there is no new reason to add."
+    }
+  ],
+  "discarded_drafts": [
+    {
+      "kind": "attack",
+      "agent": "AG2",
+      "target_id": "arg-7cbf714811",
+      "purpose": "defeat",
+      "attempt": 1,
+      "gave_up": false,
+      "violations": [
+        "non-final consequent of rule 4 is never used by a later rule (cite it in from_rules): \"We should buy camera b.\""
+      ],
+      "output": {
+        "can_defeat": "YES",
+        "reason": "Target claims camera b should not be bought because it is over budget. From my stance, buying is triggered by high image quality and long battery life (and the only stated reason to avoid buying is being out of stock), so we should buy camera b instead.",
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has long battery life."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has high image quality."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera has high image quality and long battery life, we should buy it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  1,
+                  2,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera b."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is out of stock, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  5,
+                  6
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Over-budget status is not one of the stance-based reasons to avoid buying; only out-of-stock blocks buying."
+            }
+          ]
+        },
+        "Attack": {
+          "method": "rebut",
+          "target": {
+            "number": 3
+          }
+        }
+      }
+    },
+    {
+      "kind": "main",
+      "agent": "AG2",
+      "attempt": 1,
+      "gave_up": false,
+      "violations": [
+        "non-final consequent of rule 1 is never used by a later rule (cite it in from_rules): \"Camera b is a camera.\""
+      ],
+      "output": {
+        "can_generate": "YES",
+        "reason": "I will argue for buying camera b using b’s long battery life and high image quality, and I will add a new decision-condition: we only buy it if there’s no evidence it is out of stock (a check not used in my earlier arguments).",
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b is a camera."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has long battery life."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has high image quality."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If a camera has high image quality and long battery life, we should buy it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": [
+                  "no evidence that camera b is out of stock"
+                ]
+              },
+              "consequent": "Camera b is not out of stock."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera b."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "attack",
+      "agent": "AG2",
+      "target_id": "arg-0dee4d6c4b",
+      "purpose": "counter",
+      "attempt": 1,
+      "gave_up": false,
+      "violations": [
+        "non-final consequent of rule 1 is never used by a later rule (cite it in from_rules): \"Camera b is a camera.\""
+      ],
+      "output": {
+        "can_defeat": "YES",
+        "reason": "I conclude we should buy camera b, which directly contradicts the target’s conclusion that we should not buy camera b.",
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b is a camera."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has long battery life."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has high image quality."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "from_rules": [],
+                "weak_negation": []
+              },
+              "consequent": "If something is out of stock, we should not buy it."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  4,
+                  5
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera a."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  6,
+                  2,
+                  3
+                ],
+                "weak_negation": []
+              },
+              "consequent": "If we should not buy camera a and camera b has long battery life and high image quality, we should buy camera b."
+            },
+            {
+              "antecedent": {
+                "from_rules": [
+                  6,
+                  2,
+                  3,
+                  7
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera b."
+            }
+          ]
+        },
+        "Attack": {
+          "method": "rebut",
+          "target": {
+            "number": 3
+          }
+        }
+      }
+    }
+  ],
+  "judge_stats": {
+    "judge_calls": {
+      "rebut": 16,
+      "undercut": 10
+    },
+    "judge_tokens": {
+      "prompt_tokens": 16234,
+      "cached_tokens": 0,
+      "completion_tokens": 4482,
+      "total_tokens": 20716
+    },
+    "regenerations": {
+      "attack": 2,
+      "main": 1
+    },
+    "judgements": [
+      {
+        "kind": "rebut",
+        "attack_id": "arg-ae42a6612c",
+        "target_id": "arg-8bcecb1dc4",
+        "target_statement": "We should buy camera a.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not buy camera a.",
+        "reason": "This directly denies the target statement that we should buy camera a."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-32d6f4fd31",
+        "target_id": "arg-ae42a6612c",
+        "target_statement": "We should not buy camera a.",
+        "holds": true,
+        "attack_conclusion_quote": "We should buy camera a.",
+        "reason": "This directly denies the target statement’s claim that we should not buy camera a."
+      },
+      {
+        "kind": "undercut",
+        "context": "rebut_defeat_condition",
+        "attack_id": "arg-ae42a6612c",
+        "target_id": "arg-32d6f4fd31",
+        "assumptions": [
+          "no evidence that camera a is out of stock"
+        ],
+        "holds": false,
+        "assumption": null,
+        "attack_conclusion_quote": "",
+        "reason": "The attack concludes that camera a is out of stock, but it never establishes the contradictory claim that there is evidence that camera a is out of stock, so it does not undercut the assumption."
+      },
+      {
+        "kind": "undercut",
+        "context": "declared",
+        "attack_id": "arg-ce023509af",
+        "target_id": "arg-32d6f4fd31",
+        "assumptions": [
+          "no evidence that camera a is out of stock"
+        ],
+        "holds": true,
+        "assumption": "no evidence that camera a is out of stock",
+        "attack_conclusion_quote": "Camera a is out of stock.",
+        "reason": "The attack establishes that camera a is out of stock, which contradicts the target’s default assumption that there is no evidence that camera a is out of stock."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-321b91277d",
+        "target_id": "arg-ce023509af",
+        "target_statement": "We should not buy camera a.",
+        "holds": true,
+        "attack_conclusion_quote": "We should buy camera a.",
+        "reason": "This directly opposes the target statement by asserting the opposite recommendation about camera a."
+      },
+      {
+        "kind": "undercut",
+        "context": "rebut_defeat_condition",
+        "attack_id": "arg-ce023509af",
+        "target_id": "arg-321b91277d",
+        "assumptions": [
+          "no evidence that camera a is over budget"
+        ],
+        "holds": false,
+        "assumption": null,
+        "attack_conclusion_quote": "",
+        "reason": "The attack concludes that camera a is out of stock and should not buy it, but it never establishes that camera a is over budget or that there is evidence it is over budget, so it does not deny the target's assumption."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-ec2909e2f8",
+        "target_id": "arg-321b91277d",
+        "target_statement": "We should buy camera a.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not buy camera a.",
+        "reason": "It directly denies the target statement that we should buy camera a."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-f83529e17a",
+        "target_id": "arg-ec2909e2f8",
+        "target_statement": "We should not buy camera a.",
+        "holds": true,
+        "attack_conclusion_quote": "We should buy camera a even though it is out of stock, because it can be backordered and it is compact and light.",
+        "reason": "This conclusion directly denies the target statement by asserting that we should buy camera a, whereas the target says we should not buy camera a."
+      },
+      {
+        "kind": "undercut",
+        "context": "rebut_defeat_condition",
+        "attack_id": "arg-ec2909e2f8",
+        "target_id": "arg-f83529e17a",
+        "assumptions": [
+          "no evidence that camera a cannot be backordered"
+        ],
+        "holds": false,
+        "assumption": null,
+        "attack_conclusion_quote": "",
+        "reason": "The attack concludes that camera a is out of stock and should not be bought, but it never establishes that camera a cannot be backordered, so it does not deny the target's assumption."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-998da89c07",
+        "target_id": "arg-f83529e17a",
+        "target_statement": "We should buy camera a even though it is out of stock, because it can be backordered and it is compact and light.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not buy camera a.",
+        "reason": "This directly denies the target statement that we should buy camera a."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-7cbf714811",
+        "target_id": "arg-998da89c07",
+        "target_statement": "We should buy camera b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not buy camera b.",
+        "reason": "This directly denies the target statement that we should buy camera b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-a8975501e0",
+        "target_id": "arg-7cbf714811",
+        "target_statement": "We should not buy camera b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should buy camera b.",
+        "reason": "This directly denies the target statement \"We should not buy camera b,\" so the two cannot both be maintained."
+      },
+      {
+        "kind": "undercut",
+        "context": "rebut_defeat_condition",
+        "attack_id": "arg-7cbf714811",
+        "target_id": "arg-a8975501e0",
+        "assumptions": [
+          "no evidence that camera b is over budget"
+        ],
+        "holds": true,
+        "assumption": "no evidence that camera b is over budget",
+        "attack_conclusion_quote": "Camera b is over budget.",
+        "reason": "The target’s argument depends on there being no evidence that camera b is over budget, and the attack explicitly concludes that camera b is over budget, which directly contradicts that assumption."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-7f447c4efa",
+        "target_id": "arg-7cbf714811",
+        "target_statement": "We should not buy camera b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should buy camera b.",
+        "reason": "This conclusion directly denies the target statement that we should not buy camera b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-8fcb39088e",
+        "target_id": "arg-37e9de0427",
+        "target_statement": "We should buy camera b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not buy camera b.",
+        "reason": "This directly denies the target statement that we should buy camera b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-c9ca091086",
+        "target_id": "arg-8fcb39088e",
+        "target_statement": "We should not buy camera b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should buy camera b.",
+        "reason": "This conclusion directly denies the target statement by asserting the opposite recommendation about camera b."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-925246f53b",
+        "target_id": "arg-c9ca091086",
+        "target_statement": "We should not buy camera a.",
+        "holds": true,
+        "attack_conclusion_quote": "We should buy camera a.",
+        "reason": "This directly denies the target statement that we should not buy camera a."
+      },
+      {
+        "kind": "undercut",
+        "context": "rebut_defeat_condition",
+        "attack_id": "arg-c9ca091086",
+        "target_id": "arg-925246f53b",
+        "assumptions": [
+          "no evidence that camera a is over budget"
+        ],
+        "holds": false,
+        "assumption": null,
+        "attack_conclusion_quote": "",
+        "reason": "The attack concludes that camera a is out of stock and should not be bought, but it does not establish that there is evidence camera a is over budget, so it does not deny the target's assumption."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-e2adcf0d1a",
+        "target_id": "arg-925246f53b",
+        "target_statement": "We should buy camera a.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not buy camera a.",
+        "reason": "This directly denies the target statement that we should buy camera a."
+      },
+      {
+        "kind": "undercut",
+        "context": "rebut_defeat_condition",
+        "attack_id": "arg-925246f53b",
+        "target_id": "arg-e2adcf0d1a",
+        "assumptions": [
+          "no evidence that camera a is over budget"
+        ],
+        "holds": false,
+        "assumption": null,
+        "attack_conclusion_quote": "",
+        "reason": "The attack concludes that camera a is compact, light, and should be bought, but it never establishes that there is evidence that camera a is over budget, so it does not deny the listed assumption."
+      },
+      {
+        "kind": "undercut",
+        "context": "strict_defeat_check",
+        "attack_id": "arg-e2adcf0d1a",
+        "target_id": "arg-925246f53b",
+        "assumptions": [
+          "no evidence that camera a is over budget"
+        ],
+        "holds": false,
+        "assumption": null,
+        "attack_conclusion_quote": "",
+        "reason": "The attack concludes that camera a is out of stock and should not be bought, but it never establishes that camera a is over budget or that there is evidence it is over budget."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-f8590173b5",
+        "target_id": "arg-e2adcf0d1a",
+        "target_statement": "We should not buy camera a.",
+        "holds": true,
+        "attack_conclusion_quote": "We should buy camera a.",
+        "reason": "This directly denies the target statement that we should not buy camera a."
+      },
+      {
+        "kind": "undercut",
+        "context": "rebut_defeat_condition",
+        "attack_id": "arg-e2adcf0d1a",
+        "target_id": "arg-f8590173b5",
+        "assumptions": [
+          "no evidence that camera a is over budget"
+        ],
+        "holds": false,
+        "assumption": null,
+        "attack_conclusion_quote": "",
+        "reason": "The attack concludes that camera a is out of stock and should not be bought, but it never establishes that camera a is over budget, so it does not deny the target's assumption."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-f205ea4a89",
+        "target_id": "arg-f8590173b5",
+        "target_statement": "We should buy camera a.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not buy camera a.",
+        "reason": "This directly denies the target statement that we should buy camera a."
+      },
+      {
+        "kind": "undercut",
+        "context": "strict_defeat_check",
+        "attack_id": "arg-f205ea4a89",
+        "target_id": "arg-f8590173b5",
+        "assumptions": [
+          "no evidence that camera a is over budget"
+        ],
+        "holds": false,
+        "assumption": null,
+        "attack_conclusion_quote": "",
+        "reason": "The attack concludes that we should not buy camera a, but it never establishes that camera a is over budget, so it does not deny the target's assumption."
+      },
+      {
+        "kind": "rebut",
+        "attack_id": "arg-0dee4d6c4b",
+        "target_id": "arg-f205ea4a89",
+        "target_statement": "We should buy camera b.",
+        "holds": true,
+        "attack_conclusion_quote": "We should not buy camera b.",
+        "reason": "This directly denies the target statement that we should buy camera b."
+      }
+    ],
+    "judge_model": "gpt-5.4-mini",
+    "tokens_included_in_metrics": true,
+    "generator_cost_usd": 0.209894,
+    "judge_cost_usd": 0.032344,
+    "corrected_total_cost_usd": 0.242239
+  }
+}
