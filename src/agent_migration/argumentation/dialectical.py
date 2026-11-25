@@ -174,7 +174,7 @@ PHASES = (
 MAIN_ARGUMENT_USER = """\
 Now it is phase 1.
 
-Make your main argument whose conclusions address the issue. Do not present a main argument that has the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
+Make your main argument whose conclusions address the issue. Do not present a main argument that has substantially the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
 
 Your main argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule."""
 
@@ -443,8 +443,15 @@ class DialecticalProtocol:
             if argument is None:
                 self._log(f"{turn}.main_argument → できない{_reason(content)}")
                 if all(self._last_main(role) is not None for role in (AG1, AG2)):
-                    await self._integrate(turn, evaluate=True)  # 両者の main argument がある: 出せない側が、すぐ統合する
-                    return await self._close()
+                    # 両者の main argument がある: 出せない側が、すぐ統合する。統合は main を作る前の準備で、終了条件は変えない
+                    made = await self._integrate(turn, evaluate=True)
+                    if self.justified_index is not None:
+                        return await self._close()
+                    failed_in_a_row = 0 if made else failed_in_a_row + 1
+                    if failed_in_a_row == 2:
+                        return await self._close()  # 両者が続けて main を出せない
+                    turn = other(turn)
+                    continue
                 failed_in_a_row += 1
                 if failed_in_a_row == 2:
                     return await self._close()  # 両者が続けて出せず、統合もできない
@@ -530,19 +537,20 @@ class DialecticalProtocol:
             chain_index.append(index)
 
     # ---- 統合 ----
-    async def _integrate(self, integrator: str, evaluate: bool) -> None:
+    async def _integrate(self, integrator: str, evaluate: bool) -> bool:
+        """統合して、新しい rule から main argument を作る。戻り値: main argument を作れたか。"""
         self.integrated = True
         mine, theirs = self._last_main(integrator), self._last_main(other(integrator))
         if mine is None or theirs is None:
             self._log(f"統合できない（{integrator} か相手に main argument がない）")
-            return
+            return False
         rule = await self._ask_integrate(integrator, await self._warrant(mine), await self._warrant(theirs))
         self._record(integrator, rule, "integrate")
         self._log(f"{integrator}.integrate → rule")
         content, argument = await self._ask_main_from_rule(integrator, rule)
         if argument is None:
             self._log(f"{integrator}.main_argument_from_rule → できない{_reason(content)}")
-            return
+            return False
         index = self._record(integrator, content, "main", argument, phase="main", proponent=integrator)
         self._log(f"{integrator}.main_argument_from_rule → main_argument（履歴 {index}）")
         if evaluate:
@@ -551,6 +559,7 @@ class DialecticalProtocol:
             self._log(f"  地位: 履歴 {index} は {status}")
             if status == JUSTIFIED:
                 self.justified_index = index
+        return True
 
     # ---- 終了処理 ----
     async def _close(self) -> Result:

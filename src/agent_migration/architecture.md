@@ -181,7 +181,7 @@ The argumentation so far:
 ```text
 Now it is phase 1.
 
-Make your main argument whose conclusions address the issue. Do not present a main argument that has the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
+Make your main argument whose conclusions address the issue. Do not present a main argument that has substantially the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
 
 Your main argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule.
 ```
@@ -306,7 +306,12 @@ run():
         if 上限到達: → 終了処理
         主張 = main_argument(手番)
         if 主張 == "できない":
-            if 履歴に両者の main argument がある: → 統合(手番)   # 出せない側が、すぐ統合する
+            if 履歴に両者の main argument がある:               # 出せない側が、すぐ統合する
+                作れた = 統合(手番)
+                if justified: → 終了処理
+                出せなかった連続 = 0 if 作れた else 出せなかった連続 + 1
+                if 出せなかった連続 == 2: → 終了処理
+                手番 = 相手(手番); continue                       # 統合は main を作る前の準備。終了条件は変わらない
             出せなかった連続 += 1
             if 出せなかった連続 == 2: → 終了処理               # 両者が続けて出せず、統合もできない
             手番 = 相手(手番); continue
@@ -333,14 +338,14 @@ run():
         鎖.append(X); 履歴に記録(X)
 
 統合(統合者, 評価する):   # 上限に達したときは、評価する = false（ag1 が統合する）
-    if どちらかに main argument がない: → 終了処理
+    if どちらかに main argument がない: return 作れなかった
     C = integrate(統合者, 自分の最後のmain argumentのwarrant, 相手の最後のmain argumentのwarrant)   # warrant は rules[-1]
     履歴に記録(C)
     新主張 = main_argument_from_rule(統合者, C)
-    if 新主張 == "できない": → 終了処理
+    if 新主張 == "できない": return 作れなかった
     履歴に記録(新主張)
     if 評価する and 地位を決める(新主張, 統合者) == "justified": justified = 新主張
-    → 終了処理                                            # 統合は1回だけ
+    return 作れた                                          # 統合のあと、議論は続く（上限のときの統合だけ、評価せず、終わる）
 
 終了処理:
     if 上限到達 and justified == None and 未統合: 統合(ag1, 評価する = false)

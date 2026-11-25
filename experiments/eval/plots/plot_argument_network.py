@@ -355,18 +355,19 @@ def _integration_nodes(
         }
         consequent = str(rule.get("consequent", ""))
         node_id = f"integrate-{j}"
+        when = "議論の途中（main を出せない）" if (log.get("metrics") or {}).get("closed_by") == "no_more_arguments" else "ターン上限のあと"
         after = f"h{j + 1}" if j + 1 < len(history) and history[j + 1].get("kind") == "main" else None
         if after in pos:
             position = {"x": pos[after]["x"], "y": pos[after]["y"] - TREE_DY * 0.9}
         else:
             position = {"x": right + TREE_DX * 1.2, "y": 0}
         detail = (
-            f"統合で新しくできた rule（{agent}、履歴 {j}）\n"
+            f"統合で新しくできた rule（{agent}、履歴 {j}、{when}）\n"
             f"材料: 各陣営の最後の main = {last_main}\n\n" + json.dumps(rule, ensure_ascii=False, indent=2)
         )
         elements.append(
             {
-                "data": {"id": node_id, "label": f"統合の新しい rule（{agent}）\n{consequent[:60]}", "detail": detail},
+                "data": {"id": node_id, "label": f"統合（{when}・{agent}）\n{consequent[:60]}", "detail": detail},
                 "position": position,
                 "classes": "integrated",
                 "grabbable": False,

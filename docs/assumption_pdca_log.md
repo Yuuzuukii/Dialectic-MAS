@@ -336,3 +336,18 @@ strategy は判定に使わない。trace と invalid_attempts に残す。O の
 新: 「Make your main argument whose conclusions address the issue. Do not present a main argument that has the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.」
 ・戻すときは、旧の 2 段落に戻す。architecture.md も同じ。
 効果: 未確認。cannot_argue を返す回数、議論の途中で統合に進む回数、main の類似度（BGE-M3 で 0.90 以上の割合）を見る。
+
+## 追記: 重複禁止の文の「same content」を「substantially the same content」に変えた（2026-11-25、ユーザー指示）
+きっかけ: 「同じ内容か」を聞くと、エージェントは「主張・推論・結論が実質的に同じ」と厳密に読む（175045、american_socialism の履歴 10 に質問）。最初の前提が一字一句同じで、BGE-M3 の類似度が 0.92 でも、新しい一文が 1 つあれば「同じではない」と判断した。ユーザーの意図は「似たものを出さない」。「similar」は、ユーザーが不採用（「same」だと全く同じに見える、「similar」は良くない）。旧プロンプト（src/agent/prompts.py）の「substantially the same content」を採用した。
+変更【独自】: MAIN_ARGUMENT_USER の重複禁止の文を、次に変えた。architecture.md も同じ。
+旧: 「Do not present a main argument that has the same content as one you have already presented.」
+新: 「Do not present a main argument that has substantially the same content as one you have already presented.」
+・「If you cannot make a main argument without repeating one you have already presented, you cannot argue.」は、変えていない。
+・戻すときは、旧の文に戻す。
+効果: 未確認。main の類似度（BGE-M3 で 0.90 以上の割合）、cannot_argue を返す回数、議論の途中で統合に進む回数を見る。
+
+## 追記: 議論の途中の統合のあと、議論を続けるようにした（2026-11-25、ユーザー指示）
+きっかけ: election_day（194707）で、ag2 が main を出せず、統合して、統合の main が overruled になったあと、議論が終わった（ターン 12）。run() が、統合のあとに終了処理へ進んでいた。ユーザーの方針: 統合は main を作る前の準備で、終了条件は変わらない。
+変更（プロンプトではなく、run() の流れ）: 両者に main があるときの cannot_argue → 統合 → 統合の main を評価（justified なら終了）→ 相手の手番で、次の main を求める。統合から main を作れなかったときは、「出せなかった連続」に数える（2 回続けば終了）。上限到達のときの統合（評価しない）は、これまでどおり、最後に 1 回だけ。
+・architecture.md の run() と統合の擬似コード、テスト（S5b）を更新した。
+効果: 未確認。

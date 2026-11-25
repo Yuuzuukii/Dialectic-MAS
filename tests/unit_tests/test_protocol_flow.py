@@ -483,3 +483,21 @@ def test_cannot_attack_reason_is_kept_in_the_trace():
     assert any(t.endswith("attack → できない（鎖の長さ 1）: x") for t in r.trace)
 
 
+
+
+def test_S5b_after_integration_the_dialogue_continues_with_the_next_main():
+    # ag1 が main を出せない → 統合 → 統合の main(m3) は overruled → 終わらず、ag2 の次の main(m4) が出る（justified で終わる）
+    r = run(
+        FakeAgent(
+            main=[main(arg("m1")), CANNOT_ARGUE],
+            attack=[CANNOT_ATTACK, rebut(arg("c1")), CANNOT_ATTACK],
+            integrate=[R(["fact m1"], "claim c")],
+            from_rule=[main(arg("m3"))],
+        ),
+        FakeAgent(main=[main(arg("m2")), main(arg("m4"))], attack=[rebut(arg("b1")), CANNOT_ATTACK, rebut(arg("b2"))]),
+    )
+    kinds = [m.kind for m in r.history]
+    integrated = kinds.index("integrate") + 1
+    assert r.statuses[integrated] == "overruled"
+    assert kinds[integrated + 1 :].count("main") == 1 and r.closed_by == "justified"
+    assert r.history[-1].kind == "main" and len(r.history) > integrated + 2
