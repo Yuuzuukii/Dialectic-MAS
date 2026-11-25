@@ -108,6 +108,7 @@ const cy = cytoscape({container:document.getElementById('cy'), wheelSensitivity:
   {selector:'node.integrated',style:{shape:'round-rectangle','background-color':'#ffd43b','background-opacity':1,width:'label',
     height:'label',padding:6,'border-width':2,'border-color':'#e6b800','color':'#333','font-size':11,
     'text-valign':'center','text-margin-y':0,'text-wrap':'wrap','text-max-width':260}},
+  {selector:'node.integrated.at-limit',style:{'background-color':'#d0bfff','border-color':'#7048e8'}},
   {selector:'node.rejected',style:{'border-width':3,'border-style':'dotted','border-color':'#333','background-opacity':0.45}},
   {selector:'node.invalid',style:{'border-width':3,'border-style':'dashed','border-color':'#d62728','background-opacity':0.3,'font-size':9}},
   {selector:'node.discarded',style:{shape:'round-rectangle','background-color':'#f2f2f2','background-opacity':1,width:'label',
@@ -146,7 +147,7 @@ function show(){
   document.getElementById('q').textContent=r.question;
   document.getElementById('legend2').textContent=r.lane
     ?'点線: 発話順からの推定（直前の相手発話への応答）'
-    :'木構造: 上 = 攻撃された論証、下 = それを攻撃/反論した論証（矢印は攻撃の向き）。実線 rebut / 破線 undercut ／ 枠 緑=justified 黄=defensible 灰=overruled ／ 赤い破線の枠 = 履歴に入らなかった無効な試行（defeat / strictly defeat になっていない） ／ 黄色の四角 = 統合で新しくできた rule（そこから作った main へ点線）';
+    :'木構造: 上 = 攻撃された論証、下 = それを攻撃/反論した論証（矢印は攻撃の向き）。実線 rebut / 破線 undercut ／ 枠 緑=justified 黄=defensible 灰=overruled ／ 赤い破線の枠 = 履歴に入らなかった無効な試行（defeat / strictly defeat になっていない） ／ 四角 黄=議論の途中の統合 紫=ターン上限のあとの統合（統合で新しくできた rule。そこから作った main へ点線）';
   document.getElementById('meta').innerHTML=r.meta;
   document.getElementById('detail').textContent='ノードをクリック';
   cy.elements().remove(); cy.add(r.elements);
@@ -342,6 +343,7 @@ def _integration_nodes(
     """
     history = log.get("history") or []
     elements: list[dict[str, Any]] = []
+    last_integrate = max((k for k, m in enumerate(history) if m.get("kind") == "integrate"), default=-1)
     for j, h in enumerate(history):
         if h.get("kind") != "integrate":
             continue
@@ -355,7 +357,9 @@ def _integration_nodes(
         }
         consequent = str(rule.get("consequent", ""))
         node_id = f"integrate-{j}"
-        when = "議論の途中（main を出せない）" if (log.get("metrics") or {}).get("closed_by") == "no_more_arguments" else "ターン上限のあと"
+        # 上限到達のときの統合は、trace に「上限到達・未統合」が残り、最後の統合になる。それ以外は、議論の途中
+        at_limit = any("上限到達・未統合" in str(t) for t in log.get("trace") or []) and j == last_integrate
+        when = "ターン上限のあと" if at_limit else "議論の途中（main を出せない）"
         after = f"h{j + 1}" if j + 1 < len(history) and history[j + 1].get("kind") == "main" else None
         if after in pos:
             position = {"x": pos[after]["x"], "y": pos[after]["y"] - TREE_DY * 0.9}
@@ -369,7 +373,7 @@ def _integration_nodes(
             {
                 "data": {"id": node_id, "label": f"統合（{when}・{agent}）\n{consequent[:60]}", "detail": detail},
                 "position": position,
-                "classes": "integrated",
+                "classes": "integrated at-limit" if at_limit else "integrated",
                 "grabbable": False,
             }
         )
