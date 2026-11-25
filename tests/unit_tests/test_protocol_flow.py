@@ -19,6 +19,7 @@ from src.agent_migration.argumentation.dialectical import (
     CannotArgue,
     CannotAttack,
     DialecticalProtocol,
+    IntegrationRule,
     MainArgument,
     Phase1,
     Rebut,
@@ -82,7 +83,7 @@ class FakeAgent:
             return Phase1(move=self._next(key, CANNOT_ARGUE))
         if schema is Attack:
             return Attack(move=self._next("attack", CANNOT_ATTACK))
-        assert schema is Rule
+        assert schema is IntegrationRule
         r = self._next("integrate", None)
         assert r is not None, "integrate の発言が足りない"
         return r
@@ -137,7 +138,7 @@ def test_undercuts_ignores_case_space_and_period():
 # ---- 場面 ----
 def test_S1_justified_when_opponent_cannot_attack():
     r = run(FakeAgent(main=[main(arg("m1"))]), FakeAgent())
-    assert r.closed_by == "justified" and r.statuses[0] == "justified" and r.turns == 2
+    assert r.closed_by == "justified" and r.statuses[0] == "justified" and r.turns == 1  # ターン = move。O の「攻撃できない」は数えない
     assert r.final_answer == "ANSWER(justified)"
 
 
@@ -150,7 +151,7 @@ def test_S3_reinstated_by_undercut():
     b1 = arg("b1", weak=("a is out of stock",))
     a2 = A(R([], "a is out of stock"))
     r = run(FakeAgent(main=[main(arg("m1"))], attack=[undercut(a2)]), FakeAgent(attack=[rebut(b1)]))
-    assert r.statuses[0] == "justified" and r.turns == 5
+    assert r.statuses[0] == "justified" and r.turns == 3  # m1, b1, a2。O の「攻撃できない」2 回は数えない
     assert [m.role for m in r.history] == [AG1, AG2, AG1]
 
 
@@ -234,6 +235,7 @@ def test_no_repeat_sentence_is_added_to_the_user_prompt_only_for_the_proponent_r
     from src.agent_migration.argumentation.dialectical import (
         ATTACK_USER,
         PROPONENT_NO_REPEAT,
+        PROPONENT_NO_SAME_CONTENT,
         PROPONENT_ROLE,
     )
 
@@ -244,7 +246,12 @@ def test_no_repeat_sentence_is_added_to_the_user_prompt_only_for_the_proponent_r
     attack_call = [c for c in ag2.calls if c["schema"] is Attack][0]
     assert reply_call["prompt"].endswith("\n\n" + PROPONENT_NO_REPEAT)
     assert PROPONENT_ROLE in reply_call["prompt"] and PROPONENT_ROLE not in attack_call["prompt"]
-    assert reply_call["prompt"].index(PROPONENT_ROLE) < reply_call["prompt"].index(PROPONENT_NO_REPEAT)
+    assert reply_call["prompt"].index(PROPONENT_ROLE) < reply_call["prompt"].index(PROPONENT_NO_SAME_CONTENT) < reply_call["prompt"].index(PROPONENT_NO_REPEAT)
+    assert PROPONENT_NO_SAME_CONTENT == (
+        "Do not present an argument that has substantially the same content as one you have already presented. "
+        "If you cannot strictly defeat the attack without repeating one you have already presented, you cannot attack."
+    )
+    assert PROPONENT_NO_SAME_CONTENT not in attack_call["prompt"]
     assert PROPONENT_NO_REPEAT not in attack_call["prompt"] and attack_call["prompt"].endswith("as a weak statement of the rule.")
     assert reply_call["prompt"].startswith(ATTACK_USER.split("{target}")[0])
     assert PROPONENT_NO_REPEAT == "No two moves of the proponent in the same branch of the dialogue may have the same content."
@@ -265,9 +272,9 @@ def test_S5_cannot_present_with_both_mains_then_integrate_and_justified():
 
 def test_S6_turn_limit_integrates_without_evaluating():
     r = run(
-        FakeAgent(main=[main(arg("m1")), main(arg("m3"))], attack=[CANNOT_ATTACK, rebut(arg("c1"))], integrate=[R([], "claim c")], from_rule=[main(arg("m4"))]),
+        FakeAgent(main=[main(arg("m1")), main(arg("m3"))], attack=[rebut(arg("c1"))], integrate=[R([], "claim c")], from_rule=[main(arg("m4"))]),
         FakeAgent(main=[main(arg("m2"))], attack=[rebut(arg("b1"))]),
-        max_turns=7,
+        max_turns=5,  # m1, b1（主張の上限 2）, m2, c1（主張の上限 2）, m3 で 5 move → m3 の評価の前に上限
     )
     assert r.closed_by == "turn_limit" and r.justified_index is None
     assert any("ag1 が統合（評価しない）" in t for t in r.trace)
@@ -334,10 +341,16 @@ def test_integrate_prompt_contains_both_warrants_and_final_prompt_switches():
     ag1 = FakeAgent(main=[main(arg("m1"))], attack=[CANNOT_ATTACK, rebut(arg("c1"))], integrate=[R([], "claim c")], from_rule=[main(arg("m3"))])
     ag2 = FakeAgent(main=[main(arg("m2"))], attack=[rebut(arg("b1"))])
     r = run(ag1, ag2)
-    integrate_call = next(c for c in ag1.calls if c["schema"] is Rule)
+    integrate_call = next(c for c in ag1.calls if c["schema"] is IntegrationRule)
     assert json.dumps(arg("m2").warrant().model_dump(), ensure_ascii=False, indent=2) in integrate_call["prompt"]
     assert json.dumps(arg("m1").warrant().model_dump(), ensure_ascii=False, indent=2) in integrate_call["prompt"]
     assert "Create a new strict rule C from the two warrants." in integrate_call["prompt"]
+    assert "Create C in two steps." in integrate_call["prompt"] and "both α and β follow." in integrate_call["prompt"]
+    assert "C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties. C takes into account the conditions of both warrants." in integrate_call["prompt"]
+    assert integrate_call["prompt"].index("both α and β follow.") < integrate_call["prompt"].index("C is a general rule:") < integrate_call["prompt"].index("C can be one of three kinds.")
+    assert integrate_call["prompt"].index("meet each other halfway.") < integrate_call["prompt"].index("Create C in two steps.") < integrate_call["prompt"].index("C can be one of three kinds.")
+    schema_text = json.dumps(IntegrationRule.model_json_schema())
+    assert "earlier rule" not in schema_text and "earlier rule" in json.dumps(Rule.model_json_schema())
     from_rule_call = [c for c in ag1.calls if c["schema"] is Phase1][-1]
     assert "You created this new strict rule" in from_rule_call["prompt"] and "claim c" in from_rule_call["prompt"]
     assert ag1.calls[-1]["prompt"].startswith("Now the argumentation is over. Write") and "no argument was justified" not in ag1.calls[-1]["prompt"]
@@ -406,7 +419,7 @@ def run_free(ag1, ag2, judge, max_turns=20):
 
 def test_free_S1_justified_when_opponent_says_cannot():
     r = run_free(FreeAgent(main=["I argue for X."]), FreeAgent(attack=["I cannot attack it."]), FakeJudge())
-    assert r.closed_by == "justified" and r.statuses == {0: "justified"} and r.turns == 2
+    assert r.closed_by == "justified" and r.statuses == {0: "justified"} and r.turns == 1
     assert r.final_answer == "FINAL"
 
 

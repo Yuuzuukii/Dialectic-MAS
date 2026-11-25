@@ -44,6 +44,20 @@ class Rule(BaseModel):
     )
 
 
+# 統合の rule（C）のスキーマ（独自）。C は、論証の鎖の外で作るので、strong の文に「前の rule の結論でなければならない」という制約は要らない。
+# それ以外の説明は、Rule と同じ。
+class IntegrationAntecedent(BaseModel):
+    strong_statements: list[str] = Field(
+        description="List the statements saying that something is the case or that it definitely is not the case."
+    )
+    weak_statements: list[str] = Field(description=Antecedent.model_fields["weak_statements"].description)
+
+
+class IntegrationRule(BaseModel):
+    antecedent: IntegrationAntecedent = Field(description="Write the premises of the rule.")
+    consequent: str = Field(description="Write the statement derived from the premises, as a plain sentence.")
+
+
 class Not(BaseModel):
     negated_statement: str = Field(
         description="Write the statement that is negated.\n\n"
@@ -191,6 +205,14 @@ The other agent's warrant:
 
 When you face a conflict, you try to search for a solution that takes into account your intentions as much as possible and does not take into account unintentional considerations. Further, if you and the other agent show willingness to compromise, you meet each other halfway.
 
+Create C in two steps.
+
+First, from each warrant, derive a statement it implies: a statement α implied by your warrant and a statement β implied by the other agent's warrant, such that both follow from your warrant or the other agent's warrant.
+
+Second, create the rule C from which, together with your stance, both α and β follow.
+
+C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties. C takes into account the conditions of both warrants.
+
 C can be one of three kinds. If both warrants follow from C together with your stance, C is a collaboration. If one warrant follows but the other does not, C is a concession. If neither warrant follows, C is a compromise.
 
 Choose the kind you can achieve, in this order: collaboration, concession, compromise."""
@@ -227,6 +249,11 @@ PROPONENT_NO_REPEAT = "No two moves of the proponent in the same branch of the d
 PROPONENT_ROLE = (
     "You are the proponent of the argument that has been attacked. "
     "Your argument has to strictly defeat the attack."
+)
+# P の返答のときだけ、PROPONENT_ROLE の後ろ、PROPONENT_NO_REPEAT の前に足す（独自）。main の重複禁止の文と同じ形（議論全体）。繰り返さないと strictly defeat できないなら、返答できない（P&S: P は繰り返せない）。
+PROPONENT_NO_SAME_CONTENT = (
+    "Do not present an argument that has substantially the same content as one you have already presented. "
+    "If you cannot strictly defeat the attack without repeating one you have already presented, you cannot attack."
 )
 
 FINAL_ANSWER_USER_JUSTIFIED = (
@@ -314,9 +341,9 @@ def _dump(x: Any) -> str:
 
 
 def _attack_user(target: Any, as_proponent: bool) -> str:
-    """攻撃のユーザープロンプト。P の返答のときだけ、役割の文（独自）と、繰り返し禁止の文（P&S の原文）を、後ろに足す。"""
+    """攻撃のユーザープロンプト。P の返答のときだけ、役割の文（独自）、同じ内容の禁止（独自）、繰り返し禁止の文（P&S の原文）を、後ろに足す。"""
     user = ATTACK_USER.replace("{target}", _dump(target))
-    return user + "\n\n" + PROPONENT_ROLE + "\n\n" + PROPONENT_NO_REPEAT if as_proponent else user
+    return user + "\n\n" + "\n\n".join([PROPONENT_ROLE, PROPONENT_NO_SAME_CONTENT, PROPONENT_NO_REPEAT]) if as_proponent else user
 
 
 def _text(response: Any) -> str:
@@ -385,7 +412,7 @@ class DialecticalProtocol:
 
     async def _ask_integrate(self, role: str, mine: Any, theirs: Any) -> Any:
         user = INTEGRATE_USER.replace("{mine}", _dump(mine)).replace("{other}", _dump(theirs))
-        return await self.agents[role].structured(user, Rule, system=self._system(role))
+        return await self.agents[role].structured(user, IntegrationRule, system=self._system(role))
 
     async def _ask_main_from_rule(self, role: str, rule: Any) -> tuple[Any, Any]:
         return await self._ask_main(role, MAIN_ARGUMENT_FROM_RULE_USER.replace("{rule}", _dump(rule)))
@@ -439,8 +466,7 @@ class DialecticalProtocol:
             if not self.budget_left:
                 return await self._close()
             content, argument = await self._ask_main(turn)
-            self.turns += 1
-            if argument is None:
+            if argument is None:  # 出せない は move ではない。ターンに数えない
                 self._log(f"{turn}.main_argument → できない{_reason(content)}")
                 if all(self._last_main(role) is not None for role in (AG1, AG2)):
                     # 両者の main argument がある: 出せない側が、すぐ統合する。統合は main を作る前の準備で、終了条件は変えない
@@ -458,6 +484,7 @@ class DialecticalProtocol:
                 turn = other(turn)
                 continue
             failed_in_a_row = 0
+            self.turns += 1  # ターン = 対話の move（履歴に入った main と攻撃）。P&S
             index = self._record(turn, content, "main", argument, phase="main", proponent=turn)
             self._log(f"{turn}.main_argument → main_argument（履歴 {index}）")
             status = await self._decide_status(argument, turn, main_index=index)
@@ -469,7 +496,7 @@ class DialecticalProtocol:
             turn = other(turn)
 
     async def _decide_status(self, main: Any, proposer: str, used: int = 1, main_index: int | None = None) -> str:
-        """used: この主張がすでに使ったターン（main_argument() の1回。統合から出した主張は 0）。"""
+        """used: この主張がすでに使ったターン（main の 1 回。統合から出した主張は 0）。ターンは、履歴に入った move だけ数える。"""
         opponent = other(proposer)
         chain: list[Any] = [main]
         chain_index: list[int | None] = [main_index]  # chain の各 argument の、履歴の番号
@@ -483,9 +510,7 @@ class DialecticalProtocol:
                 self._log(f"  この主張の上限（{thread_limit}）に到達 → defensible")
                 return DEFENSIBLE
             content, argument = await self._ask_attack(mover, chain[-1], as_proponent=(mover == proposer))
-            self.turns += 1
-            used += 1
-            if argument is None:
+            if argument is None:  # 攻撃できない は move ではない。ターンに数えない
                 self._log(f"  {mover}.attack → できない（鎖の長さ {len(chain)}）{_reason(content)}")
                 if mover == opponent:
                     if len(chain) == 1:
@@ -500,7 +525,7 @@ class DialecticalProtocol:
             defeat = await self._defeats(argument, target, rebut)
             ok = defeat if mover == opponent else (defeat and not await self._defeated_back(argument, target, rebut))
             if not ok:
-                # 求められる関係（O は defeat、P は strictly defeat）を満たさない攻撃は、履歴に入れない。ログの invalid_attempts にだけ残す（分析用）。
+                # 求められる関係（O は defeat、P は strictly defeat）を満たさない攻撃は、履歴に入れない（move ではないので、ターンに数えない）。ログの invalid_attempts にだけ残す（分析用）。
                 reason = "strictly defeat でない" if mover == proposer else "defeat でない"
                 self._log(f"  {mover}.attack({kind}) → 履歴に入れない（{reason}）")
                 self.invalid_attempts.append(
@@ -522,6 +547,8 @@ class DialecticalProtocol:
                 chain, chain_index = [main], [main_index]  # O は M への別の攻撃を探す
                 self._log("  → O は M への別の攻撃を探す")
                 continue
+            self.turns += 1
+            used += 1
             index = self._record(
                 mover,
                 content,

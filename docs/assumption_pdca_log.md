@@ -351,3 +351,52 @@ strategy は判定に使わない。trace と invalid_attempts に残す。O の
 変更（プロンプトではなく、run() の流れ）: 両者に main があるときの cannot_argue → 統合 → 統合の main を評価（justified なら終了）→ 相手の手番で、次の main を求める。統合から main を作れなかったときは、「出せなかった連続」に数える（2 回続けば終了）。上限到達のときの統合（評価しない）は、これまでどおり、最後に 1 回だけ。
 ・architecture.md の run() と統合の擬似コード、テスト（S5b）を更新した。
 効果: 未確認。
+
+## 追記: P の返答に、同じ内容の禁止の文を足した（2026-11-25、ユーザー承認）
+きっかけ: 200006 の artificial_intelligence で、main 0 の枝の P（ag1）が、返答（履歴 4・6・8）で、同じ結論・同じ weak を繰り返した（履歴 6 と 8 の最後の結論は一字一句同じ、4 と 6 の最初の 2 つの結論は BGE-M3 で 0.98）。同じ枝の P の返答同士の類似度は、平均 0.90（n=4）で、別の枝の main 同士（0.78）より高い。P の返答には、P&S の原文（same branch、same content）しか入っておらず、「same」が厳密に読まれている。
+変更【独自】: P の返答のときだけ、PROPONENT_ROLE の後ろ、P&S の原文の前に、次の 1 文を足した。main の重複禁止の文と同じ形（議論全体）。O の攻撃には足さない。architecture.md、テストも同じ。
+「Do not present an argument that has substantially the same content as one you have already presented.」
+・P&S の原文（同じ枝）は、そのまま残した（範囲は、足した文のほうが広い。矛盾しない）。
+・戻すときは、この 1 文を外す。
+効果: 未確認。同じ枝の P の返答同士の類似度（BGE-M3）、P の返答が重複する枝の数を見る。
+
+## 追記: P の返答の同じ内容の禁止を、「返答できない」につなげた（2026-11-25、ユーザー承認）
+きっかけ: 201722 の artificial_intelligence 履歴 16 で、P（ag2）が、前の返答（履歴 14）と実質同じ返答を出した。後から聞くと、エージェントは「実質的に同じ」と認め、理由を「この結論（相手の weak）を導ける材料が、経済的な害しかない」と答えた。「strictly defeat しなければならない」と「同じ内容を出すな」が、材料が 1 つのとき両立せず、strictly defeat を優先して繰り返した。繰り返すしかないとき、返答できない、とはどこにも書いていなかった。ユーザーの方針: 繰り返さないといけないなら、そもそも反論できないとするのが妥当（P&S Definition 4.5 条件 2: P は繰り返せない。動けない側が負ける）。
+変更【独自】: PROPONENT_NO_SAME_CONTENT の後ろに、次の 1 文を足した（main の「…you cannot argue.」と同じ形。「you cannot attack」は ATTACK_USER の既存の言い方）。architecture.md、テストも同じ。
+「If you cannot strictly defeat the attack without repeating one you have already presented, you cannot attack.」
+・P が cannot attack を返すと、その場で overruled（実装は変えていない）。
+・戻すときは、この 1 文を外す。
+効果: 未確認。同じ枝の P の返答同士の類似度（BGE-M3）、P が返答できない回数、overruled の数を見る。
+
+## 追記: ターンを、対話の move だけで数えるようにした（2026-11-25、ユーザー決定）
+きっかけ: 203512 で、P が繰り返しの代わりに「返答できない」を選ぶようになり（17 回）、上限 20 ターンの run でも、木のノード（move）は 15 程度だった。ターンは LLM の呼び出し回数で数えていて、「出せない」「攻撃できない」と弾かれた攻撃も 1 ターンだった。正しく「返答できない」と答えるほど、上限に早く着く。
+変更（プロンプトではなく、数え方）: ターン = 履歴に入った move（main と攻撃）の数（P&S: 対話は move の列）。「出せない」「攻撃できない」、弾かれた攻撃（invalid_attempts）は、数えない。1 つの主張の上限（上限 // 2）の「使ったターン」も同じ。統合から作った main は、これまでどおり数えない。architecture.md、テスト（ターン数の期待値、S6 の上限）も更新。
+・終わることの確認: 攻撃できないと枝が終わり（O は M への別の攻撃を 1 回探す。それもできなければ justified）、main を出せないと統合か終了になるので、数えない呼び出しだけが続くことはない。
+・過去の実験のターン数（呼び出し回数）とは、直接比べられない。
+効果: 未確認。
+
+## 追記: 統合の指示に「特殊化 → 一般化」の 2 段階を足し、統合の rule のスキーマを分けた（2026-11-25、ユーザー承認）
+きっかけ: 統合の rule の前提に、両方の warrant の結論（対立する 2 つ）が入るものが、直近 5 つの実験で 27 / 38 件。そこから作る main の鎖に、矛盾した結論が並び、統合から作った main は、ほとんど overruled になった。INTEGRATE_USER は、定義の文を並べただけで、C の作り方がなかった。文献（Kido & Kurihara 2009 §3、アルゴリズム 1）の C は、各 warrant の特殊化（α、β）から、{C} ∪ Γ ⊨ α と {C} ∪ Γ ⊨ β を満たすように作る。また、統合の rule は、論証の鎖の外で作るので、strong に「前の rule の結論」という制約は当てはまらない（ユーザー指摘）。
+変更【独自、文献の言い直し】:
+1. INTEGRATE_USER の、衝突の解き方の文（Kido §3.2、既存）の後ろ、3 種類の定義の前に、次の 3 段落を足した。
+「Create C in two steps.」
+「First, from each warrant, derive a statement it implies: a statement α implied by your warrant and a statement β implied by the other agent's warrant, such that both follow from your warrant or the other agent's warrant.」（Kido §3.2 Specialization: A |= α、B |= β、α も β も A ∨ B から導かれる）
+「Second, create the rule C from which, together with your stance, both α and β follow.」（Kido §3.1 Algorithm 1 line 9: {C} ∪ Γ |= α, {C} ∪ Γ |= β）
+2. 統合の出力を、`Rule` から `IntegrationRule`（`IntegrationAntecedent`）に変えた。項目は同じ。strong_statements の説明から、「Each of them must be the consequent of an earlier rule in the argument.」の 1 文だけを外した。
+・architecture.md、テスト（統合の呼び出しのスキーマ、プロンプトの順序、説明の違い）も更新した。
+・戻すときは、3 段落を外し、スキーマを `Rule` に戻す。
+効果: 未確認。統合の rule の前提に、両方の warrant の結論が入る割合（今回 27/38）、統合から作った main の矛盾、統合の main の地位を見る。
+
+## 追記: 統合の指示に、「C は一般的な rule」の 1 段落を足した（2026-11-25、ユーザー承認）
+きっかけ: カメラの例（camera_logic、Kido §6）で、統合だけを 5 回試した。c を買う main ができたのは 1/5 で、その 1 回も、C が「c は camera、user-friendly、battery が長い → We should buy c」と、個別の実体（c）を含んでいた。ほかの回も、C が「We should buy a camera」「We should buy a or b」「We should buy both a and b」だった。文献の C（Example 6 の E）は、変数 x で書かれ、性質の組だけを言う一般的な rule で、c への当てはめは、main を作る段階（Arg51）で行う。実装は、入力の warrant が個別の実体の文（a、b）、Rule スキーマに変数がなく、指示にも、一般的に書くという指定がない。
+変更【独自、文献の言い直し】: INTEGRATE_USER の「Second, …」の後ろ、3 種類の定義の前に、次の 1 段落を足した。architecture.md、テストも同じ。
+「C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties.」
+・戻すときは、この 1 段落を外す。
+効果: 未確認。camera_logic の統合だけの試験（test_integration_camera.py）で、C が実体を含まない割合と、c を買う main ができた割合を見る。
+
+## 追記: 統合の指示に、「C は双方の warrant の条件を入れる」の 1 文を足した（2026-11-26、ユーザー承認）
+きっかけ: カメラの例の統合だけの試験で、C が ag1 側の前提だけ、または「something は camera」のような自明な rule になる回があった。ユーザーの基準は、c を導けることを正解にせず、C に双方の価値観が入っていること（全部のせでもよい）。
+変更【独自】: 「C is a general rule: …」の段落の末尾に、次の 1 文を足した。architecture.md、テストも同じ。
+「C takes into account the conditions of both warrants.」
+・戻すときは、この 1 文を外す。
+効果: 未確認。test_integration_camera.py の合格（実体なし ∧ 双方の価値観 ∧ 鎖が正しい）の割合を見る。

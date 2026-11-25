@@ -95,6 +95,11 @@ P の返答（自分の main を守る側の攻撃）のときだけ、攻撃の
 You are the proponent of the argument that has been attacked. Your argument has to strictly defeat the attack.
 ```
 
+その後ろに、次の2文（独自。main の重複禁止の文と同じ形。議論全体で、同じ内容の返答を禁じ、繰り返さないと strictly defeat できないなら、返答できないとする）を足す。
+```text
+Do not present an argument that has substantially the same content as one you have already presented. If you cannot strictly defeat the attack without repeating one you have already presented, you cannot attack.
+```
+
 その後ろに、次の1文（P&S p.47、loop checker。原文のまま）を足す。システムプロンプトには、入れない。履歴に、branch の番号は、振らない。
 ```text
 No two moves of the proponent in the same branch of the dialogue may have the same content.
@@ -118,7 +123,16 @@ class Phase1(BaseModel):
     )
 ```
 
-integrate() の出力は Rule（既存のスキーマ）。「統合できない」の出口は置かない。
+integrate() の出力は IntegrationRule（独自）。Rule と同じ項目（antecedent と consequent）で、strong_statements の説明から、「Each of them must be the consequent of an earlier rule in the argument.」の 1 文だけを外す（C は論証の鎖の外で作るので、前の rule がない）。「統合できない」の出口は置かない。
+```python
+class IntegrationAntecedent(BaseModel):
+    strong_statements: list[str] = Field(description="List the statements saying that something is the case or that it definitely is not the case.")
+    weak_statements: list[str]  # Antecedent と同じ説明
+
+class IntegrationRule(BaseModel):
+    antecedent: IntegrationAntecedent  # 「Write the premises of the rule.」
+    consequent: str                    # Rule と同じ説明
+```
 warrant は Argument の最後の rule（機械的に取る）:
 ```python
     def warrant(self) -> Rule:
@@ -187,7 +201,7 @@ Your main argument is subject to debate. If a rule holds only unless something c
 ```
 
 - integrate()
-  Rule を出力する。入力は、両者の warrant と自身のスタンス
+  IntegrationRule を出力する。入力は、両者の warrant と自身のスタンス
   出せない場合（CannotArgue）に、履歴に両者の main argument があれば呼ぶ
 
 プロンプト
@@ -203,6 +217,14 @@ The other agent's warrant:
 {相手の warrant}
 
 When you face a conflict, you try to search for a solution that takes into account your intentions as much as possible and does not take into account unintentional considerations. Further, if you and the other agent show willingness to compromise, you meet each other halfway.
+
+Create C in two steps.
+
+First, from each warrant, derive a statement it implies: a statement α implied by your warrant and a statement β implied by the other agent's warrant, such that both follow from your warrant or the other agent's warrant.
+
+Second, create the rule C from which, together with your stance, both α and β follow.
+
+C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties. C takes into account the conditions of both warrants.
 
 C can be one of three kinds. If both warrants follow from C together with your stance, C is a collaboration. If one warrant follows but the other does not, C is a concession. If neither warrant follows, C is a compromise.
 
@@ -278,9 +300,10 @@ def undercuts(x: Argument, y: Argument) -> bool:
 
 用語
 
-- ターン: main_argument() と attack() の1回の呼び出し。上限（max_dialogue_turns）は、この合計で数える。
+- ターン: 対話の move（履歴に入った main argument と攻撃）の数（P&S: 対話は move の列）。上限（max_dialogue_turns）は、この合計で数える。
+  「出せない」「攻撃できない」と答えた呼び出しと、弾かれた攻撃（invalid_attempts）は、move ではないので、数えない（2026-11-25、ユーザー決定）。
   上限の確認は、呼び出しの前に行う（許された最後の呼び出しの結果は、使う）。
-- 1つの主張が使えるターン: 上限の半分（上限 // 2）。1つの主張 = 主張を出した main_argument() と、その地位が決まるまでの attack()。
+- 1つの主張が使えるターン: 上限の半分（上限 // 2）。1つの主張 = 主張の main と、その地位が決まるまでの、履歴に入った攻撃。
   半分に達したら、その主張は defensible で打ち切り、相手の主張の番に移る（1つの鎖が上限を使い切って、相手の主張の番が来ないのを防ぐ）。
   統合から出した主張は、main_argument_from_rule() を数えないので、attack() だけを数える。
   integrate()、main_argument_from_rule()、final_answer() は、数えない。
@@ -322,11 +345,11 @@ run():
         手番 = 相手(手番)
 
 地位を決める(M, P):      # M は P の main argument。O = 相手(P)
-    鎖 = [M]; 使ったターン = 1      # M を出した main_argument() の1回（統合から出した M は 0）
+    鎖 = [M]; 使ったターン = 1      # M の 1 回（統合から出した M は 0）
     while true:
         動く側 = O if len(鎖) が奇数 else P
         if 上限到達 or 使ったターン >= 上限 // 2: return "defensible"
-        X = attack(動く側, 鎖[-1]); 使ったターン += 1
+        X = attack(動く側, 鎖[-1])        # 使ったターン・ターン数は、X が履歴に入ったときだけ +1
         if X != "できない" and X が求められる関係を満たさない:
             invalid_attempts に残す（履歴には入れない）; X = "できない"相当
         if X == "できない":

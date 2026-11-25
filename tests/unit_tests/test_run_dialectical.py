@@ -84,7 +84,7 @@ def test_log_is_saved_under_experiment_turns_raw_dialogue(tmp_path):
             "status": "justified",
         }
     ]
-    assert log["consensus_reached"] is True and log["integrated_rules"] == [] and log["metrics"]["total_dialogue_turns"] == 2
+    assert log["consensus_reached"] is True and log["integrated_rules"] == [] and log["metrics"]["total_dialogue_turns"] == 1
     assert "error" not in log
 
 
