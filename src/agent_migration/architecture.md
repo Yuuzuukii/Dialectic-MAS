@@ -164,7 +164,7 @@ In phase 1, you and the other agent make your main arguments whose conclusions a
 
 In each phase, you make arguments from your own theory. If you cannot make an argument from your own theory, you do not make one.
 
-In phase 1, if you can make no argument not yet presented, then you create new strict rules by applying the proposed reasoning method and make new main arguments based on it.
+In phase 1, if you can make no argument not yet presented, you say that you cannot argue. You are then asked to create a new strict rule by applying the proposed reasoning method, and to make a new main argument based on it.
 
 An argument X defeats an argument Y in two cases: when X undercuts Y, or when X rebuts Y and Y does not undercut X.
 

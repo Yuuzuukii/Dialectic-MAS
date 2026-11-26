@@ -400,3 +400,13 @@ strategy は判定に使わない。trace と invalid_attempts に残す。O の
 「C takes into account the conditions of both warrants.」
 ・戻すときは、この 1 文を外す。
 効果: 未確認。test_integration_camera.py の合格（実体なし ∧ 双方の価値観 ∧ 鎖が正しい）の割合を見る。
+
+## 追記: PHASES の「新しい rule を作る」の文を、「出せないと答える → 統合を頼まれる」に変えた（2026-11-26、ユーザー承認）
+きっかけ: camera_logic の通しの実験（014710）で、c を買う main が 5/5 で justified になったが、4/5 は統合を通っていない。ag1 が、通常の main の中で、theory にない rule（camera、長い battery、user-friendly → buy c）を、その場で作っていた。本人に聞くと、「theory に根拠のない rule だった。『新しい論証がないときは、新しい rule を作る』という指示を、誤って適用した」と答えた（3 問とも同じ）。原因は、PHASES の文（Kido §5 の「agents … they create new strict rules」の主語を、「you」に置き換えたもの）が、全部の呼び出しに入り、通常の main の呼び出しでも「その場で rule を作ってよい」と読めること。
+変更【独自、文献の言い直し】: PHASES の次の 1 文を、
+「In phase 1, if you can make no argument not yet presented, then you create new strict rules by applying the proposed reasoning method and make new main arguments based on it.」
+次の 2 文に置き換えた。architecture.md も同じ。
+「In phase 1, if you can make no argument not yet presented, you say that you cannot argue. You are then asked to create a new strict rule by applying the proposed reasoning method, and to make a new main argument based on it.」
+・後半（reasoning method、new main argument）は、元の文のまま残した。
+・戻すときは、元の 1 文に戻す。
+効果: 未確認。camera_logic で、統合を通らずに c の main が出る run の数、統合の C から作った main の数を見る。

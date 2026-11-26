@@ -166,7 +166,8 @@ PHASES = (
     "In phase 2, you make arguments defeating the other agent's arguments.\n\n"
     "In each phase, you make arguments from your own theory. "
     "If you cannot make an argument from your own theory, you do not make one.\n\n"
-    "In phase 1, if you can make no argument not yet presented, then you create new strict rules by applying the proposed reasoning method and make new main arguments based on it.\n\n"
+    # 文献（Kido §5）の主語は agents / they。「you create new strict rules」だと、統合の呼び出しの外で、その場で rule を作ってよいと読める（独自）。
+    "In phase 1, if you can make no argument not yet presented, you say that you cannot argue. You are then asked to create a new strict rule by applying the proposed reasoning method, and to make a new main argument based on it.\n\n"
     # Kido 定義4（A1 is empty and A2 is incoherent の節は省く: empty / incoherent を説明していないため）。
     # 変数名は、agent 1 / agent 2 と紛れないよう、A1 / A2 を X / Y にした（独自。defeat と strictly defeat は、続けて並べる）。
     "An argument X defeats an argument Y in two cases: when X undercuts Y, or when X rebuts Y and Y does not undercut X.\n\n"
