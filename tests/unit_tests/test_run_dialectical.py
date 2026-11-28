@@ -24,6 +24,9 @@ from src.agent_migration.argumentation.dialectical import (
 from src.agent_migration.argumentation.free_debate import DebateTurn, FreeDebate
 from src.agent_migration.argumentation.mad import MAD
 from src.agent_migration.argumentation.no_schema import NoSchemaProtocol
+from src.agent_migration.argumentation.select_integration import (
+    SelectIntegrationProtocol,
+)
 
 TOPIC = {"question": "Q?", "agent1_stance": "S1", "agent2_stance": "S2"}
 
@@ -113,6 +116,10 @@ def test_protocol_selection_and_topic_resolution() -> None:
     assert rd.make_protocol("mad_synthesis", TOPIC, 3, a).use_synthesis is True  # type: ignore[attr-defined]
     with pytest.raises(ValueError):
         rd.make_protocol("nope", TOPIC, 3, a)
+    assert type(rd.make_protocol("schema", TOPIC, 3, a, "select")) is SelectIntegrationProtocol
+    assert rd.parse_args(["x"]).integration == "rule"
+    with pytest.raises(SystemExit):
+        asyncio.run(rd.main(["Education", "--methods", "schema,mad", "--integration", "select", "--dry-run"]))
     assert len(rd.resolve_topics("all")) > 90
     assert rd.resolve_topics("datasets/Education/free_college.json")[0].stem == "free_college"
 

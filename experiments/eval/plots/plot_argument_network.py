@@ -355,7 +355,9 @@ def _integration_nodes(
             if m.get("kind") == "main"
             for role in [str(m.get("role", "")).upper()]
         }
-        consequent = str(rule.get("consequent", ""))
+        # 選択式の統合は、候補の rule の一覧（rules）を持つ。見出しには、最初の候補の結論を出す
+        first = (rule.get("rules") or [rule])[0]
+        consequent = str(first.get("consequent", ""))
         node_id = f"integrate-{j}"
         # 上限到達のときの統合は、trace に「上限到達・未統合」が残り、最後の統合になる。それ以外は、議論の途中
         at_limit = any("上限到達・未統合" in str(t) for t in log.get("trace") or []) and j == last_integrate

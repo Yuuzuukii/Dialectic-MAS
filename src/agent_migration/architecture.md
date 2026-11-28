@@ -461,3 +461,42 @@ integrate() の出力は、文章（新しい rule）。main_argument_from_rule(
 - free_debate、mad_synthesis: 今の統合（各陣営の最後の発言を warrant として、integrate() → main_argument_from_rule()、評価しない）→ 今の final_answer()（justified なしのほう）。
 - mad: 議論に参加しない judge が、議論全体から最終回答を書く（既存の MAD_JUDGE の文）。統合はしない。judge は、議論の書き手と同じモデル（既存と同じ）。
 - 履歴の発言は kind = "turn"（地位は付けない）。
+
+## 選択式の統合（`--integration select`。独自。argumentation/select_integration.py）
+
+既定（`rule`）は、上の統合のまま。`select` は、統合と「統合の後の main」の呼び出しだけを差し替える。両者の warrant の結論が同じ向きの争点（カメラの例）だけを対象にし、賛否を問う争点には対応していない。
+
+1. 統合: 両者の warrant を見せる（相手の warrant の strong には番号を付ける）。出力は Selection（shared_conditions、conclusion、accepted の一覧（number、condition、reason）、meaning の一覧）。
+2. コードが候補の rule を組み立てる: 共通の条件 + 受け入れる条件 1 つ + 自分の条件の意味 1 つ ⇒ 結論（すべての組。weak は空）。受け入れる条件が共通の条件と同じ文なら、除く。
+3. 履歴には、候補の rule の一覧（rules）だけを入れる。選んだ条件と理由は、trace に残す。
+4. 統合の後の main: 候補の一覧を渡し、1 つを使って main を作らせる。出力は premises と warrant。候補がないときは、呼ばずに「出せない」とする。
+
+統合のプロンプト
+```text
+Now it is phase 1.
+
+You can make no argument not yet presented. Create a new strict rule C from the two warrants.
+
+Your warrant:
+{mine}
+
+The other agent's warrant:
+{other}
+
+When you face a conflict, you try to search for a solution that takes into account your intentions as much as possible and does not take into account unintentional considerations. Further, if you and the other agent show willingness to compromise, you meet each other halfway.
+
+Choose the conditions of the other agent's warrant that you can accept, and state what your own conditions mean according to your stance.
+```
+
+統合の後の main のプロンプト（最後の 2 文は、main の重複禁止の文と同じ）
+```text
+Now it is phase 1.
+
+You created these new strict rules by applying the proposed reasoning method:
+{rules}
+
+Based on one of them, make your new main argument whose warrant is a specific instance of that rule and whose conclusions give a specific answer to the issue.
+
+Do not present a main argument that has substantially the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
+```
+

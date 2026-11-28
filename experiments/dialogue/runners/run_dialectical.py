@@ -42,8 +42,11 @@ from src.agent_migration.argumentation.dialectical import Argument, DialecticalP
 from src.agent_migration.argumentation.free_debate import FreeDebate  # noqa: E402
 from src.agent_migration.argumentation.mad import MAD  # noqa: E402
 from src.agent_migration.argumentation.no_schema import NoSchemaProtocol  # noqa: E402
+from src.agent_migration.argumentation.select_integration import SelectIntegrationProtocol  # noqa: E402
 
 METHODS = ("schema", "no_schema", "free_debate", "mad", "mad_synthesis")
+# schema 版の統合のしかた。rule: rule を 1 本作らせる / select: 受け入れる条件を選ばせ、コードが候補を組み立てる（カメラの例のみ）
+INTEGRATIONS = ("rule", "select")
 
 
 @dataclass
@@ -93,7 +96,7 @@ def build_agents(model: str | None, judge_model: str | None) -> Agents:
     )
 
 
-def make_protocol(method: str, topic: dict[str, Any], max_turns: int, agents: Agents) -> DialecticalProtocol:
+def make_protocol(method: str, topic: dict[str, Any], max_turns: int, agents: Agents, integration: str = "rule") -> DialecticalProtocol:
     kwargs: dict[str, Any] = dict(
         issue=topic["question"],
         theory1=topic["agent1_stance"],
@@ -101,7 +104,8 @@ def make_protocol(method: str, topic: dict[str, Any], max_turns: int, agents: Ag
         max_turns=max_turns,
     )
     if method == "schema":
-        return DialecticalProtocol(agents.ag1, agents.ag2, **kwargs)
+        cls = SelectIntegrationProtocol if integration == "select" else DialecticalProtocol
+        return cls(agents.ag1, agents.ag2, **kwargs)
     if method == "no_schema":
         return NoSchemaProtocol(agents.ag1, agents.ag2, judge=agents.helper, **kwargs)
     if method == "free_debate":
@@ -166,10 +170,11 @@ async def run_one(
     output_root: Path,
     run_index: int | None,
     agents: Agents,
+    integration: str = "rule",
 ) -> Path:
     """1トピック・1回の議論を行い、ログを保存する。途中で例外が出ても、そこまでの履歴を保存する。"""
     topic_path, topic = load_topic(topic_file)
-    protocol = make_protocol(method, topic, max_turns, agents)
+    protocol = make_protocol(method, topic, max_turns, agents, integration)
     start = time.perf_counter()
     error: str | None = None
     result = None
@@ -183,6 +188,7 @@ async def run_one(
     usage = usage_summary(agents.trackers)
     log: dict[str, Any] = {
         "method": method,
+        "integration": integration,
         "question": topic["question"],
         "agent1_stance": topic["agent1_stance"],
         "agent2_stance": topic["agent2_stance"],
@@ -227,6 +233,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--methods", default="schema,no_schema", help=f"',' 区切り（{' / '.join(METHODS)}）")
     parser.add_argument("--turns", type=int, nargs="+", default=[10], help="max_dialogue_turns（複数指定可。ターン数ごとに turns<N>/ に保存）")
     parser.add_argument("--runs", type=int, default=1, help="条件ごとの実行回数")
+    parser.add_argument("--integration", choices=INTEGRATIONS, default="rule", help="schema 版の統合のしかた（select はカメラの例のみ。--methods schema と一緒に使う）")
     parser.add_argument("--run-start", type=int, default=1, help="run 番号の開始値（欠けた run だけを足すとき用）")
     parser.add_argument("--experiment-dir", type=Path, default=None, help="既存の実験フォルダに追加で保存する。未指定なら logs/experiment_<開始時刻> を新しく作る")
     parser.add_argument("--concurrency", type=int, default=8, help="同時に実行する run 数の上限（API のレート制限対策）")
@@ -242,6 +249,8 @@ async def main(argv: list[str] | None = None) -> list[Path]:
     unknown = [m for m in methods if m not in METHODS]
     if unknown:
         raise SystemExit(f"未知の手法: {unknown}（{', '.join(METHODS)}）")
+    if args.integration != "rule" and methods != ["schema"]:
+        raise SystemExit("--integration select は、--methods schema だけで使う")
     topics: list[Path] = []
     for target in args.targets:
         for topic in resolve_topics(target):
@@ -257,7 +266,7 @@ async def main(argv: list[str] | None = None) -> list[Path]:
         for method in methods
         for index in range(args.run_start, args.run_start + args.runs)
     ]
-    print(f"[plan] methods={methods} topics={len(topics)} turns={args.turns} runs={args.runs} → {len(jobs)} 回（同時 {args.concurrency}）", flush=True)  # noqa: T201
+    print(f"[plan] methods={methods} topics={len(topics)} turns={args.turns} runs={args.runs} → {len(jobs)} 回（同時 {args.concurrency}、統合 {args.integration}）", flush=True)  # noqa: T201
     print(f"[plan] 保存先: {root}/turns<N>/raw_dialogue/<カテゴリ>/<トピック>/", flush=True)  # noqa: T201
     if args.dry_run:
         for t in topics[:5]:
@@ -270,7 +279,7 @@ async def main(argv: list[str] | None = None) -> list[Path]:
     async def limited(method: str, topic: Path, turns: int, index: int) -> Path:
         async with semaphore:
             agents = build_agents(args.model, args.judge_model)
-            return await run_one(method, topic, turns, root, index if args.runs > 1 else None, agents)
+            return await run_one(method, topic, turns, root, index if args.runs > 1 else None, agents, args.integration)
 
     results = await asyncio.gather(*(limited(*job) for job in jobs), return_exceptions=True)
     saved = [r for r in results if isinstance(r, Path)]
