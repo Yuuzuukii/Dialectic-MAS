@@ -18,23 +18,60 @@ from tests.unit_tests.test_protocol_flow import (
 )
 
 
-def selection(accepted, meaning):
+def selection(from_mine, from_other, my_meaning=("is user-friendly",), other_meaning=()):
     return S.Selection(
         shared_conditions=["is a camera"],
         conclusion="we should buy it",
-        accepted=[S.Accepted(number=n, condition=c, reason="why") for n, c in accepted],
-        meaning=meaning,
+        my_meaning=list(my_meaning),
+        other_meaning=list(other_meaning),
+        from_mine=list(from_mine),
+        from_other=list(from_other),
     )
 
 
-def test_assemble_makes_all_pairs_and_drops_shared_conditions():
-    rules = S.assemble(selection([(1, "is a camera"), (3, "has long battery life"), (2, "has high image quality")], ["is user-friendly"]))
-    assert [r.antecedent.strong_statements for r in rules] == [
-        ["is a camera", "has long battery life", "is user-friendly"],
-        ["is a camera", "has high image quality", "is user-friendly"],
+MINE = ["a is a camera", "a is compact"]
+OTHER = ["b is a camera", "b has long battery life", "b has high image quality"]
+
+
+def strong(rules):
+    return [r.antecedent.strong_statements for r in rules]
+
+
+def test_assemble_pairs_one_statement_from_each_side():
+    rules = S.assemble(selection(["is user-friendly"], ["has long battery life", "has high image quality"]), MINE, OTHER)
+    assert strong(rules) == [
+        ["is a camera", "is user-friendly", "has long battery life"],
+        ["is a camera", "is user-friendly", "has high image quality"],
     ]
     assert all(r.consequent == "we should buy it" and r.antecedent.weak_statements == [] for r in rules)
-    assert S.assemble(selection([(1, "is a camera")], ["is user-friendly"])) == []
+
+
+def test_either_side_can_use_a_meaning_or_a_condition():
+    sel = S.Selection(
+        shared_conditions=[], conclusion="we should eat it", my_meaning=["It is curry."], other_meaning=["is noodles"],
+        from_mine=["is curry"], from_other=["It is noodles.", "is Chinese noodles"],
+    )
+    rules = S.assemble(sel, ["a is curry rice"], ["b is Chinese noodles"])
+    assert strong(rules) == [["is curry", "It is noodles."], ["is curry", "is Chinese noodles"]]
+
+
+def test_shared_conditions_must_be_in_both_warrants():
+    sel = S.Selection(
+        shared_conditions=["is a dish", "is curry rice", "It is a menu."], conclusion="we should eat it",
+        my_meaning=["is curry"], other_meaning=["is noodles"], from_mine=["is curry"], from_other=["is noodles"],
+    )
+    mine, other = ["a is a menu", "a is curry rice"], ["b is a menu", "b is Chinese noodles"]
+    assert S.in_both(sel.shared_conditions, mine, other) == ["It is a menu."]
+    assert strong(S.assemble(sel, mine, other)) == [["It is a menu.", "is curry", "is noodles"]]
+
+
+def test_statements_that_are_neither_a_condition_nor_a_meaning_are_dropped():
+    rules = S.assemble(selection(["is user-friendly", "is cheap"], ["has long battery life", "is spicy"]), MINE, OTHER)
+    assert strong(rules) == [["is a camera", "is user-friendly", "has long battery life"]]
+    # 相手の条件は自分の側としては使えない。長い文の末尾だけの一致は、条件とみなさない
+    assert S.assemble(selection(["has long battery life"], ["has long battery life"]), MINE, OTHER) == []
+    assert S.grounded(["is compact"], ["it is definitely not the case that a is compact"], []) == []
+    assert S.assemble(selection([], ["has long battery life"]), MINE, OTHER) == []
 
 
 class SelectAgent(FakeAgent):
@@ -69,7 +106,7 @@ def run(ag1, ag2):
 
 def test_integration_builds_candidates_and_the_main_is_made_from_them():
     ag1 = SelectAgent(
-        selections=[selection([(1, "has long battery life")], ["is user-friendly"])],
+        selections=[selection(["is user-friendly", "is cheap"], ["is a camera"])],
         main=[main(camera("a")), CANNOT_ARGUE],
         attack=[CANNOT_ATTACK, rebut(camera("x"))],
         from_rule=[main(camera("c"))],
@@ -78,20 +115,20 @@ def test_integration_builds_candidates_and_the_main_is_made_from_them():
     p, r = run(ag1, ag2)
     kinds = [m.kind for m in r.history]
     i = kinds.index("integrate")
-    assert r.history[i].content.rules[0].antecedent.strong_statements == ["is a camera", "has long battery life", "is user-friendly"]
+    assert r.history[i].content.rules[0].antecedent.strong_statements == ["is a camera", "is user-friendly"]
     assert r.history[i + 1].argument == camera("c") and r.statuses[i + 1] == "justified"
     select_call = next(c for c in ag1.calls if c["schema"] is S.Selection)
-    assert '"1. b is a camera"' in select_call["prompt"] and "a is a camera" in select_call["prompt"]
-    assert "Choose the conditions of the other agent's warrant that you can accept" in select_call["prompt"]
+    assert "b is a camera" in select_call["prompt"] and "a is a camera" in select_call["prompt"]
+    assert "choose what the new rule should require from each side" in select_call["prompt"]
     from_call = next(c for c in ag1.calls if c["schema"] is S.Phase1FromRule)
-    assert "has long battery life" in from_call["prompt"] and "Do not present a main argument that has substantially the same content" in from_call["prompt"]
-    # 選んだ理由は trace に残し、エージェントに見せる履歴には入れない
-    assert any("理由: why" in t for t in p.trace) and "why" not in from_call["system"]
+    assert "is user-friendly" in from_call["prompt"] and "Do not present a main argument that has substantially the same content" in from_call["prompt"]
+    # 意味と除外した文は trace に残し、エージェントに見せる履歴には入れない
+    assert any("除外 ['is cheap']" in t for t in p.trace) and "is cheap" not in from_call["system"]
     assert json.loads(p._history_json())[i]["content"]["rules"]
 
 
 def test_no_candidate_means_no_main_and_no_extra_call():
-    ag1 = SelectAgent(selections=[selection([(1, "is a camera")], ["is user-friendly"])], main=[main(camera("a"))])
+    ag1 = SelectAgent(selections=[selection(["is user-friendly"], [])], main=[main(camera("a"))])
     ag2 = SelectAgent(main=[main(camera("b"))])
     p = S.SelectIntegrationProtocol(ag1, ag2, issue="ISSUE", theory1="T1", theory2="T2", max_turns=10)
     p._record(AG1, main(camera("a")), "main", camera("a"))

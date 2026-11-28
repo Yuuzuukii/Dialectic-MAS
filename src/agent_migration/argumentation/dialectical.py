@@ -181,8 +181,7 @@ PHASES = (
     "Argumentation consists of two phases.\n\n"
     "In phase 1, you and the other agent make your main arguments whose conclusions address the issue. "
     "In phase 2, you make arguments defeating the other agent's arguments.\n\n"
-    "In each phase, you make arguments from your own theory. "
-    "If you cannot make an argument from your own theory, you do not make one.\n\n"
+    "In each phase, you make arguments from your own theory.\n\n"
     # 文献（Kido §5）の主語は agents / they。「you create new strict rules」だと、統合の呼び出しの外で、その場で rule を作ってよいと読める（独自）。
     "In phase 1, if you can make no argument not yet presented, you say that you cannot argue. You are then asked to create a new strict rule by applying the proposed reasoning method, and to make a new main argument based on it.\n\n"
     # Kido 定義4（A1 is empty and A2 is incoherent の節は省く: empty / incoherent を説明していないため）。
@@ -206,7 +205,7 @@ PHASES = (
 MAIN_ARGUMENT_USER = """\
 Now it is phase 1.
 
-Make your main argument whose conclusions give a specific answer to the issue. Do not present a main argument that has substantially the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
+Make your main argument whose conclusions give a specific answer to the issue. If the issue asks what to choose, the conclusion of your main argument names what to choose. Saying what not to choose does not answer the issue. Do not present a main argument that has substantially the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
 
 Your main argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule."""
 

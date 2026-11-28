@@ -233,7 +233,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--methods", default="schema,no_schema", help=f"',' 区切り（{' / '.join(METHODS)}）")
     parser.add_argument("--turns", type=int, nargs="+", default=[10], help="max_dialogue_turns（複数指定可。ターン数ごとに turns<N>/ に保存）")
     parser.add_argument("--runs", type=int, default=1, help="条件ごとの実行回数")
-    parser.add_argument("--integration", choices=INTEGRATIONS, default="rule", help="schema 版の統合のしかた（select はカメラの例のみ。--methods schema と一緒に使う）")
+    parser.add_argument("--integration", choices=INTEGRATIONS, default="rule", help="schema 版の統合のしかた（select は両者の結論が同じ向きの争点のみ。--methods schema と一緒に使う）")
     parser.add_argument("--run-start", type=int, default=1, help="run 番号の開始値（欠けた run だけを足すとき用）")
     parser.add_argument("--experiment-dir", type=Path, default=None, help="既存の実験フォルダに追加で保存する。未指定なら logs/experiment_<開始時刻> を新しく作る")
     parser.add_argument("--concurrency", type=int, default=8, help="同時に実行する run 数の上限（API のレート制限対策）")

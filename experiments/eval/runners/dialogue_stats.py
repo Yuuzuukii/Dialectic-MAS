@@ -38,6 +38,7 @@ STATUSES = ("justified", "overruled", "defensible")
 REJECTED_KINDS = {"attack_rejected", "rebut_undercut_by_target"}  # 弾かれた攻撃も履歴に入れていた、以前のログ
 FILE_RE = re.compile(r"^(?:(\d+)_)?(schema|no_schema)_\d{8}_\d{6}_\d+\.json$")
 AT_LIMIT_TRACE = "上限到達・未統合"
+Group = tuple[list[dict[str, Any]], list[dict[str, Any]]]  # (木の行, 議論の行)
 
 
 def _unevaluated_index(log: dict[str, Any]) -> int | None:
@@ -217,9 +218,9 @@ def summarize(title: str, trees: list[dict[str, Any]], runs: list[dict[str, Any]
         mains.append([agent, sum(total), sum(normal), sum(integrated), _per_dialogue(total)])
         made = [r[f"{agent}_integrate_made"] for r in runs]
         failed = [r[f"{agent}_integrate_failed"] for r in runs]
-        count = [a + b for a, b in zip(made, failed)]
+        attempts = [a + b for a, b in zip(made, failed)]
         at_limit = sum(r[f"{agent}_integrate_at_limit"] for r in runs)
-        integrations.append([agent, sum(count), sum(made), sum(failed), at_limit, _per_dialogue(count)])
+        integrations.append([agent, sum(attempts), sum(made), sum(failed), at_limit, _per_dialogue(attempts)])
     main_table = _table(["agent", "main 合計", "通常", "統合から", "1 議論あたり 平均（最小〜最大）"], mains)
     integration_table = _table(
         ["agent", "統合 合計", "main を作れた", "作れなかった", "うち上限後", "1 議論あたり 平均（最小〜最大）"], integrations
@@ -242,9 +243,9 @@ def summarize(title: str, trees: list[dict[str, Any]], runs: list[dict[str, Any]
     )
 
 
-def collect(turns_dir: Path) -> tuple[dict[tuple[str, str], tuple[list[dict], list[dict]]], list[str]]:
+def collect(turns_dir: Path) -> tuple[dict[tuple[str, str], Group], list[str]]:
     """turns<N> 配下のログを、(手法, 統合のしかた) ごとの (木の行, 議論の行) に集める。戻り値の 2 つ目は、除いたログ."""
-    groups: dict[tuple[str, str], tuple[list[dict], list[dict]]] = {}
+    groups: dict[tuple[str, str], Group] = {}
     skipped: list[str] = []
     for path in sorted((turns_dir / "raw_dialogue").glob("*/*/*.json")):
         match = FILE_RE.match(path.name)
@@ -271,21 +272,16 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
-def main(argv: list[str] | None = None) -> None:
-    """CLI エントリポイント."""
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("experiment_dir", type=Path, help="logs/experiment_<日時>")
-    args = parser.parse_args(argv)
-
+def write_stats(experiment_dir: Path) -> list[tuple[Path, str]]:
+    """実験フォルダの統計量を turns<N> ごとに保存する。戻り値は (保存先, 表) の一覧（turns<N> がなければ空）."""
     turns_dirs = sorted(
-        (d for d in args.experiment_dir.glob("turns*") if (d / "raw_dialogue").is_dir()),
+        (d for d in experiment_dir.glob("turns*") if (d / "raw_dialogue").is_dir()),
         key=lambda d: int(re.sub(r"\D", "", d.name) or 0),
     )
-    if not turns_dirs:
-        raise SystemExit(f"turns<N>/raw_dialogue がない: {args.experiment_dir}")
+    results = []
     for turns_dir in turns_dirs:
         groups, skipped = collect(turns_dir)
-        sections = [f"# 議論の統計量: {args.experiment_dir.name} / {turns_dir.name}"]
+        sections = [f"# 議論の統計量: {experiment_dir.name} / {turns_dir.name}"]
         all_trees: list[dict[str, Any]] = []
         all_runs: list[dict[str, Any]] = []
         for (method, integration), (trees, runs) in sorted(groups.items()):
@@ -302,6 +298,20 @@ def main(argv: list[str] | None = None) -> None:
         (out / "summary.md").write_text(report + "\n", encoding="utf-8")
         _write_csv(out / "trees.csv", all_trees)
         _write_csv(out / "runs.csv", all_runs)
+        results.append((out, report))
+    return results
+
+
+def main(argv: list[str] | None = None) -> None:
+    """CLI エントリポイント."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("experiment_dir", type=Path, help="logs/experiment_<日時>")
+    args = parser.parse_args(argv)
+
+    results = write_stats(args.experiment_dir)
+    if not results:
+        raise SystemExit(f"turns<N>/raw_dialogue がない: {args.experiment_dir}")
+    for out, report in results:
         print(report)
         print(f"\n保存先: {out}\n")
 

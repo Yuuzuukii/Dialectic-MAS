@@ -1,0 +1,470 @@
+{
+  "method": "schema",
+  "integration": "select",
+  "question": "What camera should we buy?",
+  "agent1_stance": "Your stance:\na is a camera.\nc is a camera.\na is compact.\na is light.\nc has long battery life.\nc is user-friendly.\nb is over budget.\nIf a camera is compact and light, we should buy it.\nIf something is over budget, we should not buy it.\nIf something is compact and light, it is user-friendly.",
+  "agent2_stance": "Your stance:\nb is a camera.\na is out of stock.\nb has long battery life.\nb has high image quality.\nIf a camera has high image quality and long battery life, we should buy it.\nIf something is out of stock, we should not buy it.",
+  "metrics": {
+    "elapsed_seconds": 46.141,
+    "max_dialogue_turns": 10,
+    "turns": 4,
+    "closed_by": "justified",
+    "justified_index": 5,
+    "total_dialogue_turns": 4,
+    "main_argument_count": 3,
+    "attack_turn_count": 2,
+    "overruled_count": 2,
+    "defensible_count": 0,
+    "justified_proven_count": 1,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 26696,
+        "cached_tokens": 1737,
+        "completion_tokens": 3882,
+        "total_tokens": 30578,
+        "total_cost_usd": 0.036319
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.036319
+    },
+    "cost_usd_this_run": 0.036319
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is compact."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is light."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is compact.",
+                  "Camera a is light."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is compact.",
+            "Camera a is light.",
+            "We should buy camera a."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h1",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera a is out of stock."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera a."
+            }
+          ],
+          "Conc": [
+            "Camera a is out of stock.",
+            "We should not buy camera a."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "rebut",
+      "target_id": "h0"
+    },
+    {
+      "id": "h2",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b is a camera."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has long battery life."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b has high image quality."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera b is a camera.",
+                  "Camera b has long battery life.",
+                  "Camera b has high image quality."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera b."
+            }
+          ],
+          "Conc": [
+            "Camera b is a camera.",
+            "Camera b has long battery life.",
+            "Camera b has high image quality.",
+            "We should buy camera b."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "overruled"
+    },
+    {
+      "id": "h3",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera b is over budget."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera b is over budget."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not buy camera b."
+            }
+          ],
+          "Conc": [
+            "Camera b is over budget.",
+            "We should not buy camera b."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG2",
+      "attack": "rebut",
+      "target_id": "h2"
+    },
+    {
+      "id": "h5",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera c has long battery life."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Camera c is user-friendly."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Camera c is user-friendly.",
+                  "Camera c has long battery life."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should buy camera c."
+            }
+          ],
+          "Conc": [
+            "Camera c has long battery life.",
+            "Camera c is user-friendly.",
+            "We should buy camera c."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "justified"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Camera a is compact."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Camera a is light."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Camera a is compact.",
+                  "Camera a is light."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "We should buy camera a."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Camera a is out of stock."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Camera a is out of stock."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "We should not buy camera a."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Camera b is a camera."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Camera b has long battery life."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Camera b has high image quality."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Camera b is a camera.",
+                  "Camera b has long battery life.",
+                  "Camera b has high image quality."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "We should buy camera b."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Camera b is over budget."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Camera b is over budget."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "We should not buy camera b."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "rules": [
+          {
+            "antecedent": {
+              "strong_statements": [
+                "is user-friendly",
+                "has long battery life"
+              ],
+              "weak_statements": []
+            },
+            "consequent": "We should buy it."
+          }
+        ]
+      },
+      "kind": "integrate"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Camera c has long battery life."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Camera c is user-friendly."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Camera c is user-friendly.",
+                  "Camera c has long battery life."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "We should buy camera c."
+            }
+          ]
+        }
+      },
+      "status": "justified",
+      "kind": "main"
+    }
+  ],
+  "statuses": {
+    "0": "overruled",
+    "2": "overruled",
+    "5": "justified"
+  },
+  "integrated_rules": [],
+  "consensus_reached": true,
+  "justification_status": "justified",
+  "final_answer": "The first opinion was to buy camera a because it is compact and light. An objection was raised that camera a is out of stock, so it should not be bought. This objection overruled the argument for buying a.\n\nThe second opinion was to buy camera b because it has long battery life and high image quality. The objection was that b is over budget and should not be bought; this overruled the argument for buying b.\n\nThe final opinion was to buy camera c because it is user-friendly and has long battery life. This argument was justified, and no objection was raised against it.\n\nWe should buy camera c.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(rebut) → 有効（履歴 1）",
+    "  ag1.attack → できない（鎖の長さ 2）: I cannot strictly defeat the attack using my theory without repeating the already presented argument for buying camera a. My theory provides no argument that camera a is not out of stock, and no distinct argument contradicting the conclusion that we should not buy camera a.",
+    "  地位: 履歴 0 は overruled",
+    "ag2.main_argument → main_argument（履歴 2）",
+    "  ag1.attack(rebut) → 有効（履歴 3）",
+    "  ag2.attack → できない（鎖の長さ 2）: The only available rebuttal is that we should buy camera b, which repeats my previously presented main argument. My theory provides no conclusion contradicting the claim that camera b is over budget.",
+    "  地位: 履歴 2 は overruled",
+    "ag1.main_argument → できない: I have already presented the only main argument supported by my theory: that we should buy camera a because it is compact and light. My theory provides no rule deriving that we should buy camera c, so I cannot present a different main argument.",
+    "  共通の条件 [] / 両方の warrant にないので除外 [] / 結論 We should buy it.",
+    "  自分の側の意味 ['is user-friendly'] / 選んだ ['is user-friendly'] / 条件にも意味にもないので除外 []",
+    "  相手の側の意味 ['is over budget'] / 選んだ ['has long battery life'] / 条件にも意味にもないので除外 []",
+    "  候補の rule 1 個",
+    "ag1.integrate → rule",
+    "ag1.main_argument_from_rule → main_argument（履歴 5）",
+    "  ag2.attack → できない（鎖の長さ 1）: My theory contains no statement contradicting any conclusion about camera c, and no conclusion that provides an exception to the other agent’s argument.",
+    "  地位: 履歴 5 は justified",
+    "final_answer（justified あり）"
+  ],
+  "invalid_attempts": []
+}

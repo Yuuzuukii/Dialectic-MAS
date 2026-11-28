@@ -7,12 +7,14 @@
   グレーの点線で描く。※順序からの推定であり、ログ上の関係ではない。
 - Stats の行: 手法のボタンを押すと、その手法の、run ごとの統計量（木の深さと幅、main と統合の回数）と、平均・全体の表
   （schema / no_schema のみ。数え方は experiments/eval/runners/dialogue_stats.py）
+- 矢印キー: ↑ ↓ で行（Turns / Topic / Method / Run / Stats）を移り、← → でその行のボタンを切り替える（最初は Run の行）
 
 Usage:
     python -m experiments.eval.plots.plot_argument_network [LOG_ROOT] [-o OUT.html]
 
 LOG_ROOT が実験フォルダ（logs/experiment_<日時>、turns<N>/raw_dialogue を持つ）なら、
 設定ターン数のタブを足して 1 枚にまとめ、実験フォルダ直下に argument_network.html を出す。
+あわせて、統計量のファイル（turns<N>/eval_result/dialogue_stats/）も保存する。
 LOG_ROOT が単一の raw_dialogue なら、従来どおりその 1 設定だけを出す。
 """
 
@@ -25,7 +27,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from experiments.eval.runners.dialogue_stats import run_stats, stats_table
+from experiments.eval.runners.dialogue_stats import run_stats, stats_table, write_stats
 
 DEFAULT_ROOT = Path("logs/experiment_20260916_020350/raw_dialogue")
 DEFAULT_OUT = Path("logs/experiment_20260916_020350/eval_result/dialogue_tree/argument_network.html")
@@ -68,6 +70,8 @@ HTML = """<!doctype html>
 body{margin:0;height:100vh;display:flex;flex-direction:column;font:14px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid var(--bd);align-items:center}
 .tabs b{font-size:12px;color:#888;margin-right:4px;min-width:52px}
+.tabs.act b{color:var(--acc);text-decoration:underline}
+.tabs .hint{margin-left:auto;font-size:11px;color:#888}
 button{font:inherit;color:inherit;background:var(--mut);border:1px solid var(--bd);border-radius:6px;padding:3px 10px;cursor:pointer}
 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 main{flex:1;display:flex;min-height:0}
@@ -102,7 +106,7 @@ table.st{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13
 const DATA = __DATA__;
 const METHODS = __METHODS__;
 const STATS = __STATS__;
-const st = {turns:null, topic:null, method:null, run:0, view:'graph'};
+const st = {turns:null, topic:null, method:null, run:0, view:'graph', row:'runs'};
 const D = ()=>DATA[st.turns];
 const cy = cytoscape({container:document.getElementById('cy'), wheelSensitivity:0.3,
  style:[
@@ -132,7 +136,7 @@ const cy = cytoscape({container:document.getElementById('cy'), wheelSensitivity:
 cy.on('tap','node,edge',e=>{document.getElementById('detail').textContent=e.target.data('detail')||'';});
 
 function btn(parent,label,on,fn){const b=document.createElement('button');b.textContent=label;
-  if(on)b.className='on';b.onclick=fn;parent.appendChild(b);}
+  if(on)b.className='on';b.onclick=()=>{st.row=parent.id;fn();};parent.appendChild(b);}
 function fit(){ // 切り替え後も、できるだけ同じ topic / method / run 番号を保つ
   const d=D();
   if(!d[st.topic])st.topic=Object.keys(d)[0];
@@ -162,10 +166,13 @@ function renderTabs(){
     ()=>{st.run=i;st.view='graph';show();}));
   statsMethods().forEach(m=>btn(S,m,st.view==='table'&&m===st.method,
     ()=>{st.method=m;st.view='table';fit();show();}));
+  const hint=document.createElement('span');hint.className='hint';
+  hint.textContent='↑↓ 行を移る ／ ←→ 切り替え';S.appendChild(hint);
+  for(const el of [U,T,M,R,S])el.classList.toggle('act',el.id===st.row);
 }
 function renderTable(){
   const el=document.getElementById('table'), t=STATS[st.turns][st.topic][st.method];
-  const title='<h3>'+st.method+'</h3>';
+  const title='<h3>'+st.topic+' / '+st.method+'</h3>';
   const sub=['平均','分散','最小','最大'];
   const head='<tr><th rowspan="2">run</th><th rowspan="2">木の数</th><th colspan="4">深さ</th><th colspan="4">幅</th>'
     +'<th colspan="2">main の回数</th><th colspan="2">統合の回数</th></tr><tr>'
@@ -195,6 +202,24 @@ function show(){
   cy.resize(); cy.elements().remove(); cy.add(r.elements);
   cy.layout({name:'preset',fit:true,padding:40}).run();
 }
+document.addEventListener('keydown',e=>{
+  const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key];
+  if(!dir||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();
+  const rows=[...document.querySelectorAll('.tabs')].filter(el=>el.style.display!=='none'&&el.querySelector('button'));
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+    const i=rows.findIndex(el=>el.id===st.row);
+    st.row=rows[Math.min(rows.length-1,Math.max(0,i+dir))].id;
+    renderTabs();return;
+  }
+  const row=rows.find(el=>el.id===st.row);if(!row)return;
+  const buttons=[...row.querySelectorAll('button')], n=buttons.length;
+  const cur=buttons.findIndex(b=>b.classList.contains('on'));
+  // 選ばれているボタンがない行（表を出しているときの Run など）は、直前のボタンから
+  const next=cur<0?(st.row==='runs'?st.run:0):(cur+dir+n)%n;
+  buttons[next].click();
+  document.querySelector('#'+st.row+' button.on')?.scrollIntoView({block:'nearest'});
+});
 st.turns=Object.keys(DATA)[0];st.topic=Object.keys(D())[0];st.method=METHODS.find(m=>D()[st.topic][m]);show();
 </script></body></html>
 """
@@ -723,6 +748,9 @@ def main() -> None:
     out.write_text(page, encoding="utf-8")
     n = sum(len(r) for per in data.values() for m in per.values() for r in m.values())
     print(f"{out} ({len(data)} turn settings, {n} runs)")
+    if is_experiment:
+        for stats_dir, _ in write_stats(args.root):
+            print(f"統計量: {stats_dir}")
 
 
 if __name__ == "__main__":

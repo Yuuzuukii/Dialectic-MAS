@@ -478,3 +478,41 @@ strategy は判定に使わない。trace と invalid_attempts に残す。O の
 限界: 結論が反対になる争点（賛否を問う争点）には未対応。受け入れた理由には、スタンスにない内容が出ることがある（3 版で 5 回中 2 回）。
 戻すときは、`--integration select` を使わない。
 効果: 未確認。camera_logic の通しの実験で、統合の後の main が justified になるか、同じ main の繰り返しを見る。
+
+## 追記: カレーのシナリオを、論文の例 2・例 4 に合わせた（2026-11-28、ユーザー承認）
+きっかけ: 以前の curry_logic.json は「カレー味なら食べる」「麺料理なら食べる」で、どちらのエージェントも、統合の前に「c を食べる」を作れた。
+論文にカレーのスタンス（S1、S2）はないので、例 2 と例 4 をもとに構成し、情報の量はカメラ（6 章の S1、S2）に合わせた。
+変更: datasets/scenarios/curry_logic.json を上書き。
+・例 4 の p1、p2: 「If something is curry rice, we should eat it.」「If something is Chinese noodles, we should eat it.」
+・例 4 の背景知識 Δ（ag1 に置いた）: 「If something is curry rice, it is curry.」「If something is Chinese noodles, it is noodles.」
+・例 2: a はカレーライス、b は中華麺。c はカレーヌードルで、「c is curry.」「c is noodles.」の 2 つの事実で表した（カメラの c と同じく、性質を直接書く）。
+・【独自】ag1 と ag2 への分け方。相手の案を退ける事実と rule（例 2 の "No, I do not want to eat it." を、「You do not want to eat b.」「If you do not want to eat something, we should not eat it.」で表した）。
+期待する統合の rule: 「カレーで麺なら食べる」（例 4 の p5）。
+限界: 例 4 は両側の条件の言い換えが要る。今の選択式の統合は、言い換えを自分の側にしかさせないので、届かない見込み（未実験）。
+戻すときは、git で元のファイルに戻す。以前のカレーのログとは、直接比べない。
+
+## 追記: 「自分の theory から作れないなら作らない」の文を外した（2026-11-28、ユーザー承認）
+きっかけ: 「小型で軽くて長持ちなら買う」だけを渡した main のテストで、c は 5 回中 0 回。main の指示を見直したところ、材料をスタンスに限る文が重なり、この 1 文は断る方向にだけ働く。3 つの論文の本文に同じ文は見つからず、この記録にも追加の項がなかった。
+変更【削除、独自の文】: システムプロンプト（PHASES）の「If you cannot make an argument from your own theory, you do not make one.」を外した。直前の「In each phase, you make arguments from your own theory.」（Kido §5）は残す。architecture.md も同じ。no schema 版のシステムプロンプトも同じ文を使う。
+・戻すときは、この 1 文を元の位置に戻す。
+効果: 未確認。これ以前のログとは、システムプロンプトが違う。
+
+
+## 追記: 選択式の統合で、両側の条件の意味を書かせて選ばせる形にした（2026-11-28、ユーザー承認）
+きっかけ: カレー（例 2・例 4 に合わせたシナリオ）の通しの実験で c は 0/5。意味を聞くのが自分の条件だけで、相手の条件（中華麺）は番号で選んでそのまま書く形だった。中華麺 → 麺の読み替えを書く欄がなかった。
+テスト（統合の部分だけ。ag1、各 5 回。理由の欄なし、システムプロンプトは 1 文を外した後）: カメラは「使いやすい」と「長持ち」を含む候補が 5/5、カレーは「カレー、麺」が 5/5。選んだ文は、すべて元の条件か意味にあった。
+変更【独自】: `--integration select`。
+・指示の最後の段落を「First, state what the conditions of your warrant and the conditions of the other agent's warrant mean according to your stance. Then, looking at both warrants as a whole, choose what the new rule should require from each side so that you and the other agent meet each other halfway. For each side, you can require a condition as it is, or what it means.」にした。
+・出力の欄を my_meaning、other_meaning、from_mine、from_other にした。受け入れる条件の番号と理由の欄は外した。
+・組み立て: 共通の条件 + 自分の側の 1 つ + 相手の側の 1 つ。その側の条件にも意味にもない文は、コードで除く。
+限界: 意味がスタンスから言えるか、共通の条件と結論が正しいかは、コードでは確認しない。言い回しを変えて選ぶと除かれる。どちらかの側を何も選ばない形（譲歩）は、候補にならない。結論が反対になる争点には未対応。テストは、指示を考えるのに使った 2 つの例だけ。
+戻すときは、git で select_integration.py を前の版にする。以前の select のログとは、直接比べない。
+効果: 未確認。camera_logic と curry_logic の通しの実験で、c が justified になるか、除かれた文、main が使った候補を見る。
+
+## 追記: 否定の main と、片方にしかない共通の条件を防ぐ（2026-11-28、ユーザー承認）
+きっかけ: experiment_20261128_161849（カメラ、カレー 各 20 回）。(A)「b は買う/食べるべきでない」が main になり、相手の「b を買う/食べる」と統合して失敗 3 回。うち 1 回は「食べるかどうか決めるべき」が justified になった。(B) エージェントが、どちらの warrant にもない条件（「料理である」など）を共通の条件に書き、rule に当てはまるものがなくなった 2 回。
+変更 A【独自】: MAIN_ARGUMENT_USER の 1 文目の後ろに「If the issue asks what to choose, the conclusion of your main argument names what to choose. Saying what not to choose does not answer the issue.」を足した（Kido §5 の「main の結論は争点の個体化」にあたる。schema、select、no schema 版の通常の main に出る）。統合の後の main の指示は、変えていない。
+変更 B【独自】: `--integration select` の組み立てで、共通の条件は、両者の warrant の条件の両方にあるものだけを使う。除いた文は trace に残す。
+限界: A は指示だけで、コードでは確認しない。結論が反対になる組の統合は、引き続き確認しない。賛否を問う争点への影響は未確認。
+戻すときは、A は 2 文を外し、B は in_both() を通さず shared_conditions をそのまま使う。
+効果: 未確認。camera_logic と curry_logic の通しの実験で、否定の main の数、除いた共通の条件、c が justified になるかを見る。

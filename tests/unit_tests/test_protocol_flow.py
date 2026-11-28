@@ -307,6 +307,7 @@ def test_prompts_are_assembled_from_the_design_doc():
     assert "An argument is a finite sequence of specific instances of rules." in first["system"]
     assert "A general rule is a scheme standing for all its specific instances." in first["system"]
     assert "Make your main argument whose conclusions give a specific answer to the issue." in first["prompt"]
+    assert "Saying what not to choose does not answer the issue." in first["prompt"]
     assert "The argumentation so far:\n[]" in first["system"]
     assert "you say that you cannot argue. You are then asked to create a new strict rule by applying the proposed reasoning method, and to make a new main argument based on it." in first["system"]
     # 順序: 目的（Kido → Dung）→ argument の形式 → フェーズ → defeat（Kido 定義4）→ 地位（定義5）→ 履歴（最後）
