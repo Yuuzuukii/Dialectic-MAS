@@ -5,6 +5,8 @@
   （根 = main、子 = それを攻撃/反論した論証。実線 rebut / 破線 undercut、枠色は status）
 - free_debate / mad / mad_synthesis: 明示的な辺が無いため、発話順の応答関係（直前の相手発話への返答）を
   グレーの点線で描く。※順序からの推定であり、ログ上の関係ではない。
+- Stats の行: 手法のボタンを押すと、その手法の、run ごとの統計量（木の深さと幅、main と統合の回数）と、平均・全体の表
+  （schema / no_schema のみ。数え方は experiments/eval/runners/dialogue_stats.py）
 
 Usage:
     python -m experiments.eval.plots.plot_argument_network [LOG_ROOT] [-o OUT.html]
@@ -22,6 +24,8 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+
+from experiments.eval.runners.dialogue_stats import run_stats, stats_table
 
 DEFAULT_ROOT = Path("logs/experiment_20260916_020350/raw_dialogue")
 DEFAULT_OUT = Path("logs/experiment_20260916_020350/eval_result/dialogue_tree/argument_network.html")
@@ -73,12 +77,20 @@ main{flex:1;display:flex;min-height:0}
 pre{white-space:pre-wrap;word-break:break-word;background:var(--mut);padding:8px;border-radius:6px;margin:6px 0}
 .lg span{margin-right:12px;white-space:nowrap}
 details{margin:6px 0}
+[hidden]{display:none!important}
+#table{flex:1;overflow:auto;padding:12px}
+table.st{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.st th,.st td{border:1px solid var(--bd);padding:3px 10px;text-align:right;white-space:nowrap}
+.st th{background:var(--mut);text-align:center}
+.st tr.sum td{background:var(--mut);font-weight:600}
+.st tr.sum.first td{border-top:3px double var(--fg)}
 </style></head><body>
 <div class="tabs" id="turns"><b>Turns</b></div>
 <div class="tabs" id="topics"><b>Topic</b></div>
 <div class="tabs" id="methods"><b>Method</b></div>
 <div class="tabs" id="runs"><b>Run</b></div>
-<main><div id="cy"></div><div id="side">
+<div class="tabs" id="stats"><b>Stats</b></div>
+<main><div id="table" hidden></div><div id="cy"></div><div id="side">
 <h3 id="q"></h3>
 <div class="lg"><span style="color:#1f77b4">■ AG1</span><span style="color:#d62728">■ AG2</span>
 <span>□ main　○ その他</span></div>
@@ -89,7 +101,8 @@ details{margin:6px 0}
 <script>
 const DATA = __DATA__;
 const METHODS = __METHODS__;
-const st = {turns:null, topic:null, method:null, run:0};
+const STATS = __STATS__;
+const st = {turns:null, topic:null, method:null, run:0, view:'graph'};
 const D = ()=>DATA[st.turns];
 const cy = cytoscape({container:document.getElementById('cy'), wheelSensitivity:0.3,
  style:[
@@ -126,31 +139,60 @@ function fit(){ // 切り替え後も、できるだけ同じ topic / method / r
   if(!d[st.topic][st.method])st.method=METHODS.find(m=>d[st.topic][m]);
   const i=d[st.topic][st.method].findIndex(r=>r.run===st.runNo);
   st.run=i>=0?i:0;
+  if(st.view==='table'&&!STATS[st.turns][st.topic][st.method]){
+    const m=statsMethods()[0];
+    if(m)st.method=m;else st.view='graph';
+  }
 }
+function statsMethods(){return METHODS.filter(m=>STATS[st.turns][st.topic][m]);}
 function renderTabs(){
   const U=document.getElementById('turns'),T=document.getElementById('topics'),
-        M=document.getElementById('methods'),R=document.getElementById('runs');
-  for(const el of [U,T,M,R]){while(el.children.length>1)el.removeChild(el.lastChild);}
+        M=document.getElementById('methods'),R=document.getElementById('runs'),
+        S=document.getElementById('stats');
+  for(const el of [U,T,M,R,S]){while(el.children.length>1)el.removeChild(el.lastChild);}
   const keys=Object.keys(DATA);
   U.style.display=(keys.length===1&&keys[0]==='')?'none':'';
   keys.forEach(k=>btn(U,k,k===st.turns,()=>{st.turns=k;fit();show();}));
   const d=D();
   Object.keys(d).forEach(t=>btn(T,t,t===st.topic,()=>{st.topic=t;
     if(!d[t][st.method])st.method=METHODS.find(m=>d[t][m]);fit();show();}));
-  METHODS.filter(m=>d[st.topic][m]).forEach(m=>btn(M,m,m===st.method,()=>{st.method=m;fit();show();}));
-  d[st.topic][st.method].forEach((r,i)=>btn(R,'#'+r.run,i===st.run,()=>{st.run=i;show();}));
+  METHODS.filter(m=>d[st.topic][m]).forEach(m=>btn(M,m,st.view==='graph'&&m===st.method,
+    ()=>{st.method=m;st.view='graph';fit();show();}));
+  d[st.topic][st.method].forEach((r,i)=>btn(R,'#'+r.run,st.view==='graph'&&i===st.run,
+    ()=>{st.run=i;st.view='graph';show();}));
+  statsMethods().forEach(m=>btn(S,m,st.view==='table'&&m===st.method,
+    ()=>{st.method=m;st.view='table';fit();show();}));
+}
+function renderTable(){
+  const el=document.getElementById('table'), t=STATS[st.turns][st.topic][st.method];
+  const title='<h3>'+st.method+'</h3>';
+  const sub=['平均','分散','最小','最大'];
+  const head='<tr><th rowspan="2">run</th><th rowspan="2">木の数</th><th colspan="4">深さ</th><th colspan="4">幅</th>'
+    +'<th colspan="2">main の回数</th><th colspan="2">統合の回数</th></tr><tr>'
+    +[...sub,...sub,'ag1','ag2','ag1','ag2'].map(h=>'<th>'+h+'</th>').join('')+'</tr>';
+  const row=(r,cls)=>'<tr class="'+cls+'"><td>'+r.label+'</td>'+(r.cells
+    ?r.cells.map(c=>'<td>'+c+'</td>').join(''):'<td colspan="13">対象外（エラーで終了、または history がない）</td>')+'</tr>';
+  el.innerHTML=title+'<table class="st"><thead>'+head+'</thead><tbody>'
+    +t.rows.map(r=>row(r,'')).join('')+t.summary.map((r,i)=>row(r,i?'sum':'sum first')).join('')+'</tbody></table>'
+    +'<p>深さ: main から下に続く攻撃の連鎖のうち、最長のものの攻撃の数 ／ 幅: main への直接の反論の数 ／ 分散: 不偏分散<br>'
+    +'平均: 上の run の値を、列ごとに平均 ／ 全体: 全部の木をまとめた値（木の数と回数は合計）</p>';
 }
 function show(){
   renderTabs();
   const r=D()[st.topic][st.method][st.run];
   st.runNo=r.run;
+  const table=st.view==='table';
+  document.getElementById('table').hidden=!table;
+  document.getElementById('cy').hidden=table;
+  document.getElementById('side').hidden=table;
+  if(table){renderTable();return;}
   document.getElementById('q').textContent=r.question;
   document.getElementById('legend2').textContent=r.lane
     ?'点線: 発話順からの推定（直前の相手発話への応答）'
     :'木構造: 上 = 攻撃された論証、下 = それを攻撃/反論した論証（矢印は攻撃の向き）。実線 rebut / 破線 undercut ／ 枠 緑=justified 黄=defensible 灰=overruled ／ 赤い破線の枠 = 履歴に入らなかった無効な試行（defeat / strictly defeat になっていない） ／ 四角 黄=議論の途中の統合 紫=ターン上限のあとの統合（統合で新しくできた rule。そこから作った main へ点線）';
   document.getElementById('meta').innerHTML=r.meta;
   document.getElementById('detail').textContent='ノードをクリック';
-  cy.elements().remove(); cy.add(r.elements);
+  cy.resize(); cy.elements().remove(); cy.add(r.elements);
   cy.layout({name:'preset',fit:true,padding:40}).run();
 }
 st.turns=Object.keys(DATA)[0];st.topic=Object.keys(D())[0];st.method=METHODS.find(m=>D()[st.topic][m]);show();
@@ -625,6 +667,7 @@ def collect(root: Path) -> dict[str, dict[str, list[dict[str, Any]]]]:
                 "elements": elements,
                 "lane": lane,
                 "meta": build_meta(log),
+                "stats": run_stats(log) if method in EDGE_METHODS else None,
             }
         )
     for methods in data.values():
@@ -648,6 +691,20 @@ def collect_all(root: Path) -> tuple[dict[str, dict[str, dict[str, list[dict[str
     return {re.sub(r"\D", "", d.name): collect(d / "raw_dialogue") for d in turns_dirs}, True
 
 
+def build_stats(data: dict[str, dict[str, dict[str, list[dict[str, Any]]]]]) -> dict[str, Any]:
+    """{ターン数: {topic: {method: 統計量の表}}}（木がない手法は None）."""
+    return {
+        turns: {
+            topic: {
+                method: stats_table([(r["run"], r["stats"]) for r in runs]) if method in EDGE_METHODS else None
+                for method, runs in methods.items()
+            }
+            for topic, methods in topics.items()
+        }
+        for turns, topics in data.items()
+    }
+
+
 def main() -> None:
     """CLI エントリポイント."""
     ap = argparse.ArgumentParser(description=__doc__)
@@ -661,6 +718,7 @@ def main() -> None:
         "__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     )
     page = page.replace("__METHODS__", json.dumps(METHODS))
+    page = page.replace("__STATS__", json.dumps(build_stats(data), ensure_ascii=False))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
     n = sum(len(r) for per in data.values() for m in per.values() for r in m.values())
