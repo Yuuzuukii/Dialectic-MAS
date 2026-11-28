@@ -410,3 +410,60 @@ strategy は判定に使わない。trace と invalid_attempts に残す。O の
 ・後半（reasoning method、new main argument）は、元の文のまま残した。
 ・戻すときは、元の 1 文に戻す。
 効果: 未確認。camera_logic で、統合を通らずに c の main が出る run の数、統合の C から作った main の数を見る。
+
+## 追記: 論証と main の指示に、ground instance の条件を入れた（2026-11-27、ユーザー承認）
+きっかけ: camera_logic の通しの実験（015949、021213）で、統合の rule から作った main 79 個のうち 37 個が、どのカメラかを結論に書いていなかった。結論が「we should buy that camera / the camera」の rule では、44 個中 35 個が、そのまま写された（「x」「it」の rule では、28 個すべてで a か b に置き換わった）。原因は、文献の ground instance の条件（Kido 定義2、§5）が、プロンプトになかったこと。
+変更:
+1. 論証の形式の 1 文目【文献】: 「An argument is a finite sequence of rules.」を「An argument is a finite sequence of ground instances of rules.」にした（Kido 定義2）。
+2. 同じ段落に追加【文献】: 「A rule with variables is a scheme standing for all its ground instances.」（P&S 1997、原文の「As usual,」を省いた）。
+3. main の指示【文献】: 「whose conclusions address the issue」を「whose conclusions have the ground instance of the issue」にした（Kido §5）。
+4. 統合後の main の指示【独自、Kido §5 の句を使う】: 「Make your new main argument based on it.」を「Based on it, make your new main argument whose conclusions have the ground instance of the issue.」にした。
+・architecture.md、テストも同じ。PHASES の「address the issue」は変えていない。「without naming any particular individual」（統合の指示）も変えていない。
+・戻すときは、それぞれ元の文に戻す。
+効果: 未確認。camera_logic の通しの実験で、統合後の main の結論に個体名が入る割合を見る。
+
+## 追記: 統合の後の main で、warrant の欄を固定した（2026-11-27、ユーザー承認）
+きっかけ: 統合の rule から作る main に、rule の使い方を決める仕組みがなかった。統合の rule の条件「A または B」の文を結論にする、theory にない rule を足して、条件を導いていた（015949、021213、225528）。統合の rule を使わない main も 1 つあった（021213）。
+変更【独自】: 統合の後の main の呼び出しだけ、出力を Phase1FromRule にした。premises と warrant の 2 欄で、コードが warrant を rules の最後に置く（Kido §6 の「warrant が compromise である main argument」）。
+・premises: 「Write the rules from your theory that derive the strong statements of the warrant.」
+・warrant: 「Write the ground instance of the new strict rule.」「If a condition of the new strict rule offers alternatives, write only the one that your theory satisfies.」
+・move の説明は、クラス名だけ「MainArgument」→「MainArgumentFromRule」。
+・指示: 「Based on it, make your new main argument whose warrant is a ground instance of this rule and whose conclusions have the ground instance of the issue.」（Kido §6、§5 の言い方）。no schema 版の指示も同じ文になる。
+・通常の main の rules の欄の説明（順番、事実の書き方）は、この呼び出しには出ない（システムプロンプトの論証の形式の説明は出る）。
+・限界: warrant の中身が統合の rule の当てはめかは、確認していない。
+・戻すときは、_ask_main_from_rule を _ask_main の呼び出しに戻し、指示の「whose warrant is a ground instance of this rule and」を外す。
+効果: 未確認。camera_logic で、theory にない rule を足した main の数、同じ main の繰り返しを見る。
+
+## 追記: 統合の指示の、α と β の条件の向きを直した（2026-11-28、ユーザー指示）
+きっかけ: 指示の文を論文と照合した。Kido §3.2 は、A ⊨ α、{α} ∪ Γ ⊨ γ（γ は A ∨ B）で、α と β の側から A ∨ B が導けることを求める。指示の文は「α も β も A ∨ B から導かれる」で、向きが逆だった。11/25 の追記の「α も β も A ∨ B から導かれる」という読みも、誤り。
+変更【独自、文献の言い直し】: INTEGRATE_USER の「First, …」の後半を置き換えた。
+前:「such that both follow from your warrant or the other agent's warrant.」
+後:「such that, together with your stance, each of α and β implies your warrant or the other agent's warrant.」
+・architecture.md、テストも同じ。
+・戻すときは、後半を元の文にする（ただし文献と逆になる）。
+効果: 未確認。α = 自分の warrant は、直した条件も満たす。
+
+## 追記: 統合の指示から、「双方の条件を入れる」の文と、3 種類の定義、優先順を外した（2026-11-28、ユーザー指示）
+きっかけ: 指示の文を 1 つずつ、論文の手順と照合した。
+・「C takes into account the conditions of both warrants.」: Algorithm 1 に対応する手順がない。例 6 の E は条件を落とす。
+・3 種類の定義（Kido 定義1 の言い直し）: 定義1 は、できた C を分類する定義で、作る手順ではない。出力に種類の欄もない。
+・「Choose the kind you can achieve, in this order: collaboration, concession, compromise.」: 論文に順序の指定がない（11/04 の最初の設計書からある独自の文）。
+変更【削除】: INTEGRATE_USER の「C is a general rule: …」の段落より後ろを、すべて外した。architecture.md、テストも同じ。
+外した文:
+「C takes into account the conditions of both warrants.」
+「C can be one of three kinds. If both warrants follow from C together with your stance, C is a collaboration. If one warrant follows but the other does not, C is a concession. If neither warrant follows, C is a compromise.」
+「Choose the kind you can achieve, in this order: collaboration, concession, compromise.」
+・戻すときは、この 3 つを「C is a general rule: …」の後ろに戻す。
+効果: 未確認。片方の条件だけの rule や、自明な rule が出る可能性がある。α = warrant のままなら、「または」は残ると考える。
+
+## 追記: プロンプトの「ground」を、普通の言葉に言い換えた（2026-11-28、ユーザー承認）
+きっかけ: 問題は起きていないが、「ground instance」は論理学の専門用語で、普通の英語として読むと意味が伝わりにくい。
+変更【独自、文献の言い直し】:
+・「ground instances of rules」→「specific instances of rules」（Kido 定義2）
+・「A rule with variables is a scheme standing for all its ground instances.」→「A general rule is a scheme standing for all its specific instances.」（P&S 1997）
+・「Write the ground instance of the new strict rule.」→「Write the specific instance of the new strict rule, naming what it is about.」
+・「whose conclusions have the ground instance of the issue」→「whose conclusions give a specific answer to the issue」（Kido §5。争点は質問文なので、instance を使わない。2 か所）
+・「a ground instance of this rule」→「a specific instance of this rule」
+・architecture.md、テストも同じ。
+・戻すときは、それぞれ元の文に戻す。
+効果: 未確認。camera_logic で、統合後の main の結論に、対象の名前が入るかを見る。

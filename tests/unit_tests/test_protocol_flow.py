@@ -21,7 +21,9 @@ from src.agent_migration.argumentation.dialectical import (
     DialecticalProtocol,
     IntegrationRule,
     MainArgument,
+    MainArgumentFromRule,
     Phase1,
+    Phase1FromRule,
     Rebut,
     Rule,
     Undercut,
@@ -79,8 +81,13 @@ class FakeAgent:
     async def structured(self, prompt, schema, system=None):
         self.calls.append({"prompt": prompt, "schema": schema, "system": system})
         if schema is Phase1:
-            key = "from_rule" if "You created this new strict rule" in prompt else "main"
-            return Phase1(move=self._next(key, CANNOT_ARGUE))
+            return Phase1(move=self._next("main", CANNOT_ARGUE))
+        if schema is Phase1FromRule:
+            move = self._next("from_rule", CANNOT_ARGUE)
+            if isinstance(move, MainArgument):
+                *premises, warrant = move.argument.rules
+                move = MainArgumentFromRule(argument_type="main_argument", premises=premises, warrant=warrant)
+            return Phase1FromRule(move=move)
         if schema is Attack:
             return Attack(move=self._next("attack", CANNOT_ATTACK))
         assert schema is IntegrationRule
@@ -297,7 +304,9 @@ def test_prompts_are_assembled_from_the_design_doc():
     assert first["system"].startswith("You are agent 1. You are engaged in dialectical argumentation with agent 2.")
     assert "The issue of this argumentation is:\nISSUE" in first["system"]
     assert "You have these theory on the issue:\nTHEORY1" in first["system"]
-    assert "An argument is a finite sequence of rules." in first["system"]
+    assert "An argument is a finite sequence of specific instances of rules." in first["system"]
+    assert "A general rule is a scheme standing for all its specific instances." in first["system"]
+    assert "Make your main argument whose conclusions give a specific answer to the issue." in first["prompt"]
     assert "The argumentation so far:\n[]" in first["system"]
     assert "you say that you cannot argue. You are then asked to create a new strict rule by applying the proposed reasoning method, and to make a new main argument based on it." in first["system"]
     # 順序: 目的（Kido → Dung）→ argument の形式 → フェーズ → defeat（Kido 定義4）→ 地位（定義5）→ 履歴（最後）
@@ -305,7 +314,7 @@ def test_prompts_are_assembled_from_the_design_doc():
     order = [
         "Dialectical thought is our way of thinking about conflict resolution.",
         "Roughly, the idea of argumentational reasoning",
-        "An argument is a finite sequence of rules.",
+        "An argument is a finite sequence of specific instances of rules.",
         "Argumentation consists of two phases.",
         "X strictly defeats Y when X defeats Y and Y does not defeat X.",
         "An argument is defensible if it is neither justified nor overruled.",
@@ -346,13 +355,19 @@ def test_integrate_prompt_contains_both_warrants_and_final_prompt_switches():
     assert json.dumps(arg("m1").warrant().model_dump(), ensure_ascii=False, indent=2) in integrate_call["prompt"]
     assert "Create a new strict rule C from the two warrants." in integrate_call["prompt"]
     assert "Create C in two steps." in integrate_call["prompt"] and "both α and β follow." in integrate_call["prompt"]
-    assert "C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties. C takes into account the conditions of both warrants." in integrate_call["prompt"]
-    assert integrate_call["prompt"].index("both α and β follow.") < integrate_call["prompt"].index("C is a general rule:") < integrate_call["prompt"].index("C can be one of three kinds.")
-    assert integrate_call["prompt"].index("meet each other halfway.") < integrate_call["prompt"].index("Create C in two steps.") < integrate_call["prompt"].index("C can be one of three kinds.")
+    assert "such that, together with your stance, each of α and β implies your warrant or the other agent's warrant." in integrate_call["prompt"]
+    assert "C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties." in integrate_call["prompt"]
+    assert integrate_call["prompt"].index("meet each other halfway.") < integrate_call["prompt"].index("Create C in two steps.") < integrate_call["prompt"].index("both α and β follow.") < integrate_call["prompt"].index("C is a general rule:")
+    assert integrate_call["prompt"].endswith("so that it applies to anything having those properties.")
+    assert "takes into account the conditions" not in integrate_call["prompt"] and "collaboration" not in integrate_call["prompt"]
     schema_text = json.dumps(IntegrationRule.model_json_schema())
     assert "earlier rule" not in schema_text and "earlier rule" in json.dumps(Rule.model_json_schema())
-    from_rule_call = [c for c in ag1.calls if c["schema"] is Phase1][-1]
+    from_rule_call = next(c for c in ag1.calls if c["schema"] is Phase1FromRule)
     assert "You created this new strict rule" in from_rule_call["prompt"] and "claim c" in from_rule_call["prompt"]
+    assert from_rule_call["prompt"].endswith("Based on it, make your new main argument whose warrant is a specific instance of this rule and whose conclusions give a specific answer to the issue.")
+    # 統合の後の main は、premises の後ろに warrant をつないだ MainArgument として、履歴に入る
+    from_rule_main = [m for m in r.history if m.kind == "main"][-1]
+    assert isinstance(from_rule_main.content, MainArgument) and from_rule_main.argument == arg("m3")
     assert ag1.calls[-1]["prompt"].startswith("Now the argumentation is over. Write") and "no argument was justified" not in ag1.calls[-1]["prompt"]
     assert r.closed_by == "justified"
 
@@ -427,7 +442,7 @@ def test_free_prompts_have_no_schema_instructions_and_judge_has_no_system_prompt
     ag1, ag2, judge = FreeAgent(main=["I argue for X."]), FreeAgent(attack=["I cannot attack it."]), FakeJudge()
     run_free(ag1, ag2, judge)
     first = ag1.calls[0]
-    assert "An argument is a finite sequence of rules" not in first["system"]
+    assert "An argument is a finite sequence of" not in first["system"]
     assert "You speak in the form of an argument" not in first["system"]
     assert first["system"].startswith("You are agent 1.") and first["prompt"].startswith("Now it is phase 1.")
     assert "The argumentation so far:\n[" in first["system"]

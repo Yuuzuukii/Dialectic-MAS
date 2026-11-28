@@ -134,12 +134,29 @@ class Phase1(BaseModel):
     )
 
 
+# 統合の後の main の出力（独自）。warrant の欄を分け、コードが rules の最後に置く（履歴とログの形は、MainArgument のまま）。
+class MainArgumentFromRule(BaseModel):
+    argument_type: Literal["main_argument"]
+    premises: list[Rule] = Field(description="Write the rules from your theory that derive the strong statements of the warrant.")
+    warrant: Rule = Field(
+        description="Write the specific instance of the new strict rule, naming what it is about.\n\n"
+        "If a condition of the new strict rule offers alternatives, write only the one that your theory satisfies."
+    )
+
+
+class Phase1FromRule(BaseModel):
+    move: MainArgumentFromRule | CannotArgue = Field(
+        description="Use MainArgumentFromRule to make a main argument.\n\n"
+        "Use CannotArgue if you cannot make a main argument."
+    )
+
+
 # ---------------------------------------------------------------------------
 # プロンプト（設計書の「プロンプト構成」の文のまま）
 # ---------------------------------------------------------------------------
 
 ARGUMENT_FORMAT = """\
-An argument is a finite sequence of rules. Each rule consists of premises, called the antecedent, and the statement derived from them, called the consequent.
+An argument is a finite sequence of specific instances of rules. Each rule consists of premises, called the antecedent, and the statement derived from them, called the consequent. A general rule is a scheme standing for all its specific instances.
 
 The antecedent consists of statements saying that something is the case or that it definitely is not the case, called strong statements, and statements saying that there is no evidence that something is the case, called weak statements. A rule with a weak statement is defeasible: its consequent holds unless that something can be shown to be the case. A rule may have nothing in its antecedent. Such a rule expresses an unconditional statement.
 
@@ -189,7 +206,7 @@ PHASES = (
 MAIN_ARGUMENT_USER = """\
 Now it is phase 1.
 
-Make your main argument whose conclusions address the issue. Do not present a main argument that has substantially the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
+Make your main argument whose conclusions give a specific answer to the issue. Do not present a main argument that has substantially the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
 
 Your main argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule."""
 
@@ -208,15 +225,11 @@ When you face a conflict, you try to search for a solution that takes into accou
 
 Create C in two steps.
 
-First, from each warrant, derive a statement it implies: a statement α implied by your warrant and a statement β implied by the other agent's warrant, such that both follow from your warrant or the other agent's warrant.
+First, from each warrant, derive a statement it implies: a statement α implied by your warrant and a statement β implied by the other agent's warrant, such that, together with your stance, each of α and β implies your warrant or the other agent's warrant.
 
 Second, create the rule C from which, together with your stance, both α and β follow.
 
-C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties. C takes into account the conditions of both warrants.
-
-C can be one of three kinds. If both warrants follow from C together with your stance, C is a collaboration. If one warrant follows but the other does not, C is a concession. If neither warrant follows, C is a compromise.
-
-Choose the kind you can achieve, in this order: collaboration, concession, compromise."""
+C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties."""
 
 MAIN_ARGUMENT_FROM_RULE_USER = """\
 Now it is phase 1.
@@ -224,7 +237,7 @@ Now it is phase 1.
 You created this new strict rule by applying the proposed reasoning method:
 {rule}
 
-Make your new main argument based on it."""
+Based on it, make your new main argument whose warrant is a specific instance of this rule and whose conclusions give a specific answer to the issue."""
 
 ATTACK_USER = """\
 Now it is phase 2.
@@ -416,7 +429,12 @@ class DialecticalProtocol:
         return await self.agents[role].structured(user, IntegrationRule, system=self._system(role))
 
     async def _ask_main_from_rule(self, role: str, rule: Any) -> tuple[Any, Any]:
-        return await self._ask_main(role, MAIN_ARGUMENT_FROM_RULE_USER.replace("{rule}", _dump(rule)))
+        user = MAIN_ARGUMENT_FROM_RULE_USER.replace("{rule}", _dump(rule))
+        move = (await self.agents[role].structured(user, Phase1FromRule, system=self._system(role))).move
+        if not isinstance(move, MainArgumentFromRule):
+            return move, None
+        argument = Argument(rules=[*move.premises, move.warrant])
+        return MainArgument(argument_type="main_argument", argument=argument), argument
 
     # ---- 判定（スキーマ版: 機械的）。no schema 版は、判定用 LLM に差し替える ----
     async def _undercuts(self, x: Any, y: Any) -> bool:

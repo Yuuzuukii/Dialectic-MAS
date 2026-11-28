@@ -12,6 +12,7 @@ from typing import Any
 from src.agent_migration.agents import Agent
 from src.agent_migration.argumentation.dialectical import (
     INTEGRATE_USER,
+    MAIN_ARGUMENT_FROM_RULE_USER,
     MAIN_ARGUMENT_USER,
     DialecticalProtocol,
     _attack_user,
@@ -78,7 +79,8 @@ class NoSchemaProtocol(DialecticalProtocol):
         user = INTEGRATE_USER.replace("{mine}", _dump(mine)).replace("{other}", _dump(theirs))
         return _text(await self.agents[role].chat(user, system=self._system(role)))
 
-    # _ask_main_from_rule は、基底クラスのまま（_ask_main に、文章の rule を入れる）
+    async def _ask_main_from_rule(self, role: str, rule: Any) -> tuple[Any, Any]:
+        return await self._ask_main(role, MAIN_ARGUMENT_FROM_RULE_USER.replace("{rule}", _dump(rule)))
 
     async def _undercuts(self, x: Any, y: Any) -> bool:
         return await self._judge_yes(UNDERCUTS_JUDGE.replace("{x}", x).replace("{y}", y))
