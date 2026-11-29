@@ -1,0 +1,536 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Is John married?",
+  "agent1_stance": "Your stance:\nJohn wears a wedding ring.\nIf someone wears a wedding ring, they are married.\nIf someone is married, they are not a bachelor.",
+  "agent2_stance": "Your stance:\nJohn lives alone and dates often.\nIf someone lives alone and dates often, they are a bachelor.\nIf someone is a bachelor, they are not married.",
+  "metrics": {
+    "elapsed_seconds": 78.881,
+    "max_dialogue_turns": 10,
+    "turns": 6,
+    "closed_by": "no_more_arguments",
+    "justified_index": null,
+    "total_dialogue_turns": 6,
+    "main_argument_count": 3,
+    "attack_turn_count": 3,
+    "overruled_count": 3,
+    "defensible_count": 0,
+    "justified_proven_count": 0,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 47142,
+        "cached_tokens": 8850,
+        "completion_tokens": 8490,
+        "total_tokens": 55632,
+        "total_cost_usd": 0.067588
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.067588
+    },
+    "cost_usd_this_run": 0.067588
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "John wears a wedding ring."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "John wears a wedding ring."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "John is married."
+            }
+          ],
+          "Conc": [
+            "John wears a wedding ring.",
+            "John is married."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h1",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "John lives alone and dates often."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "John lives alone and dates often."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "John is a bachelor."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "John is a bachelor."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "John is not married."
+            }
+          ],
+          "Conc": [
+            "John lives alone and dates often.",
+            "John is a bachelor.",
+            "John is not married."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "rebut",
+      "target_id": "h0"
+    },
+    {
+      "id": "h2",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "John lives alone and dates often."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "John lives alone and dates often."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "John is a bachelor."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "John is a bachelor."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "John is not married."
+            }
+          ],
+          "Conc": [
+            "John lives alone and dates often.",
+            "John is a bachelor.",
+            "John is not married."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "overruled"
+    },
+    {
+      "id": "h3",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "John wears a wedding ring."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "John wears a wedding ring."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "John is married."
+            }
+          ],
+          "Conc": [
+            "John wears a wedding ring.",
+            "John is married."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG2",
+      "attack": "rebut",
+      "target_id": "h2"
+    },
+    {
+      "id": "h5",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "John wears a wedding ring."
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "John lives alone and dates often."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "John lives alone and dates often."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "John is a bachelor."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "John wears a wedding ring.",
+                  "John is a bachelor."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "John is not a bachelor and is not married."
+            }
+          ],
+          "Conc": [
+            "John wears a wedding ring.",
+            "John lives alone and dates often.",
+            "John is a bachelor.",
+            "John is not a bachelor and is not married."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "overruled"
+    },
+    {
+      "id": "h6",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "John wears a wedding ring."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "John wears a wedding ring."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "John is married."
+            }
+          ],
+          "Conc": [
+            "John wears a wedding ring.",
+            "John is married."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG2",
+      "attack": "rebut",
+      "target_id": "h5"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "John wears a wedding ring."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "John wears a wedding ring."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "John is married."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "John lives alone and dates often."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "John lives alone and dates often."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "John is a bachelor."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "John is a bachelor."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "John is not married."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "John lives alone and dates often."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "John lives alone and dates often."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "John is a bachelor."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "John is a bachelor."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "John is not married."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "John wears a wedding ring."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "John wears a wedding ring."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "John is married."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "antecedent": {
+          "strong_statements": [
+            "A person wears a wedding ring.",
+            "A person is a bachelor."
+          ],
+          "weak_statements": []
+        },
+        "consequent": "That person is not a bachelor and is not married."
+      },
+      "kind": "integrate"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "John wears a wedding ring."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "John lives alone and dates often."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "John lives alone and dates often."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "John is a bachelor."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "John wears a wedding ring.",
+                  "John is a bachelor."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "John is not a bachelor and is not married."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "John wears a wedding ring."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "John wears a wedding ring."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "John is married."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    }
+  ],
+  "statuses": {
+    "0": "overruled",
+    "2": "overruled",
+    "5": "overruled"
+  },
+  "integrated_rules": [],
+  "consensus_reached": false,
+  "justification_status": "fallback_no_consensus",
+  "final_answer": "Agent 1 argued that John wears a wedding ring and therefore is married. Agent 2 objected that John lives alone and dates often, making him a bachelor and therefore not married. Agent 1 repeated the wedding-ring argument, but it did not settle the dispute.\n\nAgent 1 also proposed that someone who wears a wedding ring and is a bachelor is both not a bachelor and not married. Agent 2 used that rule alongside the claims that John wears a wedding ring and is a bachelor, but that argument was overruled. Agent 1 then again argued that John is married.\n\nNo argument was justified. The wedding-ring and married conclusion, and the bachelor and not-married conclusion, were both put forward, but neither was established as the accepted answer. What is known is that the debate presented claims pointing in both directions; whether John is married remains undecided.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(rebut) → 有効（履歴 1）",
+    "  ag1.attack → できない（鎖の長さ 2）: The opposing argument has no assumptions to undercut. I can derive that John is not a bachelor from my existing argument that he is married, but that would only rebut one of the opposing argument’s conclusions, not strictly defeat it. Repeating the existing argument for “John is married” is disallowed.",
+    "  地位: 履歴 0 は overruled",
+    "ag2.main_argument → main_argument（履歴 2）",
+    "  ag1.attack(rebut) → 有効（履歴 3）",
+    "  ag2.attack → できない（鎖の長さ 2）: My theory supports the conclusion that John is not married only through the argument already presented in this branch. I have no distinct argument from my theory that contradicts either conclusion of the other agent's argument or undercuts an assumption.",
+    "  地位: 履歴 2 は overruled",
+    "ag1.main_argument → できない: I have already presented the only argument in my theory that concludes John is married. The remaining rule only derives that a married person is not a bachelor, so it cannot provide a distinct argument answering whether John is married.",
+    "ag1.integrate → rule",
+    "ag1.main_argument_from_rule → できない: I can derive that John wears a wedding ring, but my theory provides no rule deriving that John is a bachelor. Therefore I cannot satisfy both antecedents of the new strict rule to derive a conclusion answering whether John is married.",
+    "ag2.main_argument → main_argument（履歴 5）",
+    "  ag1.attack(rebut) → 有効（履歴 6）",
+    "  ag2.attack → できない（鎖の長さ 2）: I can derive that John is not married, which rebuts the other argument’s conclusion that he is married. But that argument has no assumptions to undercut, so I cannot strictly defeat it; a rebut alone does not suffice.",
+    "  地位: 履歴 5 は overruled",
+    "ag1.main_argument → できない: The only argument in my theory that concludes John is married has already been presented: John wears a wedding ring, and anyone who wears one is married. The rule that married people are not bachelors does not provide a different argument concluding whether John is married.",
+    "ag1.integrate → できない: Taking α as “a person is married,” the consequent of my warrant, and β as “a person is not married,” a consequence of the other agent’s warrant, gives incompatible conclusions. No single strict rule can lead to both α and β, so I cannot create C.",
+    "ag2.main_argument → できない: I have no further argument from my theory that answers whether John is married without substantially repeating a main argument already presented.",
+    "ag2.integrate → できない: The statements implied by the two warrants that preserve their conclusions are contradictory: my warrant entails that John is not married, while the other warrant entails that John is married. A single strict rule C cannot, together with our stance, lead to both contradictory statements.",
+    "final_answer（上限・justified なし）"
+  ],
+  "invalid_attempts": []
+}

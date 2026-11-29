@@ -1,0 +1,303 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Does Anna have the right to vote?",
+  "agent1_stance": "Your stance:\nAnna is a person.\nA person who cannot be shown to be a minor has the capacity to perform legal acts.\nA person must be positively shown not to be a minor, in order that they can exercise the right to vote.",
+  "agent2_stance": "Your stance:\nNothing is known about Anna's age.",
+  "metrics": {
+    "elapsed_seconds": 56.903,
+    "max_dialogue_turns": 10,
+    "turns": 4,
+    "closed_by": "no_more_arguments",
+    "justified_index": null,
+    "total_dialogue_turns": 4,
+    "main_argument_count": 2,
+    "attack_turn_count": 2,
+    "overruled_count": 2,
+    "defensible_count": 0,
+    "justified_proven_count": 0,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 26820,
+        "cached_tokens": 1738,
+        "completion_tokens": 6461,
+        "total_tokens": 33281,
+        "total_cost_usd": 0.048016
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.048016
+    },
+    "cost_usd_this_run": 0.048016
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": [
+                  "Anna is below the voting age"
+                ]
+              },
+              "consequent": "Anna has the right to vote"
+            }
+          ],
+          "Conc": [
+            "Anna has the right to vote"
+          ],
+          "Ass": [
+            "Anna is below the voting age"
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "overruled"
+    },
+    {
+      "id": "h1",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Anna is a person"
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Anna is a person"
+                ],
+                "weak_negation": [
+                  "Anna is positively shown not to be a minor"
+                ]
+              },
+              "consequent": "Anna does not have the right to vote"
+            }
+          ],
+          "Conc": [
+            "Anna is a person",
+            "Anna does not have the right to vote"
+          ],
+          "Ass": [
+            "Anna is positively shown not to be a minor"
+          ]
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG2",
+      "attack": "rebut",
+      "target_id": "h0"
+    },
+    {
+      "id": "h2",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Anna is a person"
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Anna is a person"
+                ],
+                "weak_negation": [
+                  "Anna is positively shown not to be a minor"
+                ]
+              },
+              "consequent": "Anna does not have the right to vote"
+            }
+          ],
+          "Conc": [
+            "Anna is a person",
+            "Anna does not have the right to vote"
+          ],
+          "Ass": [
+            "Anna is positively shown not to be a minor"
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h3",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": [
+                  "Anna is below the voting age"
+                ]
+              },
+              "consequent": "Anna has the right to vote"
+            }
+          ],
+          "Conc": [
+            "Anna has the right to vote"
+          ],
+          "Ass": [
+            "Anna is below the voting age"
+          ]
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "rebut",
+      "target_id": "h2"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": [
+                  "Anna is below the voting age"
+                ]
+              },
+              "consequent": "Anna has the right to vote"
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Anna is a person"
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Anna is a person"
+                ],
+                "weak_statements": [
+                  "Anna is positively shown not to be a minor"
+                ]
+              },
+              "consequent": "Anna does not have the right to vote"
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Anna is a person"
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Anna is a person"
+                ],
+                "weak_statements": [
+                  "Anna is positively shown not to be a minor"
+                ]
+              },
+              "consequent": "Anna does not have the right to vote"
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": [
+                  "Anna is below the voting age"
+                ]
+              },
+              "consequent": "Anna has the right to vote"
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    }
+  ],
+  "statuses": {
+    "0": "overruled",
+    "2": "overruled"
+  },
+  "integrated_rules": [],
+  "consensus_reached": false,
+  "justification_status": "fallback_no_consensus",
+  "final_answer": "Agent 2 argued that Anna has the right to vote, relying on the assumption that there is no evidence she is below voting age. Agent 1 objected that Anna is a person and argued that, without a positive showing that she is not a minor, she does not have the right to vote. Agent 1’s main argument was overruled. Agent 2 then repeated the original argument as a rebuttal, but that did not establish it as justified.\n\nWhat remains undecided is whether Anna has the right to vote: neither side’s argument was justified. What is known from the stated theory is that Anna is a person and that she must be positively shown not to be a minor to exercise the right to vote. The argumentation does not establish whether that positive showing exists, or whether Anna is in fact a minor.",
+  "trace": [
+    "ag1.main_argument → できない: The theory provides that Anna is a person, but it does not establish that she has been positively shown not to be a minor. The defeasible rule about capacity to perform legal acts does not establish a right to vote, so I cannot derive a specific answer.",
+    "ag2.main_argument → main_argument（履歴 0）",
+    "  ag1.attack(rebut) → 有効（履歴 1）",
+    "  ag2.attack → できない（鎖の長さ 2）: I have no new argument from my theory that defeats this argument. I do not know Anna’s age, and repeating my earlier argument that Anna has the right to vote is not permitted.",
+    "  地位: 履歴 0 は overruled",
+    "ag1.main_argument → main_argument（履歴 2）",
+    "  ag2.attack(rebut) → 有効（履歴 3）",
+    "  ag1.attack → できない（鎖の長さ 2）: I cannot make a distinct attack from my theory. My available argument that Anna does not have the right to vote is already presented in this branch, and the theory provides no fact establishing that Anna is below voting age to undercut the other argument’s assumption.",
+    "  地位: 履歴 2 は overruled",
+    "ag2.main_argument → できない: I have no additional information about Anna's age or any other basis for a distinct argument. My only main argument has already been presented.",
+    "ag2.integrate → できない: The statements implied by the two warrants are that Anna has the right to vote and that Anna does not have the right to vote. They are contradictory, and the stance that nothing is known about Anna’s age provides no strict basis for a single rule deriving both.",
+    "ag1.main_argument → できない: I cannot derive that Anna has the right to vote. The theory requires her to be positively shown not to be a minor, and no such fact is established. The rule about a person who cannot be shown to be a minor establishes capacity to perform legal acts, but does not establish voting eligibility.",
+    "ag1.integrate → できない: The warrants imply contradictory statements: my warrant concludes that Anna does not have the right to vote, while the other agent’s warrant concludes that Anna does have the right to vote. No single strict rule can lead to both conclusions.",
+    "final_answer（上限・justified なし）"
+  ],
+  "invalid_attempts": []
+}

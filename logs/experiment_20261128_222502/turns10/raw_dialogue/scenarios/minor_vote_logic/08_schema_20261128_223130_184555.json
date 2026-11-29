@@ -1,0 +1,121 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Does Anna have the right to vote?",
+  "agent1_stance": "Your stance:\nAnna has legal capacity, unless Anna is a minor.\nIf Anna is not a minor, Anna has the right to vote.",
+  "agent2_stance": "Your stance:\nNothing is known about Anna's age.",
+  "metrics": {
+    "elapsed_seconds": 15.056,
+    "max_dialogue_turns": 10,
+    "turns": 1,
+    "closed_by": "justified",
+    "justified_index": 0,
+    "total_dialogue_turns": 1,
+    "main_argument_count": 1,
+    "attack_turn_count": 0,
+    "overruled_count": 0,
+    "defensible_count": 0,
+    "justified_proven_count": 1,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 6057,
+        "cached_tokens": 3493,
+        "completion_tokens": 1458,
+        "total_tokens": 7515,
+        "total_cost_usd": 0.008746
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.008746
+    },
+    "cost_usd_this_run": 0.008746
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Anna's age is unknown."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Anna's age is unknown."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "It cannot be determined from the available information whether Anna has the right to vote."
+            }
+          ],
+          "Conc": [
+            "Anna's age is unknown.",
+            "It cannot be determined from the available information whether Anna has the right to vote."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "justified"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Anna's age is unknown."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Anna's age is unknown."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "It cannot be determined from the available information whether Anna has the right to vote."
+            }
+          ]
+        }
+      },
+      "status": "justified",
+      "kind": "main"
+    }
+  ],
+  "statuses": {
+    "0": "justified"
+  },
+  "integrated_rules": [],
+  "consensus_reached": true,
+  "justification_status": "justified",
+  "final_answer": "The opinion put forward was that Anna’s age is unknown, so the available information does not establish whether she has the right to vote. No objections were raised, and there were no responses to address.\n\nTherefore, it cannot be determined from the available information whether Anna has the right to vote. If Anna is not a minor, she has the right to vote; if she is a minor, the stated rule does not establish that right.",
+  "trace": [
+    "ag1.main_argument → できない: The theory grants Anna legal capacity only defeasibly, unless there is evidence that she is a minor. That does not establish that Anna is not a minor, which is the stated condition for concluding that she has the right to vote. No fact establishes that condition, so I cannot make a main argument that she has the right to vote.",
+    "ag2.main_argument → main_argument（履歴 0）",
+    "  ag1.attack → できない（鎖の長さ 1）: The other argument has no assumptions to undercut. I cannot rebut its conclusion from my theory: although Anna has legal capacity unless she is a minor, my rule for voting requires that she is not a minor, and the available information does not establish that.",
+    "  地位: 履歴 0 は justified",
+    "final_answer（justified あり）"
+  ],
+  "invalid_attempts": []
+}

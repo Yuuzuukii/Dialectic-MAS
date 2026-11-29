@@ -58,6 +58,19 @@ class IntegrationRule(BaseModel):
     consequent: str = Field(description="Write the statement derived from the premises, as a plain sentence.")
 
 
+# 統合の出口（独自）。1 本の rule が α と β の両方を導けないとき（結論が反対の 2 つなど）は、作らない。
+class CannotIntegrate(BaseModel):
+    integration_type: Literal["cannot_create"]
+    reason: str = Field(description="Explain why you cannot create C.")
+
+
+class Integration(BaseModel):
+    move: IntegrationRule | CannotIntegrate = Field(
+        description="Use IntegrationRule to create C.\n\n"
+        "Use CannotIntegrate if you cannot create C."
+    )
+
+
 class Not(BaseModel):
     negated_statement: str = Field(
         description="Write the statement that is negated.\n\n"
@@ -182,6 +195,9 @@ PHASES = (
     "In phase 1, you and the other agent make your main arguments whose conclusions address the issue. "
     "In phase 2, you make arguments defeating the other agent's arguments.\n\n"
     "In each phase, you make arguments from your own theory.\n\n"
+    # theory の rule の条件を作り替えない（独自）。P&S 例 2.4: 「そうでない（strong）」は、「そうだと示されていない（weak）」では満たされない。
+    # theory にない rule を足すことは、禁じない（提案手法。P&S 定義2.2 の「all rules of A are in S ∪ D」からは離れる）。
+    "Use each rule of your theory with the conditions your theory states: a condition that something is the case, or definitely is not the case, is not met merely because there is no evidence to the contrary.\n\n"
     # 文献（Kido §5）の主語は agents / they。「you create new strict rules」だと、統合の呼び出しの外で、その場で rule を作ってよいと読める（独自）。
     "In phase 1, if you can make no argument not yet presented, you say that you cannot argue. You are then asked to create a new strict rule by applying the proposed reasoning method, and to make a new main argument based on it.\n\n"
     # Kido 定義4（A1 is empty and A2 is incoherent の節は省く: empty / incoherent を説明していないため）。
@@ -205,9 +221,35 @@ PHASES = (
 MAIN_ARGUMENT_USER = """\
 Now it is phase 1.
 
-Make your main argument whose conclusions give a specific answer to the issue. If the issue asks what to choose, the conclusion of your main argument names what to choose. Saying what not to choose does not answer the issue. Do not present a main argument that has substantially the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
+Make your main argument whose conclusions give a specific answer to the issue. If the issue asks what to choose, the conclusion of your main argument names what to choose. Saying what not to choose does not answer the issue.
+
+{no_repeat}
 
 Your main argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule."""
+
+# {no_repeat} に入れる（独自）。自分の main がないときも、(none) として一覧を見せる。範囲は main（Kido §5: there is no main argument that is not presented before）。
+# 履歴では、反論で出した argument との区別が読み落とされるので、自分の main の一覧をコードが渡す。
+MAIN_NO_REPEAT = """\
+You have presented these main arguments:
+{arguments}
+
+Do not present a main argument that has substantially the same content as one of them. If you cannot make a main argument without repeating one of them, you cannot argue. An argument you presented only to attack may be presented as a main argument."""
+
+
+def _no_repeat(mains: list[Any]) -> str:
+    """自分がこれまでに出した main の argument の一覧と、繰り返し禁止の文。"""
+    presented = "\n".join(_dump(a) for a in mains) if mains else "(none)"
+    return MAIN_NO_REPEAT.replace("{arguments}", presented)
+
+
+def _main_user(mains: list[Any]) -> str:
+    """main のユーザープロンプト。mains は、自分がこれまでに出した main の argument。"""
+    return MAIN_ARGUMENT_USER.replace("{no_repeat}", _no_repeat(mains))
+
+
+def _main_from_rule_user(rule: Any, mains: list[Any]) -> str:
+    """統合の rule から main を作るユーザープロンプト。"""
+    return MAIN_ARGUMENT_FROM_RULE_USER.replace("{no_repeat}", _no_repeat(mains)).replace("{rule}", _dump(rule))
 
 INTEGRATE_USER = """\
 Now it is phase 1.
@@ -228,7 +270,9 @@ First, from each warrant, derive a statement it implies: a statement α implied 
 
 Second, create the rule C from which, together with your stance, both α and β follow.
 
-C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties."""
+C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties.
+
+C has to lead to both α and β. If no single rule can lead to both, for example because α and β reach contradictory conclusions, you cannot create C."""
 
 MAIN_ARGUMENT_FROM_RULE_USER = """\
 Now it is phase 1.
@@ -236,7 +280,11 @@ Now it is phase 1.
 You created this new strict rule by applying the proposed reasoning method:
 {rule}
 
-Based on it, make your new main argument whose warrant is a specific instance of this rule and whose conclusions give a specific answer to the issue."""
+Based on it, make your new main argument whose warrant is a specific instance of this rule and whose conclusions give a specific answer to the issue.
+
+A conclusion that does not answer the issue is not a main argument. If no conclusion based on this rule answers the issue, you cannot argue.
+
+{no_repeat}"""
 
 ATTACK_USER = """\
 Now it is phase 2.
@@ -263,10 +311,14 @@ PROPONENT_ROLE = (
     "You are the proponent of the argument that has been attacked. "
     "Your argument has to strictly defeat the attack."
 )
-# P の返答のときだけ、PROPONENT_ROLE の後ろ、PROPONENT_NO_REPEAT の前に足す（独自）。main の重複禁止の文と同じ形（議論全体）。繰り返さないと strictly defeat できないなら、返答できない（P&S: P は繰り返せない）。
+# P の返答のときだけ、PROPONENT_ROLE の後ろに足す（独自）。この枝で P が出した argument を一覧で見せる。
+# 履歴は発言の順の列で、どれが今の枝かはエージェントに分からないので、枝の範囲はコードが渡す。
+PROPONENT_BRANCH = "In this branch of the dialogue, you have presented these arguments:\n{arguments}"
+# PROPONENT_BRANCH の後ろ、PROPONENT_NO_REPEAT の前に足す（独自）。繰り返さないと strictly defeat できないなら、返答できない（P&S: P は同じ枝で繰り返せない）。
 PROPONENT_NO_SAME_CONTENT = (
-    "Do not present an argument that has substantially the same content as one you have already presented. "
-    "If you cannot strictly defeat the attack without repeating one you have already presented, you cannot attack."
+    "Do not present an argument that has substantially the same content as one of them. "
+    "If you cannot strictly defeat the attack without repeating one of them, you cannot attack. "
+    "An argument you presented outside this branch may be presented again."
 )
 
 FINAL_ANSWER_USER_JUSTIFIED = (
@@ -344,6 +396,20 @@ def other(role: str) -> str:
     return AG2 if role == AG1 else AG1
 
 
+def content_key(argument: Any) -> Any:
+    """argument の中身を比べる形。rule の順番、大文字、空白、文末の . の違いは、同じとみなす（文章の argument は、全文）。"""
+    if not isinstance(argument, Argument):
+        return norm(str(argument))
+    return frozenset(
+        (
+            frozenset(norm(s) for s in r.antecedent.strong_statements),
+            frozenset(norm(w) for w in r.antecedent.weak_statements),
+            norm(r.consequent),
+        )
+        for r in argument.rules
+    )
+
+
 def _dump(x: Any) -> str:
     """プロンプトに入れる形。文章（no schema 版）はそのまま、スキーマの出力は JSON。"""
     if isinstance(x, str):
@@ -353,10 +419,17 @@ def _dump(x: Any) -> str:
     return json.dumps(x.model_dump() if isinstance(x, BaseModel) else x, ensure_ascii=False, indent=2)
 
 
-def _attack_user(target: Any, as_proponent: bool) -> str:
-    """攻撃のユーザープロンプト。P の返答のときだけ、役割の文（独自）、同じ内容の禁止（独自）、繰り返し禁止の文（P&S の原文）を、後ろに足す。"""
+def _attack_user(target: Any, branch: list[Any] | None = None) -> str:
+    """攻撃のユーザープロンプト。branch は、P の返答のときだけ渡す（この枝で P が出した argument）。
+
+    P の返答では、役割の文（独自）、この枝の argument の一覧と同じ内容の禁止（独自）、繰り返し禁止の文（P&S の原文）を、後ろに足す。
+    """
     user = ATTACK_USER.replace("{target}", _dump(target))
-    return user + "\n\n" + "\n\n".join([PROPONENT_ROLE, PROPONENT_NO_SAME_CONTENT, PROPONENT_NO_REPEAT]) if as_proponent else user
+    if branch is None:
+        return user
+    presented = "\n".join(_dump(a) for a in branch)
+    parts = [PROPONENT_ROLE, PROPONENT_BRANCH.replace("{arguments}", presented), PROPONENT_NO_SAME_CONTENT, PROPONENT_NO_REPEAT]
+    return user + "\n\n" + "\n\n".join(parts)
 
 
 def _text(response: Any) -> str:
@@ -412,23 +485,28 @@ class DialecticalProtocol:
         return "\n\n".join(parts)
 
     # ---- エージェントの呼び出し（スキーマ版: structured）。no schema 版は、これらを差し替える ----
-    async def _ask_main(self, role: str, user: str = MAIN_ARGUMENT_USER) -> tuple[Any, Any]:
-        """(LLM の出力, argument)。出せないときは argument = None。"""
+    def _own_mains(self, role: str) -> list[Any]:
+        """その陣営が出した main の argument（反論は含まない）。"""
+        return [m.argument for m in self.history if m.role == role and m.kind == "main"]
+
+    async def _ask_main(self, role: str, user: str | None = None) -> tuple[Any, Any]:
+        """(LLM の出力, argument)。出せないときは argument = None。user がなければ、通常の main の指示。"""
+        user = user or _main_user(self._own_mains(role))
         move = (await self.agents[role].structured(user, Phase1, system=self._system(role))).move
         return move, (move.argument if isinstance(move, MainArgument) else None)
 
-    async def _ask_attack(self, role: str, target: Any, as_proponent: bool = False) -> tuple[Any, Any]:
-        """(LLM の出力, argument)。攻撃できないときは argument = None。as_proponent: P の返答のとき（繰り返し禁止の文を足す）。"""
-        user = _attack_user(target, as_proponent)
+    async def _ask_attack(self, role: str, target: Any, branch: list[Any] | None = None) -> tuple[Any, Any]:
+        """(LLM の出力, argument)。攻撃できないときは argument = None。branch: P の返答のときの、この枝で P が出した argument。"""
+        user = _attack_user(target, branch)
         move = (await self.agents[role].structured(user, Attack, system=self._system(role))).move
         return move, (None if isinstance(move, CannotAttack) else move.argument)
 
     async def _ask_integrate(self, role: str, mine: Any, theirs: Any) -> Any:
         user = INTEGRATE_USER.replace("{mine}", _dump(mine)).replace("{other}", _dump(theirs))
-        return await self.agents[role].structured(user, IntegrationRule, system=self._system(role))
+        return (await self.agents[role].structured(user, Integration, system=self._system(role))).move
 
     async def _ask_main_from_rule(self, role: str, rule: Any) -> tuple[Any, Any]:
-        user = MAIN_ARGUMENT_FROM_RULE_USER.replace("{rule}", _dump(rule))
+        user = _main_from_rule_user(rule, self._own_mains(role))
         move = (await self.agents[role].structured(user, Phase1FromRule, system=self._system(role))).move
         if not isinstance(move, MainArgumentFromRule):
             return move, None
@@ -513,6 +591,14 @@ class DialecticalProtocol:
                 return await self._close()
             turn = other(turn)
 
+    def _already_answered(self, argument: Any, main_index: int | None) -> bool:
+        """この main への、O の攻撃として、同じ内容がすでに履歴にあるか（その攻撃は、P が退けている）。"""
+        key = content_key(argument)
+        return any(
+            m.kind == "attack" and m.phase == "defeat" and m.target_index == main_index and content_key(m.argument) == key
+            for m in self.history
+        )
+
     async def _decide_status(self, main: Any, proposer: str, used: int = 1, main_index: int | None = None) -> str:
         """used: この主張がすでに使ったターン（main の 1 回。統合から出した主張は 0）。ターンは、履歴に入った move だけ数える。"""
         opponent = other(proposer)
@@ -527,7 +613,8 @@ class DialecticalProtocol:
             if used >= thread_limit:
                 self._log(f"  この主張の上限（{thread_limit}）に到達 → defensible")
                 return DEFENSIBLE
-            content, argument = await self._ask_attack(mover, chain[-1], as_proponent=(mover == proposer))
+            # 鎖の偶数番目が P の argument（main と、これまでの返答）
+            content, argument = await self._ask_attack(mover, chain[-1], branch=chain[0::2] if mover == proposer else None)
             if argument is None:  # 攻撃できない は move ではない。ターンに数えない
                 self._log(f"  {mover}.attack → できない（鎖の長さ {len(chain)}）{_reason(content)}")
                 if mover == opponent:
@@ -537,6 +624,20 @@ class DialecticalProtocol:
                     self._log("  → O は M への別の攻撃を探す")
                     continue
                 return OVERRULED  # P は strictly defeat できなかった
+            # P&S 定義4.6: 木の子は、その argument を defeat する argument（同じものは 1 つ）。退けた攻撃の繰り返しは、新しい攻撃ではない
+            if mover == opponent and len(chain) == 1 and self._already_answered(argument, main_index):
+                self._log(f"  {mover}.attack → 履歴に入れない（すでに退けた攻撃と同じ内容）")
+                self.invalid_attempts.append(
+                    {
+                        "role": mover,
+                        "declared": getattr(content, "attack_type", None),
+                        "reason": "すでに退けた攻撃と同じ内容",
+                        "target_index": chain_index[-1],
+                        "main_index": main_index,
+                        "content": content.model_dump() if isinstance(content, BaseModel) else content,
+                    }
+                )
+                return JUSTIFIED  # M を defeat する、ほかの argument がない（「攻撃できない」と同じ）
             target = chain[-1]
             rebut = await self._rebuts(content, argument, target)
             kind = "rebut" if rebut else "undercut"
@@ -590,6 +691,9 @@ class DialecticalProtocol:
             self._log(f"統合できない（{integrator} か相手に main argument がない）")
             return False
         rule = await self._ask_integrate(integrator, await self._warrant(mine), await self._warrant(theirs))
+        if isinstance(rule, CannotIntegrate):  # 出せない と同じで、履歴には入れない
+            self._log(f"{integrator}.integrate → できない{_reason(rule)}")
+            return False
         self._record(integrator, rule, "integrate")
         self._log(f"{integrator}.integrate → rule")
         content, argument = await self._ask_main_from_rule(integrator, rule)

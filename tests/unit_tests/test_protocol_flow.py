@@ -18,7 +18,9 @@ from src.agent_migration.argumentation.dialectical import (
     Attack,
     CannotArgue,
     CannotAttack,
+    CannotIntegrate,
     DialecticalProtocol,
+    Integration,
     IntegrationRule,
     MainArgument,
     MainArgumentFromRule,
@@ -90,10 +92,12 @@ class FakeAgent:
             return Phase1FromRule(move=move)
         if schema is Attack:
             return Attack(move=self._next("attack", CANNOT_ATTACK))
-        assert schema is IntegrationRule
+        assert schema is Integration
         r = self._next("integrate", None)
         assert r is not None, "integrate の発言が足りない"
-        return r
+        if isinstance(r, CannotIntegrate):
+            return Integration(move=r)
+        return Integration(move=IntegrationRule.model_validate(r.model_dump()))
 
     async def chat(self, prompt, system=None):
         self.calls.append({"prompt": prompt, "schema": None, "system": system})
@@ -160,6 +164,16 @@ def test_S3_reinstated_by_undercut():
     r = run(FakeAgent(main=[main(arg("m1"))], attack=[undercut(a2)]), FakeAgent(attack=[rebut(b1)]))
     assert r.statuses[0] == "justified" and r.turns == 3  # m1, b1, a2。O の「攻撃できない」2 回は数えない
     assert [m.role for m in r.history] == [AG1, AG2, AG1]
+
+
+def test_repeating_an_answered_attack_on_the_main_counts_as_no_attack():
+    b1 = arg("b1", weak=("a is out of stock",))
+    a2 = A(R([], "a is out of stock"))
+    again = A(R([], "Fact B1."), R(["fact b1"], "claim b1", ["a is out of stock"]))  # b1 と同じ中身（大文字と . だけ違う）
+    p = protocol(FakeAgent(main=[main(arg("m1"))], attack=[undercut(a2)]), FakeAgent(attack=[rebut(b1), CANNOT_ATTACK, rebut(again)]))
+    r = asyncio.run(p.run())
+    assert r.statuses[0] == "justified" and r.turns == 3
+    assert [a["reason"] for a in r.invalid_attempts] == ["すでに退けた攻撃と同じ内容"]
 
 
 def test_S4_proposer_gets_one_attempt_and_non_strict_defeat_is_overruled():
@@ -255,9 +269,13 @@ def test_no_repeat_sentence_is_added_to_the_user_prompt_only_for_the_proponent_r
     assert PROPONENT_ROLE in reply_call["prompt"] and PROPONENT_ROLE not in attack_call["prompt"]
     assert reply_call["prompt"].index(PROPONENT_ROLE) < reply_call["prompt"].index(PROPONENT_NO_SAME_CONTENT) < reply_call["prompt"].index(PROPONENT_NO_REPEAT)
     assert PROPONENT_NO_SAME_CONTENT == (
-        "Do not present an argument that has substantially the same content as one you have already presented. "
-        "If you cannot strictly defeat the attack without repeating one you have already presented, you cannot attack."
+        "Do not present an argument that has substantially the same content as one of them. "
+        "If you cannot strictly defeat the attack without repeating one of them, you cannot attack. "
+        "An argument you presented outside this branch may be presented again."
     )
+    # 一覧には、この枝の P の argument（main）が入り、O の argument は入らない
+    listed = reply_call["prompt"].split("you have presented these arguments:\n")[1].split(PROPONENT_NO_SAME_CONTENT)[0]
+    assert "claim m1" in listed and "claim b1" not in listed
     assert PROPONENT_NO_SAME_CONTENT not in attack_call["prompt"]
     assert PROPONENT_NO_REPEAT not in attack_call["prompt"] and attack_call["prompt"].endswith("as a weak statement of the rule.")
     assert reply_call["prompt"].startswith(ATTACK_USER.split("{target}")[0])
@@ -309,6 +327,7 @@ def test_prompts_are_assembled_from_the_design_doc():
     assert "Make your main argument whose conclusions give a specific answer to the issue." in first["prompt"]
     assert "Saying what not to choose does not answer the issue." in first["prompt"]
     assert "The argumentation so far:\n[]" in first["system"]
+    assert "is not met merely because there is no evidence to the contrary." in first["system"]
     assert "you say that you cannot argue. You are then asked to create a new strict rule by applying the proposed reasoning method, and to make a new main argument based on it." in first["system"]
     # 順序: 目的（Kido → Dung）→ argument の形式 → フェーズ → defeat（Kido 定義4）→ 地位（定義5）→ 履歴（最後）
     system = first["system"]
@@ -351,7 +370,7 @@ def test_integrate_prompt_contains_both_warrants_and_final_prompt_switches():
     ag1 = FakeAgent(main=[main(arg("m1"))], attack=[CANNOT_ATTACK, rebut(arg("c1"))], integrate=[R([], "claim c")], from_rule=[main(arg("m3"))])
     ag2 = FakeAgent(main=[main(arg("m2"))], attack=[rebut(arg("b1"))])
     r = run(ag1, ag2)
-    integrate_call = next(c for c in ag1.calls if c["schema"] is IntegrationRule)
+    integrate_call = next(c for c in ag1.calls if c["schema"] is Integration)
     assert json.dumps(arg("m2").warrant().model_dump(), ensure_ascii=False, indent=2) in integrate_call["prompt"]
     assert json.dumps(arg("m1").warrant().model_dump(), ensure_ascii=False, indent=2) in integrate_call["prompt"]
     assert "Create a new strict rule C from the two warrants." in integrate_call["prompt"]
@@ -359,18 +378,32 @@ def test_integrate_prompt_contains_both_warrants_and_final_prompt_switches():
     assert "such that, together with your stance, each of α and β implies your warrant or the other agent's warrant." in integrate_call["prompt"]
     assert "C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties." in integrate_call["prompt"]
     assert integrate_call["prompt"].index("meet each other halfway.") < integrate_call["prompt"].index("Create C in two steps.") < integrate_call["prompt"].index("both α and β follow.") < integrate_call["prompt"].index("C is a general rule:")
-    assert integrate_call["prompt"].endswith("so that it applies to anything having those properties.")
+    assert integrate_call["prompt"].endswith("If no single rule can lead to both, for example because α and β reach contradictory conclusions, you cannot create C.")
     assert "takes into account the conditions" not in integrate_call["prompt"] and "collaboration" not in integrate_call["prompt"]
     schema_text = json.dumps(IntegrationRule.model_json_schema())
     assert "earlier rule" not in schema_text and "earlier rule" in json.dumps(Rule.model_json_schema())
     from_rule_call = next(c for c in ag1.calls if c["schema"] is Phase1FromRule)
     assert "You created this new strict rule" in from_rule_call["prompt"] and "claim c" in from_rule_call["prompt"]
-    assert from_rule_call["prompt"].endswith("Based on it, make your new main argument whose warrant is a specific instance of this rule and whose conclusions give a specific answer to the issue.")
+    assert "Based on it, make your new main argument whose warrant is a specific instance of this rule and whose conclusions give a specific answer to the issue." in from_rule_call["prompt"]
+    assert "If no conclusion based on this rule answers the issue, you cannot argue." in from_rule_call["prompt"]
+    assert "You have presented these main arguments:" in from_rule_call["prompt"] and "claim m1" in from_rule_call["prompt"]
     # 統合の後の main は、premises の後ろに warrant をつないだ MainArgument として、履歴に入る
     from_rule_main = [m for m in r.history if m.kind == "main"][-1]
     assert isinstance(from_rule_main.content, MainArgument) and from_rule_main.argument == arg("m3")
     assert ag1.calls[-1]["prompt"].startswith("Now the argumentation is over. Write") and "no argument was justified" not in ag1.calls[-1]["prompt"]
     assert r.closed_by == "justified"
+
+
+def test_integration_that_cannot_create_a_rule_records_nothing_and_asks_no_main():
+    no = CannotIntegrate(integration_type="cannot_create", reason="contradictory")
+    ag1 = FakeAgent(integrate=[no])
+    p = protocol(ag1, FakeAgent())
+    p._record(AG1, main(arg("m1")), "main", arg("m1"))
+    p._record(AG2, main(arg("m2")), "main", arg("m2"))
+    assert asyncio.run(p._integrate(AG1, evaluate=True)) is False
+    assert [m.kind for m in p.history] == ["main", "main"]
+    assert [c["schema"] for c in ag1.calls] == [Integration]
+    assert any("integrate → できない: contradictory" in t for t in p.trace)
 
 
 # ---- no schema 版 ----
@@ -530,3 +563,15 @@ def test_S5b_after_integration_the_dialogue_continues_with_the_next_main():
     assert r.statuses[integrated] == "overruled"
     assert kinds[integrated + 1 :].count("main") == 1 and r.closed_by == "justified"
     assert r.history[-1].kind == "main" and len(r.history) > integrated + 2
+
+
+def test_main_prompt_lists_only_own_main_arguments_for_the_repetition_ban():
+    # 最初の main の一覧は (none)。2 回目は、自分の main（反論は含まない）の一覧と、繰り返し禁止の文が付く
+    ag1 = FakeAgent(main=[main(arg("m1"))], attack=[rebut(arg("a1")), rebut(arg("a2"))], integrate=[R([], "rule")])
+    ag2 = FakeAgent(main=[main(arg("m2"))], attack=[rebut(arg("b1"))], integrate=[R([], "rule")])
+    run(ag1, ag2)
+    first, second = [c["prompt"] for c in ag1.calls if c["schema"] is Phase1][:2]
+    assert "You have presented these main arguments:\n(none)\n" in first and "{no_repeat}" not in first
+    listed = second.split("You have presented these main arguments:\n")[1].split("Do not present a main argument")[0]
+    assert "claim m1" in listed and "claim a2" not in listed and "claim m2" not in listed
+    assert "An argument you presented only to attack may be presented as a main argument." in second

@@ -97,7 +97,10 @@ You are the proponent of the argument that has been attacked. Your argument has 
 
 その後ろに、次の2文（独自。main の重複禁止の文と同じ形。議論全体で、同じ内容の返答を禁じ、繰り返さないと strictly defeat できないなら、返答できないとする）を足す。
 ```text
-Do not present an argument that has substantially the same content as one you have already presented. If you cannot strictly defeat the attack without repeating one you have already presented, you cannot attack.
+In this branch of the dialogue, you have presented these arguments:
+{この枝で P が出した argument（鎖の偶数番目）}
+
+Do not present an argument that has substantially the same content as one of them. If you cannot strictly defeat the attack without repeating one of them, you cannot attack. An argument you presented outside this branch may be presented again.
 ```
 
 その後ろに、次の1文（P&S p.47、loop checker。原文のまま）を足す。システムプロンプトには、入れない。履歴に、branch の番号は、振らない。
@@ -181,6 +184,8 @@ In phase 1, you and the other agent make your main arguments whose conclusions a
 
 In each phase, you make arguments from your own theory.
 
+Use each rule of your theory with the conditions your theory states: a condition that something is the case, or definitely is not the case, is not met merely because there is no evidence to the contrary.
+
 In phase 1, if you can make no argument not yet presented, you say that you cannot argue. You are then asked to create a new strict rule by applying the proposed reasoning method, and to make a new main argument based on it.
 
 An argument X defeats an argument Y in two cases: when X undercuts Y, or when X rebuts Y and Y does not undercut X.
@@ -212,7 +217,12 @@ The argumentation so far:
 ```text
 Now it is phase 1.
 
-Make your main argument whose conclusions give a specific answer to the issue. If the issue asks what to choose, the conclusion of your main argument names what to choose. Saying what not to choose does not answer the issue. Do not present a main argument that has substantially the same content as one you have already presented. If you cannot make a main argument without repeating one you have already presented, you cannot argue.
+Make your main argument whose conclusions give a specific answer to the issue. If the issue asks what to choose, the conclusion of your main argument names what to choose. Saying what not to choose does not answer the issue.
+
+You have presented these main arguments:
+{自分が出した main の argument。なければ (none)}
+
+Do not present a main argument that has substantially the same content as one of them. If you cannot make a main argument without repeating one of them, you cannot argue. An argument you presented only to attack may be presented as a main argument.
 
 Your main argument is subject to debate. If a rule holds only unless something can be shown, write that something as a weak statement of the rule.
 ```
@@ -242,6 +252,8 @@ First, from each warrant, derive a statement it implies: a statement α implied 
 Second, create the rule C from which, together with your stance, both α and β follow.
 
 C is a general rule: write it in terms of properties, without naming any particular individual, so that it applies to anything having those properties.
+
+C has to lead to both α and β. If no single rule can lead to both, for example because α and β reach contradictory conclusions, you cannot create C.
 ```
 
 - main_argument_from_rule()
@@ -255,6 +267,13 @@ You created this new strict rule by applying the proposed reasoning method:
 {新しい rule}
 
 Based on it, make your new main argument whose warrant is a specific instance of this rule and whose conclusions give a specific answer to the issue.
+
+A conclusion that does not answer the issue is not a main argument. If no conclusion based on this rule answers the issue, you cannot argue.
+
+You have presented these main arguments:
+{自分が出した main の argument。なければ (none)}
+
+Do not present a main argument that has substantially the same content as one of them. If you cannot make a main argument without repeating one of them, you cannot argue. An argument you presented only to attack may be presented as a main argument.
 ```
 
 - attack()
@@ -363,6 +382,8 @@ run():
         動く側 = O if len(鎖) が奇数 else P
         if 上限到達 or 使ったターン >= 上限 // 2: return "defensible"
         X = attack(動く側, 鎖[-1])        # 使ったターン・ターン数は、X が履歴に入ったときだけ +1
+        if 動く側 == O and len(鎖) == 1 and X が、M への、すでに退けた攻撃と同じ内容:
+            invalid_attempts に残す; return "justified"    # P&S 定義4.6: 同じ argument は、子として 1 つ
         if X != "できない" and X が求められる関係を満たさない:
             invalid_attempts に残す（履歴には入れない）; X = "できない"相当
         if X == "できない":
@@ -376,6 +397,7 @@ run():
 統合(統合者, 評価する):   # 上限に達したときは、評価する = false（ag1 が統合する）
     if どちらかに main argument がない: return 作れなかった
     C = integrate(統合者, 自分の最後のmain argumentのwarrant, 相手の最後のmain argumentのwarrant)   # warrant は rules[-1]
+    if C == "作れない": return 作れなかった                    # Integration の CannotIntegrate。履歴には入れない
     履歴に記録(C)
     新主張 = main_argument_from_rule(統合者, C)
     if 新主張 == "できない": return 作れなかった

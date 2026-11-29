@@ -1,0 +1,571 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Is Nixon a pacifist?",
+  "agent1_stance": "Your stance:\nNixon is a quaker.\nIf someone is a quaker, they are a pacifist, unless they are an exception among quakers.",
+  "agent2_stance": "Your stance:\nNixon is a republican.\nIf someone is a republican, they are not a pacifist, unless they are an exception among republicans.",
+  "metrics": {
+    "elapsed_seconds": 73.491,
+    "max_dialogue_turns": 10,
+    "turns": 5,
+    "closed_by": "justified",
+    "justified_index": 8,
+    "total_dialogue_turns": 5,
+    "main_argument_count": 4,
+    "attack_turn_count": 3,
+    "overruled_count": 3,
+    "defensible_count": 0,
+    "justified_proven_count": 1,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 43845,
+        "cached_tokens": 19553,
+        "completion_tokens": 8267,
+        "total_tokens": 52112,
+        "total_cost_usd": 0.056887
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.056887
+    },
+    "cost_usd_this_run": 0.056887
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is a Quaker."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Nixon is a Quaker."
+                ],
+                "weak_negation": [
+                  "Nixon is an exception among Quakers."
+                ]
+              },
+              "consequent": "Nixon is a pacifist."
+            }
+          ],
+          "Conc": [
+            "Nixon is a Quaker.",
+            "Nixon is a pacifist."
+          ],
+          "Ass": [
+            "Nixon is an exception among Quakers."
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h1",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is a republican."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Nixon is a republican."
+                ],
+                "weak_negation": [
+                  "Nixon is an exception among republicans."
+                ]
+              },
+              "consequent": "Nixon is not a pacifist."
+            }
+          ],
+          "Conc": [
+            "Nixon is a republican.",
+            "Nixon is not a pacifist."
+          ],
+          "Ass": [
+            "Nixon is an exception among republicans."
+          ]
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "rebut",
+      "target_id": "h0"
+    },
+    {
+      "id": "h2",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is a republican."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Nixon is a republican."
+                ],
+                "weak_negation": [
+                  "Nixon is an exception among republicans."
+                ]
+              },
+              "consequent": "Nixon is not a pacifist."
+            }
+          ],
+          "Conc": [
+            "Nixon is a republican.",
+            "Nixon is not a pacifist."
+          ],
+          "Ass": [
+            "Nixon is an exception among republicans."
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "overruled"
+    },
+    {
+      "id": "h3",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is a Quaker."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Nixon is a Quaker."
+                ],
+                "weak_negation": [
+                  "Nixon is an exception among Quakers."
+                ]
+              },
+              "consequent": "Nixon is a pacifist."
+            }
+          ],
+          "Conc": [
+            "Nixon is a Quaker.",
+            "Nixon is a pacifist."
+          ],
+          "Ass": [
+            "Nixon is an exception among Quakers."
+          ]
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG2",
+      "attack": "rebut",
+      "target_id": "h2"
+    },
+    {
+      "id": "h5",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is a Quaker."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Nixon is a Quaker."
+                ],
+                "weak_negation": [
+                  "Nixon is an exception among Quakers."
+                ]
+              },
+              "consequent": "Nixon is a pacifist."
+            }
+          ],
+          "Conc": [
+            "Nixon is a Quaker.",
+            "Nixon is a pacifist."
+          ],
+          "Ass": [
+            "Nixon is an exception among Quakers."
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h6",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is a republican."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Nixon is a republican."
+                ],
+                "weak_negation": [
+                  "Nixon is an exception among republicans."
+                ]
+              },
+              "consequent": "Nixon is not a pacifist."
+            }
+          ],
+          "Conc": [
+            "Nixon is a republican.",
+            "Nixon is not a pacifist."
+          ],
+          "Ass": [
+            "Nixon is an exception among republicans."
+          ]
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "rebut",
+      "target_id": "h5"
+    },
+    {
+      "id": "h8",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is a republican."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Nixon is a republican."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is a Quaker."
+            }
+          ],
+          "Conc": [
+            "Nixon is a republican.",
+            "Nixon is a Quaker."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "justified"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is a Quaker."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Nixon is a Quaker."
+                ],
+                "weak_statements": [
+                  "Nixon is an exception among Quakers."
+                ]
+              },
+              "consequent": "Nixon is a pacifist."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is a republican."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Nixon is a republican."
+                ],
+                "weak_statements": [
+                  "Nixon is an exception among republicans."
+                ]
+              },
+              "consequent": "Nixon is not a pacifist."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is a republican."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Nixon is a republican."
+                ],
+                "weak_statements": [
+                  "Nixon is an exception among republicans."
+                ]
+              },
+              "consequent": "Nixon is not a pacifist."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is a Quaker."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Nixon is a Quaker."
+                ],
+                "weak_statements": [
+                  "Nixon is an exception among Quakers."
+                ]
+              },
+              "consequent": "Nixon is a pacifist."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "antecedent": {
+          "strong_statements": [],
+          "weak_statements": []
+        },
+        "consequent": "For any person, being a Quaker supports that they are a pacifist unless they are an exception among Quakers, and being a Republican supports that they are not a pacifist unless they are an exception among Republicans."
+      },
+      "kind": "integrate"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is a Quaker."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Nixon is a Quaker."
+                ],
+                "weak_statements": [
+                  "Nixon is an exception among Quakers."
+                ]
+              },
+              "consequent": "Nixon is a pacifist."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is a republican."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Nixon is a republican."
+                ],
+                "weak_statements": [
+                  "Nixon is an exception among republicans."
+                ]
+              },
+              "consequent": "Nixon is not a pacifist."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "antecedent": {
+          "strong_statements": [
+            "A person is a republican."
+          ],
+          "weak_statements": []
+        },
+        "consequent": "That person is a Quaker."
+      },
+      "kind": "integrate"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is a republican."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Nixon is a republican."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is a Quaker."
+            }
+          ]
+        }
+      },
+      "status": "justified",
+      "kind": "main"
+    }
+  ],
+  "statuses": {
+    "0": "overruled",
+    "2": "overruled",
+    "5": "overruled",
+    "8": "justified"
+  },
+  "integrated_rules": [],
+  "consensus_reached": true,
+  "justification_status": "justified",
+  "final_answer": "The first opinion was that Nixon is a pacifist: he is a Quaker, and Quakers are presumed pacifist unless they are exceptions. The objection was that Nixon is a Republican, and Republicans are presumed not to be pacifists unless they are exceptions. Each side raised its opposing conclusion in response, so the arguments repeatedly overruled one another.\n\nAg1 then stated both general rules. Ag2 later added that a Republican is a Quaker, and its argument that Nixon is both a Republican and a Quaker was marked justified. That supports Nixon’s membership in both groups, but it does not resolve the conflict between the two opposing presumptions.\n\nOn the argumentation presented, it is therefore not established whether Nixon is a pacifist: the Quaker presumption supports “yes,” while the Republican presumption supports “no.”",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(rebut) → 有効（履歴 1）",
+    "  ag1.attack → できない（鎖の長さ 2）: My theory supports that Nixon is a Quaker and, absent evidence that he is an exception among Quakers, a pacifist. It provides no argument that Nixon is an exception among republicans, so I cannot undercut the other argument’s assumption. Repeating my existing pacifist argument would only rebut its conclusion, not strictly defeat it.",
+    "  地位: 履歴 0 は overruled",
+    "ag2.main_argument → main_argument（履歴 2）",
+    "  ag1.attack(rebut) → 有効（履歴 3）",
+    "  ag2.attack → できない（鎖の長さ 2）: I cannot strictly defeat the argument without repeating the existing argument that Nixon is a republican and therefore not a pacifist. That argument rebuts the conclusion, but it does not undercut the assumption about Nixon being an exception among Quakers.",
+    "  地位: 履歴 2 は overruled",
+    "ag1.main_argument → できない: I have no distinct main argument from my theory: the only route to the affirmative conclusion is the argument already presented, deriving Nixon’s pacifism from his being a Quaker, absent evidence that he is an exception.",
+    "ag1.integrate → rule",
+    "ag1.main_argument_from_rule → main_argument（履歴 5）",
+    "  ag2.attack(rebut) → 有効（履歴 6）",
+    "  ag1.attack → できない（鎖の長さ 2）: My theory supports that Nixon is a pacifist, but the argument for that conclusion has already been presented in this branch. I have no rule supporting that Nixon is an exception among Republicans, so I cannot undercut the opposing argument’s assumption. I cannot make a new attack that strictly defeats it.",
+    "  地位: 履歴 5 は overruled",
+    "ag2.main_argument → できない: I have no distinct main argument from my theory: the argument from Nixon being a Republican to Nixon not being a pacifist, absent evidence that he is an exception among Republicans, has already been presented.",
+    "ag2.integrate → rule",
+    "ag2.main_argument_from_rule → main_argument（履歴 8）",
+    "  ag1.attack → できない（鎖の長さ 1）: The other argument concludes that Nixon is a Republican and a Quaker, which does not contradict my theory. It has no assumptions to undercut, so I cannot attack it.",
+    "  地位: 履歴 8 は justified",
+    "final_answer（justified あり）"
+  ],
+  "invalid_attempts": []
+}

@@ -1,0 +1,327 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Can Tweety fly?",
+  "agent1_stance": "Your stance:\nTweety is a penguin.\nIf something is a penguin, it cannot fly, unless it is an exception among penguins.\nIf something is a penguin, it is an exception among birds, unless it is an exception among penguins.",
+  "agent2_stance": "Your stance:\nTweety is a penguin.\nIf something is a penguin, it is a bird.\nIf something is a bird, it can fly, unless it is an exception among birds.",
+  "metrics": {
+    "elapsed_seconds": 17.373,
+    "max_dialogue_turns": 10,
+    "turns": 3,
+    "closed_by": "justified",
+    "justified_index": 0,
+    "total_dialogue_turns": 3,
+    "main_argument_count": 1,
+    "attack_turn_count": 2,
+    "overruled_count": 0,
+    "defensible_count": 0,
+    "justified_proven_count": 1,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 13259,
+        "cached_tokens": 12425,
+        "completion_tokens": 1754,
+        "total_tokens": 15013,
+        "total_cost_usd": 0.00945
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.00945
+    },
+    "cost_usd_this_run": 0.00945
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Tweety is a penguin."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Tweety is a penguin."
+                ],
+                "weak_negation": [
+                  "Tweety is an exception among penguins."
+                ]
+              },
+              "consequent": "Tweety cannot fly."
+            }
+          ],
+          "Conc": [
+            "Tweety is a penguin.",
+            "Tweety cannot fly."
+          ],
+          "Ass": [
+            "Tweety is an exception among penguins."
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "justified"
+    },
+    {
+      "id": "h1",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Tweety is a penguin."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Tweety is a penguin."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Tweety is a bird."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Tweety is a bird."
+                ],
+                "weak_negation": [
+                  "Tweety is an exception among birds."
+                ]
+              },
+              "consequent": "Tweety can fly."
+            }
+          ],
+          "Conc": [
+            "Tweety is a penguin.",
+            "Tweety is a bird.",
+            "Tweety can fly."
+          ],
+          "Ass": [
+            "Tweety is an exception among birds."
+          ]
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "rebut",
+      "target_id": "h0"
+    },
+    {
+      "id": "h2",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Tweety is a penguin."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Tweety is a penguin."
+                ],
+                "weak_negation": [
+                  "Tweety is an exception among penguins."
+                ]
+              },
+              "consequent": "Tweety is an exception among birds."
+            }
+          ],
+          "Conc": [
+            "Tweety is a penguin.",
+            "Tweety is an exception among birds."
+          ],
+          "Ass": [
+            "Tweety is an exception among penguins."
+          ]
+        }
+      },
+      "type": "counter",
+      "proponent": "AG1",
+      "attack": "undercut",
+      "target_id": "h1"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Tweety is a penguin."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Tweety is a penguin."
+                ],
+                "weak_statements": [
+                  "Tweety is an exception among penguins."
+                ]
+              },
+              "consequent": "Tweety cannot fly."
+            }
+          ]
+        }
+      },
+      "status": "justified",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Tweety is a penguin."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Tweety is a penguin."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "Tweety is a bird."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Tweety is a bird."
+                ],
+                "weak_statements": [
+                  "Tweety is an exception among birds."
+                ]
+              },
+              "consequent": "Tweety can fly."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "attack_type": "undercut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Tweety is a penguin."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Tweety is a penguin."
+                ],
+                "weak_statements": [
+                  "Tweety is an exception among penguins."
+                ]
+              },
+              "consequent": "Tweety is an exception among birds."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    }
+  ],
+  "statuses": {
+    "0": "justified"
+  },
+  "integrated_rules": [],
+  "consensus_reached": true,
+  "justification_status": "justified",
+  "final_answer": "Ag1 argued that Tweety is a penguin and, absent evidence that Tweety is an exception among penguins, cannot fly. Ag2 objected that Tweety is also a bird and can fly, assuming Tweety is not an exception among birds. Ag1 answered that a penguin is an exception among birds unless it is an exception among penguins; since there is no evidence that Tweety is an exception among penguins, this challenges Ag2’s assumption that Tweety is not an exception among birds and blocks the flying argument.\n\nTherefore, Tweety cannot fly.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(rebut) → 有効（履歴 1）",
+    "  ag1.attack(undercut) → 有効（履歴 2）",
+    "  ag2.attack → できない（鎖の長さ 3）: My theory provides no rule concluding that Tweety is or is not an exception among penguins, and it provides no rule contradicting the conclusion that Tweety is an exception among birds. Therefore I cannot make a rebuttal or undercutting attack.",
+    "  → O は M への別の攻撃を探す",
+    "  ag2.attack → 履歴に入れない（すでに退けた攻撃と同じ内容）",
+    "  地位: 履歴 0 は justified",
+    "final_answer（justified あり）"
+  ],
+  "invalid_attempts": [
+    {
+      "role": "ag2",
+      "declared": "rebut",
+      "reason": "すでに退けた攻撃と同じ内容",
+      "target_index": 0,
+      "main_index": 0,
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Tweety is a penguin."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Tweety is a penguin."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "Tweety is a bird."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Tweety is a bird."
+                ],
+                "weak_statements": [
+                  "Tweety is an exception among birds"
+                ]
+              },
+              "consequent": "Tweety can fly."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

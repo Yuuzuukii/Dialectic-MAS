@@ -1,0 +1,315 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Does the evidence prove guilt?",
+  "agent1_stance": "Your stance:\nThe officer did not forge the evidence.\nThe evidence proves guilt, unless the evidence is not admissible.",
+  "agent2_stance": "Your stance:\nThe officer forged the evidence.\nIf the officer forged the evidence, the evidence is not admissible.",
+  "metrics": {
+    "elapsed_seconds": 62.583,
+    "max_dialogue_turns": 10,
+    "turns": 4,
+    "closed_by": "no_more_arguments",
+    "justified_index": null,
+    "total_dialogue_turns": 4,
+    "main_argument_count": 2,
+    "attack_turn_count": 2,
+    "overruled_count": 2,
+    "defensible_count": 0,
+    "justified_proven_count": 0,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 27699,
+        "cached_tokens": 18793,
+        "completion_tokens": 7158,
+        "total_tokens": 34857,
+        "total_cost_usd": 0.0403
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.0403
+    },
+    "cost_usd_this_run": 0.0403
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": [
+                  "the evidence is inadmissible"
+                ]
+              },
+              "consequent": "The evidence proves guilt."
+            }
+          ],
+          "Conc": [
+            "The evidence proves guilt."
+          ],
+          "Ass": [
+            "the evidence is inadmissible"
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h1",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "The officer forged the evidence."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "The officer forged the evidence."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "The evidence is inadmissible."
+            }
+          ],
+          "Conc": [
+            "The officer forged the evidence.",
+            "The evidence is inadmissible."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "undercut",
+      "target_id": "h0"
+    },
+    {
+      "id": "h2",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "The officer forged the evidence."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "The officer forged the evidence."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "The evidence is inadmissible."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "The evidence is inadmissible."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "The evidence does not prove guilt."
+            }
+          ],
+          "Conc": [
+            "The officer forged the evidence.",
+            "The evidence is inadmissible.",
+            "The evidence does not prove guilt."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "overruled"
+    },
+    {
+      "id": "h3",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "The officer did not forge the evidence."
+            }
+          ],
+          "Conc": [
+            "The officer did not forge the evidence."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG2",
+      "attack": "rebut",
+      "target_id": "h2"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": [
+                  "the evidence is inadmissible"
+                ]
+              },
+              "consequent": "The evidence proves guilt."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "undercut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "The officer forged the evidence."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "The officer forged the evidence."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "The evidence is inadmissible."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "The officer forged the evidence."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "The officer forged the evidence."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "The evidence is inadmissible."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "The evidence is inadmissible."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "The evidence does not prove guilt."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "The officer did not forge the evidence."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "antecedent": {
+          "strong_statements": [],
+          "weak_statements": []
+        },
+        "consequent": "For any evidence, it proves guilt if and only if it is admissible."
+      },
+      "kind": "integrate"
+    }
+  ],
+  "statuses": {
+    "0": "overruled",
+    "2": "overruled"
+  },
+  "integrated_rules": [],
+  "consensus_reached": false,
+  "justification_status": "fallback_no_consensus",
+  "final_answer": "Ag1 first argued that the evidence proves guilt, assuming there was no evidence that it was inadmissible. Ag2 objected by arguing that the officer forged the evidence and that, if so, it is inadmissible. Ag2 also argued that inadmissible evidence does not prove guilt. Ag1 answered the forgery claim by asserting that the officer did not forge the evidence, and added the rule that evidence proves guilt if and only if it is admissible.\n\nThe opening argument and Ag2’s main argument were both overruled. However, the later assertions do not settle the dispute: neither the claim that the officer forged the evidence nor the denial of forgery was justified. The added rule also does not establish whether this evidence is admissible.\n\nThus, it remains undecided whether the officer forged the evidence, whether the evidence is admissible, and whether it proves guilt. What is known is that both sides put forward conflicting claims, and that no argument was justified; no conclusion about guilt is established.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(undercut) → 有効（履歴 1）",
+    "  ag1.attack → できない（鎖の長さ 2）: I can argue that the officer did not forge the evidence, but that only rebuts the other argument’s forgery conclusion and is itself rebutted by that conclusion. My remaining rule would repeat my existing argument that the evidence proves guilt unless inadmissible. I have no distinct argument that strictly defeats the attack.",
+    "  地位: 履歴 0 は overruled",
+    "ag2.main_argument → main_argument（履歴 2）",
+    "  ag1.attack(rebut) → 有効（履歴 3）",
+    "  ag2.attack → できない（鎖の長さ 2）: The only available attack is to rebut “The officer did not forge the evidence” with “The officer forged the evidence.” That would be rebutted in return by the other agent’s conclusion, so it would not strictly defeat the attack. The other argument has no assumptions to undercut, and no different rule in my theory provides a strict defeat.",
+    "  地位: 履歴 2 は overruled",
+    "ag1.main_argument → できない: My only rule supporting the answer that the evidence proves guilt is the defeasible rule that it proves guilt unless it is inadmissible. I have already used that rule in my main argument, and I have no distinct rule in my theory from which to derive a different specific answer.",
+    "ag1.integrate → rule",
+    "ag1.main_argument_from_rule → できない: The new rule says that the evidence proves guilt if and only if it is admissible. I have no rule establishing that this evidence is admissible, and using the rule to conclude that it proves guilt absent that condition would repeat my earlier argument.",
+    "ag2.main_argument → できない: I have no additional main argument from my theory that answers whether the evidence proves guilt without substantially repeating my existing argument that it does not.",
+    "ag2.integrate → できない: The two warrants lead to conflicting conclusions about the same evidence: mine concludes that it does not prove guilt, while the other concludes that it proves guilt. A single strict rule C cannot lead to both conclusions together with my stance without deriving a contradiction.",
+    "final_answer（上限・justified なし）"
+  ],
+  "invalid_attempts": []
+}

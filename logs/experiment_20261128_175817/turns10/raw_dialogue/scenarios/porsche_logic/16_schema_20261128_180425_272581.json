@@ -1,0 +1,144 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Is John rich?",
+  "agent1_stance": "Your stance:\nJohn has a Porsche.\nIf someone has a Porsche, they are rich.",
+  "agent2_stance": "Your stance:\nJohn does not have a Porsche, unless John is rich.",
+  "metrics": {
+    "elapsed_seconds": 7.412,
+    "max_dialogue_turns": 10,
+    "turns": 1,
+    "closed_by": "justified",
+    "justified_index": 0,
+    "total_dialogue_turns": 1,
+    "main_argument_count": 1,
+    "attack_turn_count": 0,
+    "overruled_count": 0,
+    "defensible_count": 0,
+    "justified_proven_count": 1,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 4242,
+        "cached_tokens": 3945,
+        "completion_tokens": 589,
+        "total_tokens": 4831,
+        "total_cost_usd": 0.003169
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.003169
+    },
+    "cost_usd_this_run": 0.003169
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "John has a Porsche."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "John has a Porsche."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "John is rich."
+            }
+          ],
+          "Conc": [
+            "John has a Porsche.",
+            "John is rich."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "justified"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "John has a Porsche."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "John has a Porsche."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "John is rich."
+            }
+          ]
+        }
+      },
+      "status": "justified",
+      "kind": "main"
+    }
+  ],
+  "statuses": {
+    "0": "justified"
+  },
+  "integrated_rules": [],
+  "consensus_reached": true,
+  "justification_status": "justified",
+  "final_answer": "The argument put forward was that John has a Porsche and that anyone who has a Porsche is rich. From these points, the conclusion was drawn that John is rich. No objections were raised.\n\nTherefore, John is rich.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(rebut) → 履歴に入れない（defeat でない）",
+    "  地位: 履歴 0 は justified",
+    "final_answer（justified あり）"
+  ],
+  "invalid_attempts": [
+    {
+      "role": "ag2",
+      "declared": "rebut",
+      "reason": "defeat でない",
+      "target_index": 0,
+      "main_index": 0,
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": [
+                  "John is rich."
+                ]
+              },
+              "consequent": "John does not have a Porsche."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

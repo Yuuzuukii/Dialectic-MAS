@@ -1,0 +1,172 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Does the evidence prove guilt?",
+  "agent1_stance": "Your stance:\nThe officer did not forge the evidence.\nThe evidence proves guilt, unless the evidence is not admissible.",
+  "agent2_stance": "Your stance:\nThe officer forged the evidence.\nIf the officer forged the evidence, the evidence is not admissible.",
+  "metrics": {
+    "elapsed_seconds": 27.046,
+    "max_dialogue_turns": 10,
+    "turns": 2,
+    "closed_by": "no_more_arguments",
+    "justified_index": null,
+    "total_dialogue_turns": 2,
+    "main_argument_count": 1,
+    "attack_turn_count": 1,
+    "overruled_count": 1,
+    "defensible_count": 0,
+    "justified_proven_count": 0,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 11148,
+        "cached_tokens": 10683,
+        "completion_tokens": 2694,
+        "total_tokens": 13842,
+        "total_cost_usd": 0.013273
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.013273
+    },
+    "cost_usd_this_run": 0.013273
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": [
+                  "the evidence is inadmissible"
+                ]
+              },
+              "consequent": "The evidence proves guilt."
+            }
+          ],
+          "Conc": [
+            "The evidence proves guilt."
+          ],
+          "Ass": [
+            "the evidence is inadmissible"
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h1",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "The officer forged the evidence."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "The officer forged the evidence."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "The evidence is inadmissible."
+            }
+          ],
+          "Conc": [
+            "The officer forged the evidence.",
+            "The evidence is inadmissible."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "undercut",
+      "target_id": "h0"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": [
+                  "the evidence is inadmissible"
+                ]
+              },
+              "consequent": "The evidence proves guilt."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "undercut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "The officer forged the evidence."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "The officer forged the evidence."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "The evidence is inadmissible."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    }
+  ],
+  "statuses": {
+    "0": "overruled"
+  },
+  "integrated_rules": [],
+  "consensus_reached": false,
+  "justification_status": "fallback_no_consensus",
+  "final_answer": "Flow of the argumentation: Ag1 argued that the evidence proves guilt, assuming there was no evidence that it was inadmissible. That argument was overruled. Ag2 objected by asserting that the officer forged the evidence and that, if so, the evidence is inadmissible. No further argument answered that objection, and no argument was justified.\n\nWhat remains undecided is whether the officer forged the evidence, whether the evidence is admissible, and whether it proves guilt. What is known from the exchange is only that Ag1 put forward the guilt claim and Ag2 challenged it on admissibility grounds; neither side’s factual claims were established.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(undercut) → 有効（履歴 1）",
+    "  ag1.attack → できない（鎖の長さ 2）: My theory supports the conclusion that the officer did not forge the evidence, which would rebut the other argument’s conclusion that the officer forged it. But the other argument also rebuts that conclusion, so this would not strictly defeat the attack. My theory supplies no conclusion that undercuts an assumption of the other argument.",
+    "  地位: 履歴 0 は overruled",
+    "ag2.main_argument → できない: My theory establishes that the officer forged the evidence and that forged evidence is inadmissible, but it gives no rule connecting inadmissibility to the conclusion that the evidence does not prove guilt. I cannot conclude either that it proves guilt or that it does not without adding a rule not yet authorized.",
+    "ag1.main_argument → できない: My only rule that concludes whether the evidence proves guilt has already been used. The fact that the officer did not forge the evidence does not, under my theory, establish that the evidence is admissible or prove guilt, so I cannot make a different main argument answering the issue.",
+    "final_answer（上限・justified なし）"
+  ],
+  "invalid_attempts": []
+}

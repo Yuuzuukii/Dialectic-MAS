@@ -12,11 +12,12 @@ from typing import Any
 from src.agent_migration.agents import Agent
 from src.agent_migration.argumentation.dialectical import (
     INTEGRATE_USER,
-    MAIN_ARGUMENT_FROM_RULE_USER,
-    MAIN_ARGUMENT_USER,
+    CannotIntegrate,
     DialecticalProtocol,
     _attack_user,
     _dump,
+    _main_from_rule_user,
+    _main_user,
     _text,
 )
 
@@ -69,18 +70,21 @@ class NoSchemaProtocol(DialecticalProtocol):
         cannot = await self._judge_yes(CANNOT_JUDGE.replace("{reply}", reply))
         return reply, (None if cannot else reply)
 
-    async def _ask_main(self, role: str, user: str = MAIN_ARGUMENT_USER) -> tuple[Any, Any]:
-        return await self._ask_free(role, user)
+    async def _ask_main(self, role: str, user: str | None = None) -> tuple[Any, Any]:
+        return await self._ask_free(role, user or _main_user(self._own_mains(role)))
 
-    async def _ask_attack(self, role: str, target: Any, as_proponent: bool = False) -> tuple[Any, Any]:
-        return await self._ask_free(role, _attack_user(target, as_proponent))
+    async def _ask_attack(self, role: str, target: Any, branch: list[Any] | None = None) -> tuple[Any, Any]:
+        return await self._ask_free(role, _attack_user(target, branch))
 
     async def _ask_integrate(self, role: str, mine: Any, theirs: Any) -> Any:
         user = INTEGRATE_USER.replace("{mine}", _dump(mine)).replace("{other}", _dump(theirs))
-        return _text(await self.agents[role].chat(user, system=self._system(role)))
+        reply = _text(await self.agents[role].chat(user, system=self._system(role)))
+        if await self._judge_yes(CANNOT_JUDGE.replace("{reply}", reply)):
+            return CannotIntegrate(integration_type="cannot_create", reason=reply)
+        return reply
 
     async def _ask_main_from_rule(self, role: str, rule: Any) -> tuple[Any, Any]:
-        return await self._ask_main(role, MAIN_ARGUMENT_FROM_RULE_USER.replace("{rule}", _dump(rule)))
+        return await self._ask_main(role, _main_from_rule_user(rule, self._own_mains(role)))
 
     async def _undercuts(self, x: Any, y: Any) -> bool:
         return await self._judge_yes(UNDERCUTS_JUDGE.replace("{x}", x).replace("{y}", y))

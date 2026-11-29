@@ -1,0 +1,419 @@
+{
+  "method": "schema",
+  "integration": "select",
+  "question": "What dish should we eat?",
+  "agent1_stance": "Your stance:\na is curry rice.\nc is curry.\nc is noodles.\nYou do not want to eat b.\nIf something is curry rice, we should eat it.\nIf you do not want to eat something, we should not eat it.\nIf something is curry rice, it is curry.\nIf something is Chinese noodles, it is noodles.",
+  "agent2_stance": "Your stance:\nb is Chinese noodles.\nYou do not want to eat a.\nIf something is Chinese noodles, we should eat it.\nIf you do not want to eat something, we should not eat it.",
+  "metrics": {
+    "elapsed_seconds": 29.761,
+    "max_dialogue_turns": 10,
+    "turns": 4,
+    "closed_by": "justified",
+    "justified_index": 5,
+    "total_dialogue_turns": 4,
+    "main_argument_count": 3,
+    "attack_turn_count": 2,
+    "overruled_count": 2,
+    "defensible_count": 0,
+    "justified_proven_count": 1,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 26144,
+        "cached_tokens": 1795,
+        "completion_tokens": 2751,
+        "total_tokens": 28895,
+        "total_cost_usd": 0.030776
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.030776
+    },
+    "cost_usd_this_run": 0.030776
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "a is curry rice"
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "a is curry rice"
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat a (curry rice)"
+            }
+          ],
+          "Conc": [
+            "a is curry rice",
+            "We should eat a (curry rice)"
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h1",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "I do not want to eat a"
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "I do not want to eat a"
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat a (curry rice)"
+            }
+          ],
+          "Conc": [
+            "I do not want to eat a",
+            "We should not eat a (curry rice)"
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "rebut",
+      "target_id": "h0"
+    },
+    {
+      "id": "h2",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "b is Chinese noodles"
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "b is Chinese noodles"
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat b (Chinese noodles)"
+            }
+          ],
+          "Conc": [
+            "b is Chinese noodles",
+            "We should eat b (Chinese noodles)"
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "overruled"
+    },
+    {
+      "id": "h3",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "I do not want to eat b"
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "I do not want to eat b"
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should not eat b (Chinese noodles)"
+            }
+          ],
+          "Conc": [
+            "I do not want to eat b",
+            "We should not eat b (Chinese noodles)"
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG2",
+      "attack": "rebut",
+      "target_id": "h2"
+    },
+    {
+      "id": "h5",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "c is curry"
+            },
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "c is noodles"
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "c is curry",
+                  "c is noodles"
+                ],
+                "weak_negation": []
+              },
+              "consequent": "We should eat c"
+            }
+          ],
+          "Conc": [
+            "c is curry",
+            "c is noodles",
+            "We should eat c"
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "justified"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "a is curry rice"
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "a is curry rice"
+                ],
+                "weak_statements": []
+              },
+              "consequent": "We should eat a (curry rice)"
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "I do not want to eat a"
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "I do not want to eat a"
+                ],
+                "weak_statements": []
+              },
+              "consequent": "We should not eat a (curry rice)"
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "b is Chinese noodles"
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "b is Chinese noodles"
+                ],
+                "weak_statements": []
+              },
+              "consequent": "We should eat b (Chinese noodles)"
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "I do not want to eat b"
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "I do not want to eat b"
+                ],
+                "weak_statements": []
+              },
+              "consequent": "We should not eat b (Chinese noodles)"
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "rules": [
+          {
+            "antecedent": {
+              "strong_statements": [
+                "is curry",
+                "is noodles"
+              ],
+              "weak_statements": []
+            },
+            "consequent": "We should eat it"
+          }
+        ]
+      },
+      "kind": "integrate"
+    },
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "c is curry"
+            },
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "c is noodles"
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "c is curry",
+                  "c is noodles"
+                ],
+                "weak_statements": []
+              },
+              "consequent": "We should eat c"
+            }
+          ]
+        }
+      },
+      "status": "justified",
+      "kind": "main"
+    }
+  ],
+  "statuses": {
+    "0": "overruled",
+    "2": "overruled",
+    "5": "justified"
+  },
+  "integrated_rules": [],
+  "consensus_reached": true,
+  "justification_status": "justified",
+  "final_answer": "First, the argument was made that a is curry rice, so we should eat a. The objection was that the speaker did not want to eat a, and therefore we should not eat it; this objection overruled the proposal.\n\nNext, it was argued that b is Chinese noodles, so we should eat b. The objection was that the speaker did not want to eat b, and therefore we should not eat it; this objection overruled that proposal too.\n\nFinally, the argument was made that c is both curry and noodles, and that we should eat something that is both. This argument was justified and was not overruled.\n\nWe should eat c.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(rebut) → 有効（履歴 1）",
+    "  ag1.attack → できない（鎖の長さ 2）: The only argument in my theory supporting that we should eat a is the already-presented argument from a being curry rice. I have no rule supporting the negation of “I do not want to eat a,” and cannot provide a new, non-repeating argument that strictly defeats the attack.",
+    "  地位: 履歴 0 は overruled",
+    "ag2.main_argument → main_argument（履歴 2）",
+    "  ag1.attack(rebut) → 有効（履歴 3）",
+    "  ag2.attack → できない（鎖の長さ 2）: The only conclusion in my theory that contradicts the other agent’s argument is “We should eat b (Chinese noodles),” derived from “b is Chinese noodles.” That argument has already been presented in this branch, so I cannot repeat it.",
+    "  地位: 履歴 2 は overruled",
+    "ag1.main_argument → できない: I have no unpresented argument that recommends a specific dish. The rule for what we should eat applies only to curry rice, and the argument recommending a is already presented.",
+    "  共通の条件 [] / 両方の warrant にないので除外 [] / 結論 We should eat it",
+    "  自分の側の意味 ['is curry'] / 選んだ ['is curry'] / 条件にも意味にもないので除外 []",
+    "  相手の側の意味 ['is noodles'] / 選んだ ['is noodles'] / 条件にも意味にもないので除外 []",
+    "  候補の rule 1 個",
+    "ag1.integrate → rule",
+    "ag1.main_argument_from_rule → main_argument（履歴 5）",
+    "  ag2.attack → できない（鎖の長さ 1）: My theory contains no statement contradicting that c is curry, that c is noodles, or that we should eat c, and the other argument has no assumptions to undercut.",
+    "  地位: 履歴 5 は justified",
+    "final_answer（justified あり）"
+  ],
+  "invalid_attempts": []
+}

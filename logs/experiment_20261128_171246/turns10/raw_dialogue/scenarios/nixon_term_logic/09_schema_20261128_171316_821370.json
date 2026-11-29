@@ -1,0 +1,210 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Will Nixon serve out his full term?",
+  "agent1_stance": "Your stance:\nNixon is an impeached US president.\nIf someone is an impeached US president, they are a US president.\nIf someone is a US president, they will serve out their full term, unless they are an exception among US presidents.",
+  "agent2_stance": "Your stance:\nNixon is an impeached US president.\nIf someone is an impeached US president, they will not serve out their full term.\nIf someone is an impeached US president, they are an exception among US presidents.",
+  "metrics": {
+    "elapsed_seconds": 15.553,
+    "max_dialogue_turns": 10,
+    "turns": 2,
+    "closed_by": "no_more_arguments",
+    "justified_index": null,
+    "total_dialogue_turns": 2,
+    "main_argument_count": 1,
+    "attack_turn_count": 1,
+    "overruled_count": 1,
+    "defensible_count": 0,
+    "justified_proven_count": 0,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 11611,
+        "cached_tokens": 10964,
+        "completion_tokens": 1510,
+        "total_tokens": 13121,
+        "total_cost_usd": 0.008103
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.008103
+    },
+    "cost_usd_this_run": 0.008103
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is an impeached US president."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Nixon is an impeached US president."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is a US president."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Nixon is a US president."
+                ],
+                "weak_negation": [
+                  "Nixon is an exception among US presidents."
+                ]
+              },
+              "consequent": "Nixon will serve out his full term."
+            }
+          ],
+          "Conc": [
+            "Nixon is an impeached US president.",
+            "Nixon is a US president.",
+            "Nixon will serve out his full term."
+          ],
+          "Ass": [
+            "Nixon is an exception among US presidents."
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h1",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Nixon is an impeached US president."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Nixon is an impeached US president."
+                ],
+                "weak_negation": []
+              },
+              "consequent": "Nixon will not serve out his full term."
+            }
+          ],
+          "Conc": [
+            "Nixon is an impeached US president.",
+            "Nixon will not serve out his full term."
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "rebut",
+      "target_id": "h0"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is an impeached US president."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Nixon is an impeached US president."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is a US president."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Nixon is a US president."
+                ],
+                "weak_statements": [
+                  "Nixon is an exception among US presidents."
+                ]
+              },
+              "consequent": "Nixon will serve out his full term."
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Nixon is an impeached US president."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Nixon is an impeached US president."
+                ],
+                "weak_statements": []
+              },
+              "consequent": "Nixon will not serve out his full term."
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    }
+  ],
+  "statuses": {
+    "0": "overruled"
+  },
+  "integrated_rules": [],
+  "consensus_reached": false,
+  "justification_status": "fallback_no_consensus",
+  "final_answer": "Agent 1 argued that Nixon is an impeached US president, and therefore a US president. It then argued that he would serve out his full term, assuming he was not an exception among US presidents. This argument was marked overruled.\n\nAgent 2 objected by arguing that, because Nixon is an impeached US president, he would not serve out his full term. No reply to that objection was given.\n\nThe arguments therefore leave it undecided whether Nixon will serve out his full term: they support opposite conclusions, and neither argument was justified. What is common to both arguments is the claim that Nixon is an impeached US president.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(rebut) → 有効（履歴 1）",
+    "  ag1.attack → できない（鎖の長さ 2）: The only argument from my theory that rebuts the conclusion that Nixon will not serve out his full term is the previously presented argument deriving that he will serve out his term unless he is an exception. Repeating it would violate the instruction not to present substantially the same argument again.",
+    "  地位: 履歴 0 は overruled",
+    "ag2.main_argument → できない: My theory supports the conclusion that Nixon will not serve out his full term, but the argument deriving that conclusion has already been presented. The remaining rule establishes only that Nixon is an exception among US presidents and does not provide a distinct argument answering the issue.",
+    "ag1.main_argument → できない: I have no additional main argument that reaches a specific answer without substantially repeating the argument already presented.",
+    "final_answer（上限・justified なし）"
+  ],
+  "invalid_attempts": []
+}

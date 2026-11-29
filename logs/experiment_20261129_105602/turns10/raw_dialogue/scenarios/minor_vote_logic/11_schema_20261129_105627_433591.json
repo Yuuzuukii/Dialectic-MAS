@@ -1,0 +1,126 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Does Anna have the right to vote?",
+  "agent1_stance": "Your stance:\nAnna is a person.\nA person who cannot be shown to be a minor has the capacity to perform legal acts.\nA person must be positively shown not to be a minor, in order that they can exercise the right to vote.",
+  "agent2_stance": "Your stance:\nNothing is known about Anna's age.",
+  "metrics": {
+    "elapsed_seconds": 14.061,
+    "max_dialogue_turns": 10,
+    "turns": 1,
+    "closed_by": "justified",
+    "justified_index": 0,
+    "total_dialogue_turns": 1,
+    "main_argument_count": 1,
+    "attack_turn_count": 0,
+    "overruled_count": 0,
+    "defensible_count": 0,
+    "justified_proven_count": 1,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 4389,
+        "cached_tokens": 1776,
+        "completion_tokens": 1561,
+        "total_tokens": 5950,
+        "total_cost_usd": 0.009117
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.009117
+    },
+    "cost_usd_this_run": 0.009117
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "Anna is a person."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Anna is a person."
+                ],
+                "weak_negation": [
+                  "Anna is positively shown not to be a minor."
+                ]
+              },
+              "consequent": "Anna does not have the right to vote."
+            }
+          ],
+          "Conc": [
+            "Anna is a person.",
+            "Anna does not have the right to vote."
+          ],
+          "Ass": [
+            "Anna is positively shown not to be a minor."
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "justified"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "Anna is a person."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Anna is a person."
+                ],
+                "weak_statements": [
+                  "Anna is positively shown not to be a minor."
+                ]
+              },
+              "consequent": "Anna does not have the right to vote."
+            }
+          ]
+        }
+      },
+      "status": "justified",
+      "kind": "main"
+    }
+  ],
+  "statuses": {
+    "0": "justified"
+  },
+  "integrated_rules": [],
+  "consensus_reached": true,
+  "justification_status": "justified",
+  "final_answer": "The argument put forward was that Anna is a person and that there is no evidence she has been positively shown not to be a minor. On that basis, it concluded that Anna does not have the right to vote. No objections were raised, so none were answered.\n\nMy answer is that, on the information given, Anna has not been shown to meet the stated age-related condition for exercising the right to vote. Therefore, she cannot be said to have the right to vote on this record.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack → できない（鎖の長さ 1）: Nothing is known about Anna’s age. This does not establish that she is not a minor or that she has the right to vote, and it does not contradict the assumption that there is no evidence she is positively shown not to be a minor.",
+    "  地位: 履歴 0 は justified",
+    "final_answer（justified あり）"
+  ],
+  "invalid_attempts": []
+}

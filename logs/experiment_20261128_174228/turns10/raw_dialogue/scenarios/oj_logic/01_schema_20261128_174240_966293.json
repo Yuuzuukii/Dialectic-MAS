@@ -1,0 +1,222 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Is OJ innocent?",
+  "agent1_stance": "Your stance:\nOJ is innocent, unless OJ is not innocent.",
+  "agent2_stance": "Your stance:\nOJ is not innocent.",
+  "metrics": {
+    "elapsed_seconds": 12.573,
+    "max_dialogue_turns": 10,
+    "turns": 3,
+    "closed_by": "justified",
+    "justified_index": 2,
+    "total_dialogue_turns": 3,
+    "main_argument_count": 2,
+    "attack_turn_count": 1,
+    "overruled_count": 1,
+    "defensible_count": 0,
+    "justified_proven_count": 1,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 10702,
+        "cached_tokens": 2233,
+        "completion_tokens": 922,
+        "total_tokens": 11624,
+        "total_cost_usd": 0.010668
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.010668
+    },
+    "cost_usd_this_run": 0.010668
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": [
+                  "OJ is not innocent"
+                ]
+              },
+              "consequent": "OJ is innocent"
+            }
+          ],
+          "Conc": [
+            "OJ is innocent"
+          ],
+          "Ass": [
+            "OJ is not innocent"
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "overruled"
+    },
+    {
+      "id": "h1",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "OJ is not innocent"
+            }
+          ],
+          "Conc": [
+            "OJ is not innocent"
+          ],
+          "Ass": []
+        }
+      },
+      "type": "defeat",
+      "proponent": "AG1",
+      "attack": "rebut",
+      "target_id": "h0"
+    },
+    {
+      "id": "h2",
+      "agent": "AG2",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": []
+              },
+              "consequent": "OJ is not innocent"
+            }
+          ],
+          "Conc": [
+            "OJ is not innocent"
+          ],
+          "Ass": []
+        }
+      },
+      "type": "main",
+      "proponent": "AG2",
+      "status": "justified"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": [
+                  "OJ is not innocent"
+                ]
+              },
+              "consequent": "OJ is innocent"
+            }
+          ]
+        }
+      },
+      "status": "overruled",
+      "kind": "main"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "OJ is not innocent"
+            }
+          ]
+        }
+      },
+      "kind": "attack"
+    },
+    {
+      "role": "ag2",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": []
+              },
+              "consequent": "OJ is not innocent"
+            }
+          ]
+        }
+      },
+      "status": "justified",
+      "kind": "main"
+    }
+  ],
+  "statuses": {
+    "0": "overruled",
+    "2": "justified"
+  },
+  "integrated_rules": [],
+  "consensus_reached": true,
+  "justification_status": "justified",
+  "final_answer": "The first opinion put forward was that OJ is innocent, based on the assumption that there was no evidence that he was not innocent. An objection was then raised: OJ is not innocent. That objection was also put forward as a standalone argument and was marked justified, while the innocence argument was overruled. No answer to the objection was given.\n\nOn the arguments presented, the conclusion is that OJ is not innocent.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack(rebut) → 有効（履歴 1）",
+    "  ag1.attack → できない（鎖の長さ 2）: The opposing argument has no assumptions to undercut. A rebuttal would require concluding that OJ is innocent, but the only rule in my theory that supports that conclusion has already been presented in this branch, so I cannot strictly defeat the attack without repeating it.",
+    "  地位: 履歴 0 は overruled",
+    "ag2.main_argument → main_argument（履歴 2）",
+    "  ag1.attack(rebut) → 履歴に入れない（defeat でない）",
+    "  地位: 履歴 2 は justified",
+    "final_answer（justified あり）"
+  ],
+  "invalid_attempts": [
+    {
+      "role": "ag1",
+      "declared": "rebut",
+      "reason": "defeat でない",
+      "target_index": 2,
+      "main_index": 2,
+      "content": {
+        "attack_type": "rebut",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": [
+                  "OJ is not innocent"
+                ]
+              },
+              "consequent": "OJ is innocent"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Does Anna have the right to vote?",
+  "agent1_stance": "Your stance:\nAnna has legal capacity, unless Anna is a minor.\nIf Anna is not a minor, Anna has the right to vote.",
+  "agent2_stance": "Your stance:\nNothing is known about Anna's age.",
+  "metrics": {
+    "elapsed_seconds": 11.739,
+    "max_dialogue_turns": 10,
+    "turns": 1,
+    "closed_by": "justified",
+    "justified_index": 0,
+    "total_dialogue_turns": 1,
+    "main_argument_count": 1,
+    "attack_turn_count": 0,
+    "overruled_count": 0,
+    "defensible_count": 0,
+    "justified_proven_count": 1,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 4286,
+        "cached_tokens": 0,
+        "completion_tokens": 884,
+        "total_tokens": 5170,
+        "total_cost_usd": 0.007193
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.007193
+    },
+    "cost_usd_this_run": 0.007193
+  },
+  "dialogue_history": [
+    {
+      "id": "h0",
+      "agent": "AG1",
+      "argument": {
+        "Argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong": [],
+                "weak_negation": [
+                  "Anna is a minor"
+                ]
+              },
+              "consequent": "Anna has legal capacity."
+            },
+            {
+              "antecedent": {
+                "strong": [
+                  "Anna has legal capacity."
+                ],
+                "weak_negation": [
+                  "Anna is a minor"
+                ]
+              },
+              "consequent": "Anna has the right to vote."
+            }
+          ],
+          "Conc": [
+            "Anna has legal capacity.",
+            "Anna has the right to vote."
+          ],
+          "Ass": [
+            "Anna is a minor",
+            "Anna is a minor"
+          ]
+        }
+      },
+      "type": "main",
+      "proponent": "AG1",
+      "status": "justified"
+    }
+  ],
+  "history": [
+    {
+      "role": "ag1",
+      "content": {
+        "argument_type": "main_argument",
+        "argument": {
+          "rules": [
+            {
+              "antecedent": {
+                "strong_statements": [],
+                "weak_statements": [
+                  "Anna is a minor"
+                ]
+              },
+              "consequent": "Anna has legal capacity."
+            },
+            {
+              "antecedent": {
+                "strong_statements": [
+                  "Anna has legal capacity."
+                ],
+                "weak_statements": [
+                  "Anna is a minor"
+                ]
+              },
+              "consequent": "Anna has the right to vote."
+            }
+          ]
+        }
+      },
+      "status": "justified",
+      "kind": "main"
+    }
+  ],
+  "statuses": {
+    "0": "justified"
+  },
+  "integrated_rules": [],
+  "consensus_reached": true,
+  "justification_status": "justified",
+  "final_answer": "The argument was that Anna has legal capacity unless she is a minor, and that a person who is not a minor has the right to vote. No objections were raised. The argument relied on there being no evidence that Anna is a minor, and was accepted as justified.\n\nOn that basis, Anna has the right to vote.",
+  "trace": [
+    "ag1.main_argument → main_argument（履歴 0）",
+    "  ag2.attack → できない（鎖の長さ 1）: My theory provides no information about Anna’s age, so I cannot establish that she is a minor or otherwise contradict the assumption that there is no evidence she is a minor. I also have no basis to rebut either conclusion.",
+    "  地位: 履歴 0 は justified",
+    "final_answer（justified あり）"
+  ],
+  "invalid_attempts": []
+}

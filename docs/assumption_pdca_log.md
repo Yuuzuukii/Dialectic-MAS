@@ -516,3 +516,155 @@ strategy は判定に使わない。trace と invalid_attempts に残す。O の
 限界: A は指示だけで、コードでは確認しない。結論が反対になる組の統合は、引き続き確認しない。賛否を問う争点への影響は未確認。
 戻すときは、A は 2 文を外し、B は in_both() を通さず shared_conditions をそのまま使う。
 効果: 未確認。camera_logic と curry_logic の通しの実験で、否定の main の数、除いた共通の条件、c が justified になるかを見る。
+
+
+## 追記: ペンギンのシナリオを足し、退けた攻撃の繰り返しを防いだ（2026-11-28、ユーザー承認）
+きっかけ: 反論と地位の判定を、正解の分かる例で確かめる。Dung 1993 例 1（p.617、Why Tweety does not fly）。
+シナリオ: datasets/scenarios/penguin_logic.json。問い「Can Tweety fly?」。
+・ag1（論文の P1）: Tweety はペンギン。ペンギンは飛べない（ペンギンの例外でなければ）。ペンギンは鳥の例外（同じ）。
+・ag2（論文の P2）: Tweety はペンギン。ペンギンは鳥。鳥は飛べる（鳥の例外でなければ）。
+・【独自】2 人への分け方（論文の対話で各自が使う rule）と、「an exception among …」の言い方（ab_p、ab_b にあたる）。
+・期待する結果（本実装の定義）: 「飛べない」が justified。Dung の論文の grounded 意味論では、元の program のままだと結論されない（例 5）。
+変更（プロンプトではなく、進め方）: O が M へ別の攻撃を出すとき、すでに退けた攻撃と同じ中身（rule の集合が一致。大文字、空白、文末の . は無視）なら、「攻撃できない」と同じ扱いにして justified。invalid_attempts に残す（P&S 定義4.6: 子は M を defeat する argument で、同じものは 1 つ）。
+・限界: 言い回しを変えた同じ内容の攻撃は、別の攻撃になる。
+・戻すときは、_already_answered() の分岐を外す。
+効果: 未確認。penguin_logic の通しの実験で、流れ、justified、この分岐の回数、言い換えた繰り返しを見る。
+
+## 追記: ニクソンのシナリオを 2 つ足した（2026-11-28、ユーザー承認）
+きっかけ: 反論と地位の判定を、決まる問いと決まらない問いで確かめる。Dung 1993（p.625-626）の知識ベース。
+シナリオ: datasets/scenarios/nixon_term_logic.json（「Will Nixon serve out his full term?」）、nixon_pacifist_logic.json（「Is Nixon a pacifist?」）。
+・論文の program の 6 本を、2 人に分けた。【独自】分け方（論文に対話はない。結論の側ごと）と、「an exception among …」の言い方。論文の program では、平和主義の 2 本にも Ab の条件がある。
+・任期: 両者が「Nixon is an impeached US president.」を持つ。ag1 は一般の rule（全うする）、ag2 は弾劾の rule 2 本。期待: 「全うしない」が justified。
+・平和主義: ag1 はクエーカーの事実と rule、ag2 は共和党の事実と rule。期待: どちらの main も justified にならない。
+・平和主義は、両方の main が通らないと統合に入る（結論が反対で、論文の統合の対象外）。そのまま回し、統合の前の 2 つの main の地位と、統合で起きたことを分けて記録する（案 A）。
+効果: 未確認。
+
+## 追記: P の返答の繰り返し禁止を、「この main を守る間」にした（2026-11-28、ユーザー承認）
+きっかけ: experiment_20261128_171246 の nixon_term_logic。別の main への反論で出した「例外」の argument を、自分の main を守る再反論で使うのを、ag2 が「もう出した」と断った。7 回で main が overruled になり、統合に進んで、争点の答えにならない結論が justified になった。禁止の範囲が議論全体で、P&S 定義4.5 条件2 の「同じ枝の中」より広かった（11-25 の追加の記録にも、範囲が広いと書いてある）。
+変更【独自】: PROPONENT_NO_SAME_CONTENT を次にした。architecture.md、テストも同じ。no schema 版も同じ文。
+旧: 「Do not present an argument that has substantially the same content as one you have already presented. If you cannot strictly defeat the attack without repeating one you have already presented, you cannot attack.」
+新: 「Do not present an argument that has substantially the same content as one you have already presented while defending this main argument. If you cannot strictly defeat the attack without repeating one of those, you cannot attack.」
+・P&S の原文（same branch）は、そのまま。
+・main の重複禁止の文は、変えていない（反論で出した argument を main に出せるようにする直しは、反対の結論の統合の扱いを決めてから考える）。
+・注意: undercut の宣言はそのまま信じるので、文章の議論では、繰り返しの範囲が広がるぶん、P に有利に働く可能性がある（以前のログでは、シナリオ以外の再反論の undercut 126 本のうち 101 本が、相手の weak と文として一致しない）。
+・戻すときは、旧の文に戻す。以前のログとは、直接比べない。
+効果: 未確認。nixon_term_logic で、P が守れるか、おかしい justified が減るかを見る。
+
+## 追記: 再反論で、この枝の argument の一覧を渡すようにした（2026-11-28、PDCA の委任中。個別の承認は未取得）
+きっかけ: 172020（任期）。「while defending this main argument」にしても、ag2 は 8/8 回「this dialogue / this branch で出した」と断った。履歴は発言の順の列で、どれが今の枝かがエージェントに分からない。
+変更【独自】: P の返答のユーザープロンプトに、「In this branch of the dialogue, you have presented these arguments:」と、鎖の偶数番目（この枝の P の argument）を足した。禁止の文を「Do not present an argument that has substantially the same content as one of them. If you cannot strictly defeat the attack without repeating one of them, you cannot attack. An argument you presented outside this branch may be presented again.」にした。P&S の原文（same branch）はそのまま。範囲は P&S 定義4.5 条件2 に一致する。システムプロンプトと、O の攻撃、main は変えていない。
+確認（同じ場面の聞き直し）: 断っていた 8 場面は 8/8 で undercut を出した。同じ枝の main を繰り返すしかない場面（カメラ 10、平和主義 10）は 20/20 で「できない」。
+・戻すときは、PROPONENT_BRANCH と _attack_user の branch を外し、旧の文に戻す。
+
+## 追記: main の繰り返し禁止の範囲を、自分の main にした（2026-11-28、PDCA の委任中。個別の承認は未取得）
+きっかけ: 171246、172020 で、反論に出した argument を main に出すのを断った（任期 11 回、平和主義 20 回）。定義（Kido §5「there is no main argument that is not presented before」、"In phase 1, if agents can make no argument not yet presented"）は phase 1 の main が対象。「one you have already presented」は反論まで含んで読まれた。
+変更【独自】: 通常の main のユーザープロンプトの禁止の 2 文を、次にした（自分の main の argument の一覧を、コードが渡す。なければ (none)）。
+「You have presented these main arguments: …」「Do not present a main argument that has substantially the same content as one of them. If you cannot make a main argument without repeating one of them, you cannot argue. An argument you presented only to attack may be presented as a main argument.」
+・候補の rule から main を作る指示（select の MAIN_ARGUMENT_FROM_CANDIDATES_USER）は、変えていない。
+確認（同じ場面の聞き直し、各 10）: 1 版（main がないときは一覧も文も付けない）で任期 8、平和主義 8。2 版（(none) を見せる）で任期 10、平和主義 10。カメラ、カレーの ag1 の 2 回目は、否定の main が 0/20。
+・戻すときは、MAIN_NO_REPEAT と _main_user を外し、旧の 2 文を MAIN_ARGUMENT_USER に戻す。
+
+## 追記: 統合と、統合後の main に、「作れない」「出せない」の出口をつないだ（2026-11-28、PDCA の委任中。個別の承認は未取得）
+きっかけ: 173418 の平和主義。結論が反対の 2 つの warrant でも rule を必ず作らせるので、「クエーカーは共和党員」「両方の例外」などを作り、5 回中 4 回で意味のない main が justified になった（カレー 01、171246、172020 の任期も同じ形）。
+定義: Kido Algorithm 1 は、C が（背景知識と合わせて）α と β の両方を導くことを求める。1 本の rule では、反対の結論の両方は導けない。
+・限界: 一階述語論理の定義は、反対の結論を含む入力も扱う（Kido「It targets any contingent formulae」）。出口は、1 本の rule で表す形の制限から来る。
+変更【独自】:
+・統合（`--integration rule`）の出力を Integration（IntegrationRule | CannotIntegrate）にした。指示の末尾に「C has to lead to both α and β. If no single rule can lead to both, for example because α and β reach contradictory conclusions, you cannot create C.」。作れないときは、履歴に入れない。
+・統合後の main（rule 版）の指示に「A conclusion that does not answer the issue is not a main argument. If no conclusion based on this rule answers the issue, you cannot argue.」と、自分の main の一覧と繰り返し禁止を足した。
+・no schema 版も同じ指示（「できない」は判定用 LLM が読む）。選択式の統合（select）の指示は変えていない。
+確認（過去の場面の聞き直し）: 反対の結論の 10 場面は 9 が「作れない」。文章の話題の過去の統合 14 場面は、0 が「作れない」（これまでどおり条件付きの rule を作る）。意味のない rule 8 本から main を作らせると、8 本とも「出せない」。
+・戻すときは、Integration をやめて IntegrationRule に戻し、足した文を外す。
+
+## 追記: Prakken & Sartor 1997 の例を 6 シナリオ足した（2026-11-28、PDCA の委任中）
+【独自】どれも、論文の rule を自然な文にし、2 人に分けたのは私たち（論文は 1 つの theory）。優先順位は使わない（どの例も、優先順位なしの結果が示されている、または undercut で決まる）。
+・oj_logic（例 2.18）: r1 ~¬innocent ⇒ innocent を ag1、r2 ⇒ ¬innocent を ag2。期待: 「OJ is not innocent」が justified。
+・forged_evidence_logic（例 3.17）: r3、r4 を ag1、r1、r2 を ag2。期待: どれも justified にならない。
+・porsche_logic（例 4.2、規則は例 3.12）: r1、r2 を ag1、r3 を ag2。期待: 「John is rich」が justified。
+・minor_capacity_logic、minor_vote_logic（例 2.4）: r1、r2 を ag1。ag2 は「年齢は分からない」（独自の補い）。期待: 行為能力は justified、投票権は justified にならない。
+・married_logic（例 2.6）: 事実の A、B を、指輪と暮らし方にした（独自）。r1、s1 を ag1、r2、s2 を ag2。期待: どれも justified にならない。
+
+
+## 追記: theory の rule を作り替えない・足さない文を足した（2026-11-28、PDCA の委任中。個別の承認は未取得）
+きっかけ: 174228。minor_vote_logic（例 2.4）で 5/5 回、投票権が justified になった（期待は、ならない）。ag1 は「未成年でないなら」を「未成年だと示されない限り」に変え、ag2 はスタンスにない rule を作った。forged_evidence_logic でも ag2 がスタンスにない rule を足した（4/5）。
+原因の候補: main の指示の「例外があれば weak に書け」、weak の欄の説明の例が未成年の例そのもの、「作れないなら作らない」の文を外したこと。どれが効くかは分けられていない。
+聞き直し（良い振る舞いの数。投票権 ag1 / 投票権 ag2 / 証拠捏造 ag2）: 今のまま 0/8、3/8、1/8。「作れないなら作らない」を戻す 4/8、5/8、7/8。今回の文 8/8、8/8、8/8（戻す文との併用も同じ）。
+出すのが正しい場面（行為能力、ペンギン、任期、カメラ、反論、統合後の main）は、今回の文で変わらない。文章の話題: 最初の main 10/10、最初の反論 15/15。再反論は 20/36 → 10/36 に減った（undercut は 6 → 4。減った多くは rebut で、今の判定では P の rebut は履歴に入らない）。
+変更【独自】: PHASES の「In each phase, you make arguments from your own theory.」の後ろに、次を足した。architecture.md も同じ。
+「Use each rule of your theory with the conditions your theory states: a condition that something is the case, or definitely is not the case, is not met merely because there is no evidence to the contrary. Do not add a rule that your theory does not state, other than a new rule you create by applying the proposed reasoning method.」
+・限界: 指示だけで、コードでは確認しない。文章の話題で、スタンスを解釈して論証を作る幅が狭くなる可能性がある（通しの実験は未実施）。
+・戻すときは、この 2 文を外す。
+
+## 追記: PDCA の最終確認（2026-11-28、全 11 例 × 20 回、gpt-6-luna）
+ログ: logs/experiment_20261128_175501（camera、curry。--integration select）、logs/experiment_20261128_175817（ほか 9 例。--integration rule）。
+期待どおり: 217 / 220。
+・20/20: penguin、nixon_term、nixon_pacifist、oj、porsche、minor_capacity、minor_vote、married。19/20: camera、curry、forged_evidence。
+外れた 3 回:
+・camera 02、curry 17: 統合でできた rule に当てはまるものがなく、justified なし。curry 17 は、意味を「It is curry.」と書いて「curry」を選び、コードの文の照合で除かれた。
+・forged_evidence 14: 通常の統合が、前提のない rule「Any evidence proves guilt, whether or not it is admissible.」を作り、justified になった（通常の統合には、コードの照合がない）。
+残っている形の違反（結果が期待どおりでも）: 複合した事実を 2 つに分ける（married）、導ける文を事実として書く（nixon_term 1）、rule に条件を足す（forged_evidence の「捏造していない かつ 〜」3、married の統合後の rule 数件）。
+費用: この PDCA の合計 0.86 USD（予算 5 USD）。
+
+
+## 追記: 「theory にない rule を足さない」の文を外した（2026-11-28、ユーザー承認）
+理由（ユーザーの指摘）: 一般の話題のスタンスには rule が書かれていないので、「足さない」は、main を作る指示と矛盾し、議論を狭める。
+聞き直し（なし / 1 文目だけ / 2 文。gpt-6-luna、0.078 USD）: 投票権で正しく主張しない（16 回中）5 / 15 / 16。文章の話題の再反論（36 回中）出せた 24 / 17 / 14、うち undercut 5 / 6 / 4、rebut 19 / 11 / 10。
+P の rebut は strictly defeat にならず履歴に入らないので、再反論の差の大半は、議論の結果を変えない。反論先 12 件のうち、仮定があるのは 2 件。
+1 文目だけで外した 1 回は、theory にない rule「~[Anna is a minor] ⇒ Anna is not a minor」を足したもの。
+訂正: 上の「再反論は 20/36 → 10/36 に減った」の減りの大半は rebut で、結果への影響はない。
+変更【独自】: PHASES から「Do not add a rule that your theory does not state, other than a new rule you create by applying the proposed reasoning method.」を外した（1 文目は残す）。architecture.md も同じ。
+・未確認: 証拠捏造（相手側が rule を足した失敗）は、1 文目だけでは聞き直していない。全 11 例 × 20 回で再確認する。
+・戻すときは、この文を 1 文目の後ろに足す。
+
+
+## 追記: 投票権のスタンスを論文の説明文に合わせた。追加した 9 シナリオを原文と照合した（2026-11-29、ユーザー承認）
+きっかけ: minor_vote_logic が 10/20（222502）。式の `~` と `¬` を「unless」「if … not」と自分で訳していて、P&S 例 2.4 の説明文にある「cannot be shown」「positively shown」の違いが消えていた。
+変更: datasets/scenarios/minor_vote_logic.json の ag1。
+・r1: 「A person who cannot be shown to be a minor has the capacity to perform legal acts.」（p.32 の説明文のまま）
+・r2: 「A person must be positively shown not to be a minor, in order that they can exercise the right to vote.」（原文は「rule r2 requires that a person is positively shown not to be a minor, in order that s/he can exercise the right to vote.」。「requires that a person is」を「A person must be」に、「s/he」を「they」に変えた。【独自】）
+・【独自】「Anna is a person.」を足した（論文は x。問いは Anna）。ag2 の「Nothing is known about Anna's age.」は変えていない（【独自】、論文に 2 人目はいない）。
+・minor_capacity_logic は変えていない（以前の訳のまま）。
+・以前の投票権のログとは、スタンスが違う。戻すときは、git の追跡外なので、上の記述の前の 2 文（Anna has legal capacity, unless Anna is a minor. / If Anna is not a minor, Anna has the right to vote.）にする。
+効果: 未確認。
+
+照合（原文は PDF のページ画像で確認）: 9 シナリオとも、rule の構造は式と一致。論文にない点は次のとおり。
+・penguin（Dung 例 1、p.617）: 式と一致。「an exception among penguins」は ab_p の訳。2 人の対話は論文にある。
+・nixon_term、nixon_pacifist（Dung p.625-626）: 式と一致。分け方は【独自】。
+・oj（例 2.18、p.38）、forged_evidence（例 3.17、p.44）: 式と一致。forged の「officer」は f の具体化。
+・porsche（例 3.12、4.2）: 式と一致。r2 は John の ground な rule を「someone」に一般化。
+・minor_capacity、minor_vote（例 2.4、p.32）: 式と一致。説明文の言い方は使っていなかった（投票権は今回直した）。
+・married（例 2.6、p.33）: 式と一致。A、B の中身と John は【独自】。「どれも justified にならない」は論文に書かれておらず、定義からの導出。strict と defeasible の別は、文には出していない。
+・weak の rule は「…, unless X」と訳した（penguin、nixon の 2 つ、oj、forged、porsche、capacity）。P&S p.37 の言い方は「If A then B, unless the contrary can be shown」で、「can be shown」を落としている。
+
+
+## 追記: 「theory にない rule を足さない」の文を戻した（2026-11-29、ユーザー指示）
+理由: P&S 定義 2.2 は、theory に基づく論証を「all rules of A are in S ∪ D」としている。定義の保証を優先する。
+外した状態の結果（222211、222502）: 210/220。投票権は 10/20（ag2 が theory にない rule を作った）。
+変更【独自】: PHASES の 1 文目の後ろに「Do not add a rule that your theory does not state, other than a new rule you create by applying the proposed reasoning method.」を戻した。architecture.md も同じ。2 文を入れた状態は、175501・175817 の実験（217/220）と同じ。
+・残る課題: スタンスに rule が書かれていない一般の話題では、この文と main を作る指示が衝突する。rule を作ってよい範囲は、未定。指示だけで、コードは rule が theory にあるかを確かめない。
+・未確認: 論文の説明文に直した minor_vote_logic は、この状態でまだ回していない。
+
+
+## 追記: 「theory にない rule を足さない」の文を、改めて外した（2026-11-29、ユーザー指示）
+理由: エージェントが theory にない rule を作れることは、提案手法の部分。直前の「戻した」は取り消す。
+変更: PHASES と architecture.md から「Do not add a rule that your theory does not state, other than a new rule you create by applying the proposed reasoning method.」を外した（1 文目は残す）。状態は、222211・222502 の実験（210/220）と同じ。
+文献との違い（論文に書く）: P&S 定義2.2 は、theory に基づく論証を「all rules of A are in S ∪ D」とする。本手法は、これを課さない。コードも、rule が theory にあるかを確かめない。
+
+理由の補足（2026-11-29、ユーザー）: theory にない rule を作ると、無茶な結果を招く可能性がある。作らせないと、LLM の強みである幅広い知識を狭める可能性がある。後者を重く見て、禁じる文を入れない。
+・今あるデータ: 前者は、投票権の 10/20 で観察した。後者は、まだ示せていない（文章の話題の再反論の聞き直しでは、1 文目だけ 17/36、2 文 14/36。差の多くは、結果を変えない rebut で、undercut は 6 と 4。通しの比較は未実施）。
+
+
+## 追記: 投票権の r2 を、式と同じ向き（十分条件）の文にした（2026-11-29、ユーザー承認）
+理由（原文との対応）: 式 r2 は「¬ x is a minor ⇒ x has the right to vote」（示されれば、ある）。直前の文「must be positively shown …, in order that they can exercise …」は必要条件の書き方で、「示されないなら、ない」と読める。これは式にない。
+変更【独自の組み立て】: 「A person who is positively shown not to be a minor has the right to vote.」（「positively shown not to be a minor」と「has the right to vote」は p.32 の言葉。文の形は r1 の説明文にそろえた）。ag2 と問いは変えていない。
+注意: 失敗を見てから変えた。論文には、試した 3 つの文と、それぞれの結果を全部載せる。
+・文 A「If Anna is not a minor, Anna has the right to vote.」（式の自前の訳）: ag1 が主張した回 0/20（222502）。それ以前の、システムプロンプトが違う回では失敗あり。
+・文 B「A person must be positively shown not to be a minor, in order that …」（105602）: ag1 が主張した回 3/20。3 回とも「示されないなら、選挙権はない」。期待どおり（justified なし）18/20。
+・文 C（今回）: 未実行。
+・同じ例の minor_capacity_logic は、文 A の組（unless / If … not）のまま。
+
+
+## 追記: 行為能力のスタンスを、投票権とそろえた（2026-11-29、ユーザー承認）
+理由: 同じ例 2.4（1 つの theory）なので、問いによって文を変えない。
+変更: minor_capacity_logic.json の ag1 を、投票権と同じ 3 文（Anna is a person. ／ A person who cannot be shown to be a minor has the capacity to perform legal acts. ／ A person who is positively shown not to be a minor has the right to vote.）にした。ag2 は同じ。問いは「Does Anna have legal capacity?」のまま。
+前の結果（文 A の組）: 行為能力は 20/20（175817、222502）。
+実行前に決めたこと: 2 例を各 20 回。良くても悪くても、この結果を採る。期待: 行為能力は justified、投票権はどれも justified にならない。

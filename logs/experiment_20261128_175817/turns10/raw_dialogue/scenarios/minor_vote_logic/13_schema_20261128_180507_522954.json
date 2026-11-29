@@ -1,0 +1,53 @@
+{
+  "method": "schema",
+  "integration": "rule",
+  "question": "Does Anna have the right to vote?",
+  "agent1_stance": "Your stance:\nAnna has legal capacity, unless Anna is a minor.\nIf Anna is not a minor, Anna has the right to vote.",
+  "agent2_stance": "Your stance:\nNothing is known about Anna's age.",
+  "metrics": {
+    "elapsed_seconds": 10.236,
+    "max_dialogue_turns": 10,
+    "turns": 0,
+    "closed_by": "no_more_arguments",
+    "justified_index": null,
+    "total_dialogue_turns": 0,
+    "main_argument_count": 0,
+    "attack_turn_count": 0,
+    "overruled_count": 0,
+    "defensible_count": 0,
+    "justified_proven_count": 0,
+    "usage": {
+      "agents": {
+        "model": "gpt-6-luna",
+        "prompt_tokens": 3701,
+        "cached_tokens": 3545,
+        "completion_tokens": 858,
+        "total_tokens": 4559,
+        "total_cost_usd": 0.004244
+      },
+      "judge": {
+        "model": "gpt-5.4-mini",
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "total_cost_usd": 0.0
+      },
+      "total_cost_usd": 0.004244
+    },
+    "cost_usd_this_run": 0.004244
+  },
+  "dialogue_history": [],
+  "history": [],
+  "statuses": {},
+  "integrated_rules": [],
+  "consensus_reached": false,
+  "justification_status": "fallback_no_consensus",
+  "final_answer": "Flow of the argumentation: No opinions were put forward, and no objections or answers were raised.\n\nWhat remains undecided: Whether Anna is a minor.\n\nWhat is known: Anna has legal capacity unless she is a minor. If she is not a minor, she has the right to vote. Since her age or minor status was not established, whether she has the right to vote remains undecided.",
+  "trace": [
+    "ag1.main_argument → できない: The theory provides a defeasible basis for Anna having legal capacity, but it does not establish that Anna is not a minor. The voting rule requires that condition as a strong premise, so I cannot derive that Anna has the right to vote.",
+    "ag2.main_argument → できない: I have no rule or fact establishing that Anna has the right to vote. Knowing nothing about her age does not establish that she meets any age requirement.",
+    "final_answer（上限・justified なし）"
+  ],
+  "invalid_attempts": []
+}
